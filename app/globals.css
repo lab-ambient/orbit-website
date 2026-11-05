@@ -909,7 +909,374 @@ footer .brand svg {
 }
 
 /* Official brand artwork, preserved at its native aspect ratio. */
-.brand .official-logo { width: 136px; height: 40px; object-fit: contain; }
-footer .brand .official-logo { width: 119px; height: 35px; }
-.connection .official-logo { width: 100px; height: auto; }
-@media (max-width:700px) { .brand .official-logo { width: 119px; height: 35px; } .connection .official-logo { width: 76px; } }
+.brand .official-logo {
+  width: 136px;
+  height: 40px;
+  object-fit: contain;
+}
+footer .brand .official-logo {
+  width: 119px;
+  height: 35px;
+}
+.connection .official-logo {
+  width: 100px;
+  height: auto;
+}
+@media (max-width: 700px) {
+  .brand .official-logo {
+    width: 119px;
+    height: 35px;
+  }
+  .connection .official-logo {
+    width: 76px;
+  }
+}
+
+/* Sculptural edition: integrated masthead, oversized product and varied pacing. */
+.header {
+  height: 100px;
+  background: #eeece6;
+  border-bottom: 0;
+  padding: 0 6%;
+}
+.header .brand {
+  width: 180px;
+}
+.header .brand .official-logo {
+  width: 112px;
+  height: 33px;
+}
+.nav {
+  gap: 40px;
+  font-size: 12px;
+}
+.contact-small {
+  border: 0;
+  border-bottom: 1px solid #aaa69b;
+  border-radius: 0;
+  padding: 10px 0;
+}
+.hero {
+  height: 790px;
+  min-height: 0;
+  max-height: none;
+  padding: 0 6%;
+  grid-template-columns: 44% 56%;
+}
+.hero-copy {
+  align-self: start;
+  padding-top: 90px;
+  padding-bottom: 0;
+}
+.hero h1 {
+  font-size: clamp(52px, 5.7vw, 82px);
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+}
+.hero-copy p {
+  max-width: 340px;
+  margin-top: 32px;
+  font-size: 15px;
+}
+.hero-product {
+  width: 135%;
+  margin-left: -17%;
+  margin-top: -90px;
+  transform: rotate(-15deg);
+  animation: sculpture 12s ease-in-out infinite;
+  filter: drop-shadow(15px 38px 25px #514a3d25);
+}
+.hero-stage {
+  margin-right: -9%;
+}
+.stage-disc {
+  display: none;
+}
+.annotation-top {
+  top: 9%;
+  right: 10%;
+}
+.annotation-bottom {
+  bottom: 22%;
+  left: 8%;
+}
+.stage-caption {
+  bottom: 15%;
+  right: 12%;
+}
+.hero-foot {
+  left: 6%;
+  right: 6%;
+  height: 78px;
+}
+.button {
+  border-radius: 0;
+  padding: 18px 23px;
+}
+.intro {
+  background: #302f2b;
+  color: #f5f3ee;
+  padding-top: 85px;
+  padding-bottom: 85px;
+  border: 0;
+}
+.intro .muted {
+  color: #bbb8af;
+}
+.intro h2 {
+  font-size: clamp(32px, 3.6vw, 55px);
+}
+.system {
+  padding-top: 125px;
+  padding-bottom: 125px;
+}
+.system-layout {
+  grid-template-columns: 1.3fr 1fr;
+  gap: 7%;
+  margin-top: 65px;
+}
+.exploded {
+  min-height: 470px;
+  background: #e4e0d6;
+  overflow: hidden;
+}
+.exploded img {
+  width: 115%;
+  max-width: none;
+  margin-left: -7.5%;
+  transform: rotate(-9deg);
+}
+.module-tabs {
+  gap: 0;
+  justify-content: space-between;
+}
+.module-tabs button {
+  font-size: 13px;
+}
+.module-symbol {
+  margin-top: 40px;
+}
+.materials {
+  margin: 0 3%;
+  background: #ded9ce;
+  grid-template-columns: 1.25fr 1fr;
+}
+.material-stage {
+  min-height: 650px;
+}
+.material-stage img {
+  width: 120%;
+  max-width: none;
+  margin-left: -10%;
+  transform: rotate(12deg);
+}
+.material-watermark {
+  font-size: 190px;
+  color: #c1bbaf;
+  top: 20px;
+  left: 28px;
+}
+.material-copy {
+  padding-left: 8%;
+  padding-right: 12%;
+}
+.vision {
+  padding-top: 145px;
+  padding-bottom: 120px;
+}
+.connection {
+  max-width: 100%;
+  margin-top: 75px;
+}
+.connection div {
+  width: 185px;
+  height: 185px;
+}
+.contact {
+  background: #d0c8b8;
+}
+.contact h2 {
+  font-size: clamp(40px, 4.6vw, 68px);
+}
+footer {
+  padding: 50px 6%;
+}
+footer .brand .official-logo {
+  width: 100px;
+  height: auto;
+}
+@keyframes sculpture {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-15deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(-10deg);
+  }
+}
+@media (min-width: 1600px) {
+  .hero {
+    height: 850px;
+  }
+  .hero-copy {
+    padding-top: 120px;
+  }
+}
+@media (max-width: 1000px) and (min-width: 701px) {
+  .hero {
+    height: 700px;
+  }
+  .hero h1 {
+    font-size: 56px;
+  }
+  .hero-copy {
+    padding-top: 90px;
+  }
+  .hero-product {
+    width: 145%;
+    margin-left: -22%;
+    margin-top: 0;
+  }
+  .system-layout {
+    gap: 4%;
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .exploded {
+    min-height: 380px;
+  }
+  .material-stage {
+    min-height: 530px;
+  }
+  .material-copy {
+    padding-left: 5%;
+    padding-right: 8%;
+  }
+}
+@media (max-width: 700px) {
+  .header {
+    height: 80px;
+    padding: 0 6%;
+  }
+  .header .brand {
+    width: auto;
+  }
+  .header .brand .official-logo {
+    width: 102px;
+    height: 30px;
+  }
+  .nav {
+    top: 80px;
+    background: #eeece6;
+  }
+  .nav.open {
+    gap: 25px;
+  }
+  .hero {
+    height: auto;
+    padding-top: 34px;
+    padding-bottom: 62px;
+  }
+  .hero-copy {
+    padding-top: 0;
+  }
+  .hero h1 {
+    font-size: 50px;
+    line-height: 1.04;
+  }
+  .hero-copy p {
+    font-size: 13px;
+    margin: 24px 0;
+  }
+  .button {
+    padding: 15px 19px;
+  }
+  .hero-stage {
+    height: 360px;
+    margin: 8px -6% 0;
+    overflow: hidden;
+  }
+  .hero-product {
+    width: 112%;
+    margin-left: -2%;
+    margin-top: 0;
+    max-height: none;
+    transform: rotate(-15deg);
+  }
+  .annotation-top {
+    top: 8%;
+    right: 7%;
+  }
+  .annotation-bottom {
+    bottom: 8%;
+    left: 7%;
+  }
+  .stage-caption {
+    bottom: 0;
+    right: 8%;
+  }
+  .hero-foot {
+    height: 53px;
+    font-size: 9px;
+  }
+  .intro {
+    padding-top: 60px;
+    padding-bottom: 60px;
+  }
+  .intro > div {
+    margin-top: 35px;
+  }
+  .system {
+    padding-top: 70px;
+    padding-bottom: 70px;
+  }
+  .system-layout {
+    grid-template-columns: 1fr;
+    margin-top: 35px;
+  }
+  .exploded {
+    min-height: 320px;
+  }
+  .module-tabs button {
+    font-size: 12px;
+  }
+  .materials {
+    margin: 0 4%;
+    display: flex;
+  }
+  .material-stage {
+    height: 390px;
+    min-height: 0;
+  }
+  .material-stage img {
+    width: 116%;
+    max-width: none;
+    margin-left: -8%;
+  }
+  .material-watermark {
+    font-size: 135px;
+  }
+  .material-copy {
+    padding: 30px 7% 55px;
+  }
+  .vision {
+    padding-top: 75px;
+    padding-bottom: 70px;
+  }
+  .connection {
+    margin-top: 45px;
+  }
+  .connection div {
+    width: 110px;
+    height: 110px;
+  }
+  .contact h2 {
+    font-size: 42px;
+  }
+  footer {
+    padding: 35px 6%;
+  }
+}
+
+.materials { --muted: #5e5a51; }
+
+#module-detail { padding-top: 40px; }

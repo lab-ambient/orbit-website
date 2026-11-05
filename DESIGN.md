@@ -10,18 +10,20 @@ colors:
   stone: "#e9e6df"
   hero: "#eeece6"
   button-hover: "#514b40"
-  contact: "#ddd8cc"
+  contact: "#d0c8b8"
   contact-text: "#5e5a51"
-  exploded: "#eae7df"
+  exploded: "#e4e0d6"
   pedestal: "#e2dfd6"
-  watermark: "#cbc7bd"
+  watermark: "#c1bbaf"
+  inverse-muted: "#bbb8af"
+  material-ground: "#ded9ce"
   ceramic: "#f7f4e9"
 typography:
   display:
     fontFamily: "Manrope, 'PingFang SC', 'Microsoft Yahei', sans-serif"
-    fontSize: "clamp(46px, 4.6vw, 72px)"
+    fontSize: "clamp(52px, 5.7vw, 82px)"
     fontWeight: 400
-    lineHeight: 1.1
+    lineHeight: 1.03
     letterSpacing: "-0.04em"
   headline:
     fontFamily: "Manrope, 'PingFang SC', 'Microsoft Yahei', sans-serif"
@@ -43,7 +45,7 @@ typography:
     fontFamily: "Manrope, 'PingFang SC', 'Microsoft Yahei', sans-serif"
     fontSize: "12px"
 rounded:
-  control: "4px"
+  control: "0px"
   circle: "50%"
 spacing:
   small: "12px"
@@ -57,18 +59,18 @@ components:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
     rounded: "{rounded.control}"
-    padding: "17px 23px"
+    padding: "18px 23px"
   button-primary-hover:
     backgroundColor: "{colors.button-hover}"
   button-contact:
     rounded: "{rounded.control}"
-    padding: "11px 16px"
+    padding: "10px 0"
   button-contact-hover:
     backgroundColor: "{colors.stone}"
   navigation:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.hero}"
     textColor: "{colors.ink}"
-    height: "88px"
+    height: "100px"
   module-tab:
     padding: "14px 0"
     textColor: "{colors.ink}"
@@ -76,7 +78,7 @@ components:
     padding: "0 0 12px"
     textColor: "{colors.ink}"
   material-study:
-    backgroundColor: "{colors.stone}"
+    backgroundColor: "{colors.material-ground}"
   faq-row:
     padding: "25px 0"
     textColor: "{colors.ink}"
@@ -88,9 +90,9 @@ components:
 
 **Creative North Star: “The Warm Concept Hardware Studio”**
 
-ORBIT presents experimental wearable hardware with the calm of an industrial-design studio. Warm chalk surfaces, satin product renders, restrained graphite typography and fine rules create a comfortable but distinctly technical environment. The physical object leads; diagrams and finish studies support it.
+ORBIT presents experimental wearable hardware with the calm of an industrial-design studio. Warm chalk surfaces, satin product renders, restrained graphite typography and fine rules create a comfortable but distinctly technical environment. The physical object leads; diagrams and finish studies support it. The sculptural edition adds an oversized tilted hero, an inverse graphite introduction and an inset material panel to give the page more decisive rhythm.
 
-This documents the implemented Next.js / React site and the approved code-led interpretation. Original product imagery and the ORBIT symbol remain authoritative. The user rejected neon and domestic lifestyle staging. Both English and Chinese receive the same hierarchy and interaction quality.
+This documents the implemented Next.js / React site and the approved code-led interpretation. Original product imagery and the official combined ORBIT logo from `public/brand` remain authoritative; preserve its native aspect ratio rather than reconstructing it with text. The user rejected neon and domestic lifestyle staging. Both English and Chinese receive the same hierarchy and interaction quality.
 
 **Key Characteristics:**
 - Large, isolated product silhouettes and generous editorial space.
@@ -113,6 +115,8 @@ Warm mineral neutrals surround satin metal without competing with it. Frontmatte
 - **Studio stone (`stone`):** material studies and secondary-control hover.
 - **Hero chalk (`hero`), exploded-study ground (`exploded`), pedestal (`pedestal`):** tonal separation of product stages.
 - **Oatmeal (`contact`) and contact text (`contact-text`):** closing contact region.
+- **Inverse muted (`inverse-muted`):** supporting copy on the graphite introduction.
+- **Material ground (`material-ground`):** inset warm material-study panel. Inside `.materials`, `--muted` is scoped to the existing `contact-text` value (`#5e5a51`) to maintain contrast for supporting copy and captions.
 - **Watermark (`watermark`) and ceramic (`ceramic`):** material-study annotation and finish swatch.
 - **Warm graphite hover (`button-hover`):** primary action feedback.
 
@@ -120,40 +124,43 @@ Warm mineral neutrals surround satin metal without competing with it. Frontmatte
 
 **Display and body font:** Manrope, with PingFang SC and Microsoft Yahei Chinese fallbacks, then sans-serif. Regular-weight, tightly tracked headings are balanced against relaxed body leading. Avoid imposing Latin uppercase tracking on Chinese prose.
 
-- **Display:** frontmatter display role for hero headings; 48px at tablet and 46px / 1.12 at mobile.
+- **Display:** frontmatter display role for hero headings; 56px at tablet and 50px / 1.04 at mobile.
 - **Headline:** fluid section titles; preserve intentional two-line compositions when translations allow.
 - **Title:** module headings, reduced to 27px on mobile.
 - **Body:** 16px base with 1.8 leading; most supporting section copy is 14px, introduction copy is 18px desktop and 16px mobile.
 - **Labels:** 12px controls; contextual captions and concept qualifications range from 9px to 11px. Do not use these caption sizes for main reading content.
-- **Wordmark:** 19px with .3em tracking, reduced to 16px in mobile navigation.
+- **Official logo:** use the supplied combined artwork at 112 × 33px in desktop navigation and 102 × 30px on mobile. Footer width is 100px with automatic height. Never re-typeset the wordmark.
+- **Section accents:** introduction title uses `clamp(32px,3.6vw,55px)`; contact title uses `clamp(40px,4.6vw,68px)` and 42px on mobile.
 
 ## Layout
 
-Desktop navigation is 88px tall with 4.5% horizontal gutters. The hero uses a 43% / 57% copy/product grid, viewport-relative height bounded by 740px and 920px. Sections use 110px vertical and 7% horizontal padding. Editorial content pairs use asymmetric two-column grids; the system pairs a 1.1fr product study with a 1fr module panel and 7% gap. Product stages are spacious rather than tiled into generic cards.
+Desktop navigation is 100px tall with 6% gutters and shares the hero background without a divider. The hero uses a 44% / 56% grid and a 790px height, increasing to 850px above 1600px. Its heading starts 90px below the hero top. The render expands to 135% of its stage, with a -17% left margin and -90px top margin; its controlled crop and tilt make it a sculpture rather than a small catalog image. The former pedestal is hidden.
 
-At 1000px and below, navigation becomes 76px and sections use 80px / 5% padding. At 700px and below, navigation is 72px, sections use 66px / 6%, columns stack, and the hero becomes content-height with a 360px product stage. The collapsed menu opens below the header. At 1600px and above, section gutters maintain a central 1400px content region. Validate both languages at 1440px and 390px.
+General sections retain 110px / 7% padding. The inverse introduction uses 85px vertical padding; the system uses 125px, a 1.3fr / 1fr grid and a 470px minimum image stage. The enlarged joint study is 115% wide and rotated -9 degrees. The material panel is inset by 3%, uses a 1.25fr / 1fr grid and a 650px minimum stage, with a 120% image rotated 12 degrees. Vision spacing expands to 145px above and 120px below, and its central connection node is 185px.
+
+At tablet widths (701–1000px), the hero is 700px, its render expands to 145%, and the system grid becomes 1.1fr / 1fr. At 700px and below, the header becomes 80px, the logo 102 × 30px, and the navigation opens at top 80px. The hero becomes content-height with a 360px cropped stage and 112% render; columns stack, system padding becomes 70px, the material inset becomes 4%, and the connection node becomes 110px. General mobile sections retain 66px / 6% padding. Validate both languages at 1440px and 390px.
 
 ## Elevation & Depth
 
-The interface is flat: dividers and warm tonal regions establish structure. Product staging alone uses ambient shadows. The hero render has `filter: drop-shadow(0 35px 22px #70695c24)`; the elliptical pedestal has `box-shadow: 0 25px 50px #b3ac9e50`. Avoid applying these effects to navigation, tabs or FAQ rows.
+The interface is flat: dividers and warm tonal regions establish structure. Product staging alone uses ambient shadows. The hero render has `filter: drop-shadow(15px 38px 25px #514a3d25)`. The former elliptical pedestal is hidden; do not bring it back as an active design element. Avoid applying these effects to navigation, tabs or FAQ rows.
 
 ## Shapes
 
-Controls use modest 4px corners. Circular status dots, material swatches and the personal-agent connection node echo the orbit symbol. Major image regions and content sections retain square edges. Fine 1px rules separate regions; selected module tabs use a 2px underline. Do not turn every section into a rounded card.
+Primary and contact controls use square corners. Circular status dots, material swatches and the personal-agent connection node echo the orbit symbol. Major image regions and content sections retain square edges. Fine 1px rules separate regions; selected module tabs use a 2px underline. Do not turn every section into a rounded card.
 
 ## Components
 
 ### Buttons
 
-Quiet and precise. The primary action pairs graphite with chalk, 17px / 23px padding, 4px corners and a right arrow; hover transitions to warm graphite over .2s. Mobile padding is 14px / 19px. The contact control uses a thin outline and stone hover. All keyboard focus uses a 2px clay outline with 6px offset.
+Quiet and precise. The primary action pairs graphite with chalk, 18px / 23px padding, square corners and a right arrow; hover transitions to warm graphite over .2s. Mobile padding is 15px / 19px. The contact control uses a thin bottom rule, 10px vertical padding and stone hover. All keyboard focus uses a 2px clay outline with 6px offset.
 
 ### Navigation
 
-A restrained horizontal wordmark, links, language toggle and contact action. Links become clay on hover. Mobile hides the contact control and exposes an accessible menu button; preserve `aria-expanded` and a visible focus state. The EN / 中文 switch updates the complete page.
+An integrated official logo, 12px navigation links with 40px gaps, language toggle and contact action share the hero ground. Links become clay on hover. Mobile hides the contact control and exposes an accessible menu button; preserve `aria-expanded` and a visible focus state. The EN / 中文 switch updates the complete page.
 
 ### Module Explorer
 
-Fine underlined tabs sit above a symbol, title, explanatory copy and research note. The active underline is graphite; hover is clay. Preserve tab roles, selected state, roving tab index and arrow/Home/End navigation. The content panel reserves height to minimize layout movement.
+Fine underlined tabs identify the module above a title, explanatory copy and research note. The detail panel has 40px top padding; do not repeat the module name in a redundant symbol row. The active underline is graphite; hover is clay. Preserve tab roles, selected state, roving tab index and arrow/Home/End navigation. The content panel reserves height to minimize layout movement.
 
 ### Material Studies
 
@@ -165,7 +172,7 @@ Native details/summary elements form a flat ruled list. The 14px plus loses its 
 
 ### Product Stage and Connection Diagram
 
-Keep transparent original renders large and unboxed. Hero motion is a subtle 9s floating loop; annotations stay subordinate. The connection diagram uses fine horizontal rules and one outlined circular ORBIT node. Under reduced-motion preferences, disable all animations and transitions and use immediate scrolling.
+Keep transparent original renders large and unboxed, allowing deliberate cropped silhouettes. Hero motion is a 12s sculptural loop, moving from -15 to -10 degrees with an 18px upward drift; annotations stay subordinate. The connection diagram uses fine horizontal rules and one outlined circular ORBIT node. Under reduced-motion preferences, disable all animations and transitions and use immediate scrolling.
 
 ## Do's and Don'ts
 

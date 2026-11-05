@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-05T06:20:08.221378+00:00",
+  "generatedAt": "2026-11-05T06:30:01.992481+00:00",
   "title": "Design System: ORBIT",
   "extensions": {
     "colorMeta": {
@@ -27,6 +27,11 @@
       "stone": {
         "role": "neutral",
         "displayName": "Studio Stone"
+      },
+      "contact-text": {
+        "role": "neutral",
+        "displayName": "Deep Warm Supporting Text",
+        "purpose": "Contact supporting text and scoped --muted within .materials for stronger contrast."
       }
     },
     "typographyMeta": {
@@ -42,13 +47,8 @@
     "shadows": [
       {
         "name": "product-ambient",
-        "value": "drop-shadow(0 35px 22px #70695c24)",
-        "purpose": "Filter on isolated hero render."
-      },
-      {
-        "name": "pedestal-ambient",
-        "value": "0 25px 50px #b3ac9e50",
-        "purpose": "Box shadow under elliptical product pedestal."
+        "value": "drop-shadow(15px 38px 25px #514a3d25)",
+        "purpose": "Ambient filter on oversized tilted hero render; former pedestal is hidden."
       }
     ],
     "motion": [
@@ -58,9 +58,9 @@
         "purpose": "Primary action feedback."
       },
       {
-        "name": "product-float",
-        "value": "9s ease-in-out infinite; translateY(0) rotate(-3deg) to translateY(-13px) rotate(-1deg)",
-        "purpose": "Subtle product levitation."
+        "name": "product-sculpture",
+        "value": "12s ease-in-out infinite; translateY(0) rotate(-15deg) to translateY(-18px) rotate(-10deg)",
+        "purpose": "Sculptural levitation of oversized product."
       },
       {
         "name": "finish-reveal",
@@ -95,7 +95,7 @@
       "refersTo": "button-primary",
       "description": "Main exploration action.",
       "html": "<a class=\"ds-primary\" href=\"#system\">Explore the concept <span aria-hidden=\"true\">→</span></a>",
-      "css": ".ds-primary{display:inline-flex;align-items:center;gap:34px;background:var(--ink,#302f2b);color:var(--paper,#f5f3ee);padding:17px 23px;border-radius:4px;font:14px Manrope,sans-serif;text-decoration:none;transition:background .2s}.ds-primary:hover{background:#514b40}.ds-primary:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+      "css": ".ds-primary{display:inline-flex;align-items:center;gap:34px;background:var(--ink,#302f2b);color:var(--paper,#f5f3ee);padding:18px 23px;border-radius:0;font:14px Manrope,sans-serif;text-decoration:none;transition:background .2s}.ds-primary:hover{background:#514b40}.ds-primary:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
     },
     {
       "name": "Contact Button",
@@ -103,7 +103,7 @@
       "refersTo": "button-contact",
       "description": "Outlined secondary contact action.",
       "html": "<a class=\"ds-contact\" href=\"#contact\">Get in touch ↗</a>",
-      "css": ".ds-contact{display:inline-flex;gap:22px;align-items:center;border:1px solid #aaa69b;border-radius:4px;padding:11px 16px;color:var(--ink,#302f2b);font:13px Manrope,sans-serif;text-decoration:none}.ds-contact:hover{background:var(--stone,#e9e6df)}.ds-contact:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+      "css": ".ds-contact{display:inline-flex;gap:22px;align-items:center;border:0;border-bottom:1px solid #aaa69b;border-radius:0;padding:10px 0;color:var(--ink,#302f2b);font:13px Manrope,sans-serif;text-decoration:none}.ds-contact:hover{background:var(--stone,#e9e6df)}.ds-contact:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
     },
     {
       "name": "Navigation",
@@ -111,7 +111,7 @@
       "refersTo": "navigation",
       "description": "Quiet studio navigation.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#concept\">Concept</a><a href=\"#system\">System</a><a href=\"#materials\">Materials</a></nav>",
-      "css": ".ds-nav{display:flex;gap:34px;background:var(--paper,#f5f3ee);padding:24px;font:14px Manrope,sans-serif}.ds-nav a{color:var(--ink,#302f2b);text-decoration:none}.ds-nav a:hover{color:var(--accent,#b45d32)}.ds-nav a:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+      "css": ".ds-nav{display:flex;gap:40px;background:var(--hero,#eeece6);padding:24px;font:12px Manrope,sans-serif}.ds-nav a{color:var(--ink,#302f2b);text-decoration:none}.ds-nav a:hover{color:var(--accent,#b45d32)}.ds-nav a:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
     },
     {
       "name": "Module Tab",
@@ -140,11 +140,12 @@
   ],
   "narrative": {
     "northStar": "The Warm Concept Hardware Studio",
-    "overview": "ORBIT presents experimental wearable hardware with the calm of an industrial-design studio. Warm chalk surfaces, satin product renders, restrained graphite typography and fine rules create a comfortable but distinctly technical environment. The physical object leads; diagrams and finish studies support it.\n\nThis records the approved code-led interpretation, preserving original product imagery and the ORBIT symbol. English and Chinese share hierarchy and interaction quality.",
+    "overview": "ORBIT presents experimental wearable hardware with the calm of an industrial-design studio. Warm chalk surfaces, satin product renders, restrained graphite typography and fine rules create a comfortable but distinctly technical environment. The physical object leads; diagrams and finish studies support it.\n\nThis records the approved code-led interpretation, preserving original product imagery and the ORBIT symbol. English and Chinese share hierarchy and interaction quality.\n\nThe sculptural edition integrates the official combined logo into the masthead, enlarges and tilts the product, introduces an inverse graphite statement and insets the material study. These coordinated shifts answer the request for a less bland, more intentional composition.",
     "keyCharacteristics": [
-      "Large isolated product silhouettes",
-      "Warm neutrals and sparse clay accents",
-      "Flat interfaces with ambient product depth",
+      "Oversized tilted original product silhouettes",
+      "Official integrated ORBIT logo at its native aspect ratio",
+      "Graphite introduction and warm inset material study",
+      "Flat interface with ambient product depth",
       "Visible concept status"
     ],
     "rules": [
@@ -158,12 +159,14 @@
       "Do use original product renders and the ORBIT symbol.",
       "Do preserve keyboard navigation, visible focus and reduced motion.",
       "Do label architecture and material studies as conceptual.",
-      "Do validate English and Chinese at desktop and mobile widths."
+      "Do validate English and Chinese at desktop and mobile widths.",
+      "Do use the official combined logo from public/brand at 112 × 33px desktop and 102 × 30px mobile."
     ],
     "donts": [
       "Don’t use neon or domestic lifestyle staging.",
       "Don’t imply verified engineering, medical capability or availability.",
-      "Don’t turn editorial sections into generic rounded-card grids."
+      "Don’t turn editorial sections into generic rounded-card grids.",
+      "Don’t reconstruct the official wordmark as separate text or restore the hidden pedestal."
     ]
   }
 }

@@ -274,10 +274,6 @@ export default function Home() {
                 aria-labelledby={`tab-${active}`}
                 tabIndex={0}
               >
-                <div className="module-symbol" aria-hidden="true">
-                  <Mark />
-                  <span>{modules[active].name[zh ? 1 : 0]}</span>
-                </div>
                 <h3>{modules[active].title[zh ? 1 : 0]}</h3>
                 <p>{modules[active].body[zh ? 1 : 0]}</p>
               </div>
