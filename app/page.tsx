@@ -59,13 +59,13 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
     </svg>
   );
 }
-function Logo() {
+function Logo({ header = false }: { header?: boolean }) {
   return (
     <img
       className="official-logo"
-      src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/brand/orbit-logo.svg`}
+      src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/brand/${header ? "orbit-logo-header" : "orbit-logo"}.svg`}
       alt="ORBIT"
-      width="136"
+      width={header ? 142 : 136}
       height="40"
     />
   );
@@ -84,7 +84,8 @@ export default function Home() {
   const [zh, setZh] = useState(false),
     [active, setActive] = useState(0),
     [finish, setFinish] = useState(0),
-    [menu, setMenu] = useState(false);
+    [menu, setMenu] = useState(false),
+    [scrolled, setScrolled] = useState(false);
   const t = (en: string, cn: string) => (zh ? cn : en);
   useEffect(() => {
     const saved = localStorage.getItem("orbit-language");
@@ -93,6 +94,12 @@ export default function Home() {
   useEffect(() => {
     document.documentElement.lang = zh ? "zh-CN" : "en";
   }, [zh]);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   const toggle = () =>
     setZh((v) => {
       localStorage.setItem("orbit-language", v ? "en" : "zh");
@@ -103,9 +110,9 @@ export default function Home() {
       <a className="skip" href="#main">
         {t("Skip to content", "跳至正文")}
       </a>
-      <header className="header">
+      <header className={scrolled || menu ? "header solid" : "header"}>
         <a className="brand" href="#" aria-label="ORBIT home">
-          <Logo />
+          <Logo header />
         </a>
         <nav
           className={menu ? "nav open" : "nav"}

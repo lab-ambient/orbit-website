@@ -943,7 +943,7 @@ footer .brand .official-logo {
   width: 180px;
 }
 .header .brand .official-logo {
-  width: 112px;
+  width: 117px;
   height: 33px;
 }
 .nav {
@@ -1161,7 +1161,7 @@ footer .brand .official-logo {
     width: auto;
   }
   .header .brand .official-logo {
-    width: 102px;
+    width: 107px;
     height: 30px;
   }
   .nav {
@@ -1838,4 +1838,127 @@ footer .brand .official-logo {
   .product-statement {
     padding: 45px 7%;
   }
+}
+
+/* Floating masthead: clear over the hero, solid once the page scrolls. */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.3s ease-out,
+    border-color 0.3s ease-out;
+}
+.header.solid {
+  background: #f4efe7;
+  border-bottom-color: var(--line);
+}
+@media (max-width: 700px) {
+  html {
+    scroll-padding-top: 88px;
+  }
+  .hero {
+    padding-top: 72px;
+  }
+}
+
+/* Masthead type: links, language and contact read as one quiet row. */
+.nav,
+.language,
+.contact-small {
+  font-size: clamp(13px, 0.98vw, 15px);
+  letter-spacing: 0.01em;
+}
+.nav {
+  gap: clamp(28px, 3vw, 46px);
+}
+.header-actions {
+  gap: clamp(24px, 2.4vw, 36px);
+}
+.language {
+  padding: 12px 0;
+}
+.nav a,
+.language,
+.contact-small {
+  transition: color 0.2s ease-out;
+}
+.contact-small {
+  gap: 7px;
+  padding: 12px 0;
+  border: 0;
+}
+.contact-small svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+  transition: transform 0.25s ease-out;
+}
+.language:hover,
+.contact-small:hover {
+  background: none;
+  color: var(--accent);
+}
+.contact-small:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* Hero fills the visible screen; short screens keep the copy intact. */
+.hero {
+  height: 100svh;
+  min-height: 460px;
+}
+@media (max-width: 700px) {
+  .hero {
+    min-height: 540px;
+  }
+  .campaign-hero {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+  }
+}
+/* Tall tablets: cover would push the product under the copy, so stack them. */
+@media (min-width: 701px) and (max-aspect-ratio: 5/4) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    padding-top: 80px;
+  }
+  .hero-copy {
+    position: relative;
+    top: auto;
+    left: auto;
+    max-width: none;
+    padding: 56px 6% 40px;
+  }
+  .campaign-hero {
+    position: relative;
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+/* Hero disclosure sits the same distance from both edges of the image. */
+.campaign-disclosure {
+  right: 22px;
+  bottom: 22px;
+}
+@media (max-width: 700px) {
+  .campaign-disclosure {
+    right: 15px;
+    bottom: 15px;
+  }
+}
+
+/* Image labels stay legible but recede behind the product. */
+.campaign-disclosure,
+.exploded .image-caption,
+.material-stage .image-caption {
+  background: #f5efe799;
+  color: #5c554b;
 }

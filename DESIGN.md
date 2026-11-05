@@ -8,11 +8,11 @@ colors:
   wear-overlay: "#f7f4efe8"
   wear-mobile-ground: "#e9e1d5"
   wear-text: "#5c554b"
-  study-caption-ground: "#f7f4efeb"
+  study-caption-ground: "#f5efe799"
   campaign-ground: "#f4efe7"
   campaign-copy: "#51483f"
-  disclosure-text: "#403930"
-  disclosure-ground: "#f5efe7e8"
+  disclosure-text: "#5c554b"
+  disclosure-ground: "#f5efe799"
   macro-ground: "#30281f"
   macro-overlay: "#29241de8"
   macro-heading: "#fbf7f0"
@@ -138,17 +138,17 @@ Manrope, with PingFang SC and Microsoft Yahei Chinese fallbacks, then sans-serif
 - Wear overlay: 30px / 1.2 heading, 13px copy and 10px qualification; heading becomes 27px mobile.
 - Body: 16px base / 1.8 leading; supporting copy typically 14px.
 - Labels: controls 12px; secondary captions 9–11px, never principal reading content.
-- Official logo: 112 × 33px desktop, 102 × 30px mobile, 100px wide footer. Preserve the supplied artwork and native aspect ratio.
+- Official logo: 117 × 33px desktop and 107 × 30px mobile in the header, using `orbit-logo-header.svg`; 100px wide footer using the supplied artwork. Preserve native aspect ratios.
 
 ## Layout
 
-The 80px desktop header shares the pale campaign hero ground. The hero is `min(57vw,820px)` high with a 610px minimum; its full-bleed image uses cover and a 55% horizontal crop. Copy sits top 22%, left 6%, capped at 37% width. A generated-image disclosure sits bottom-right. The centered statement uses 60px / 8% padding.
+The 80px desktop header is fixed and transparent over the hero; past 8px of scroll, or with the mobile menu open, it fades to the solid `#f4efe7` ground with a fine bottom rule. The hero is `100svh` high, the visible screen height, with a 460px minimum; its full-bleed image uses cover and a 55% horizontal crop. At aspect ratios of 5:4 and taller, above 700px wide, copy stacks over the image so the product stays clear of the text. Copy sits top 22%, left 6%, capped at 37% width. A generated-image disclosure sits bottom-right, inset equally from both edges: 22px, or 15px at 700px and below, matching the 15px inset of the study and finish image captions. The centered statement uses 60px / 8% padding.
 
 The macro image is `min(60vw,760px)` high; its overlay sits 6% from the left and bottom with 24px / 30px padding and a 460px maximum width. The following wear campaign is inset 20px, with the same image-height rule. Its overlay sits top 6%, right 4%, with 25px / 30px padding and 360px maximum width.
 
 System padding is 85px vertically. The system grid is 1.25fr / 1fr with 6% gap and 40px top margin. The assembly image fills a 4:3 frame with no rotation or blend mode. Finish studies use a matching 1.25fr / 1fr grid, 20px outer inset and 4:3 image stage; image crop is 70% horizontally. Copy uses 50px / 12% padding. Vision uses 70px / 65px vertical padding; FAQ uses 60px / 65px.
 
-At 700px and below, header height is 72px. Hero copy stacks above a 360px image cropped at 72% horizontally. The macro image is 460px high with a bottom-width overlay. Wear imagery is 430px high, cropped at 42%, with 12px outer inset and a separate text block below. System columns stack with 25px gap and 60px / 6% section padding. Finish studies have 12px inset, a 350px image and 35px / 7% / 45px copy padding. Vision and FAQ use 55px / 6%, and the statement uses 45px / 7%. Validate 1440px and 390px in both languages.
+At 700px and below, header height is 72px. The hero stays `100svh` high with a 540px minimum; copy stacks above an image that fills the remaining height, cropped at 72% horizontally. The macro image is 460px high with a bottom-width overlay. Wear imagery is 430px high, cropped at 42%, with 12px outer inset and a separate text block below. System columns stack with 25px gap and 60px / 6% section padding. Finish studies have 12px inset, a 350px image and 35px / 7% / 45px copy padding. Vision and FAQ use 55px / 6%, and the statement uses 45px / 7%. Validate 1440px and 390px in both languages.
 
 ## Elevation & Depth
 
@@ -162,7 +162,7 @@ Keep broad rounded product segments, precise seams and soft edges in imagery. UI
 
 ### Navigation and Actions
 
-Use the official combined logo, quiet 12px links, language toggle and contact action. Mobile exposes an accessible menu with `aria-expanded`. The hero action uses graphite on paper, 15px / 19px padding, 12px text and 28px arrow gap. Hover shifts to warm graphite. Keyboard focus is a 2px clay outline with 6px offset. The contact action uses a fine bottom rule.
+Use the official combined logo with links, language toggle and contact action in one row at `clamp(13px, .98vw, 15px)`. Mobile exposes an accessible menu with `aria-expanded`. The hero action uses graphite on paper, 15px / 19px padding, 12px text and 28px arrow gap. Hover shifts to warm graphite. Keyboard focus is a 2px clay outline with 6px offset. The contact action is plain text with a 13px diagonal arrow set 7px away; hover shifts it to clay and nudges the arrow.
 
 ### Campaign Images
 

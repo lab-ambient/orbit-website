@@ -1,0 +1,15 @@
+<svg width="2843" height="800" viewBox="0 0 2843 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M589.057 193.463C633.214 233.883 661.45 285.198 673.417 339.533M484.357 667.039C429.687 684.253 370.608 684.385 315.635 667.058M210.943 606.537C166.786 566.117 138.55 514.802 126.583 460.467M315.643 132.961C370.314 115.747 429.392 115.615 484.365 132.942M126.561 339.524C138.883 283.564 168.751 232.148 210.936 193.447M673.439 460.476C661.117 516.436 631.249 567.851 589.064 606.553" stroke-width="80" stroke-linecap="round" stroke="black"/>
+<g transform="translate(123 0)">
+<circle cx="1172" cy="508" r="180" stroke="black" stroke-width="64"/>
+<path d="M1492 502C1492 407.007 1569.01 330 1664 330" stroke-width="64" stroke-linecap="round" stroke="black"/>
+<path d="M1492 502V672" stroke-width="64" stroke-linecap="round" stroke="black"/>
+<path d="M1788 508C1788 607.411 1868.59 688 1968 688C2067.41 688 2148 607.411 2148 508C2148 408.589 2067.41 328 1968 328C1868.59 328 1788 408.589 1788 508ZM1788 508V128" stroke-width="64" stroke-linecap="round" stroke="black"/>
+<path d="M2456 536C2456 619.947 2524.05 688 2608 688" stroke-width="64" stroke-linecap="round" stroke="black"/>
+<path d="M2456 536V208" stroke-width="64" stroke-linecap="round" stroke="black"/>
+<path d="M2298 672V344" stroke-width="64" stroke-linecap="round" stroke="black"/>
+<circle cx="2298" cy="200" r="44" fill="black"/>
+<path d="M2608 342L2504 342C2477.49 342 2456 320.51 2456 294L2456 270" stroke-width="64" stroke-linecap="round" stroke="black"/>
+<path d="M2608 342L2504 342C2477.49 342 2456 363.49 2456 390L2456 414" stroke-width="64" stroke-linecap="round" stroke="black"/>
+</g>
+</svg>
