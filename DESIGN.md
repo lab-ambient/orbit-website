@@ -1,7 +1,15 @@
 ---
 name: ORBIT
-description: A warm concept hardware studio for modular personal intelligence.
+description: An image-led premium hardware campaign for modular personal intelligence.
 colors:
+  campaign-ground: "#f5efe7"
+  campaign-copy: "#51483f"
+  disclosure-text: "#403930"
+  disclosure-ground: "#f5efe7e8"
+  macro-ground: "#30281f"
+  macro-overlay: "#2a241ee8"
+  macro-heading: "#fbf7f0"
+  macro-copy: "#e2d9cd"
   joint-ground: "#e3dfd5"
   joint-text: "#625e55"
   joint-track: "#a39d90"
@@ -25,13 +33,13 @@ colors:
 typography:
   display:
     fontFamily: "Manrope, 'PingFang SC', 'Microsoft Yahei', sans-serif"
-    fontSize: "clamp(52px, 5.7vw, 82px)"
+    fontSize: "clamp(42px, 4vw, 62px)"
     fontWeight: 400
-    lineHeight: 1.03
+    lineHeight: 1.08
     letterSpacing: "-0.04em"
   headline:
     fontFamily: "Manrope, 'PingFang SC', 'Microsoft Yahei', sans-serif"
-    fontSize: "clamp(32px, 3.5vw, 54px)"
+    fontSize: "clamp(30px, 2.8vw, 42px)"
     fontWeight: 400
     lineHeight: 1.18
     letterSpacing: "-0.04em"
@@ -59,6 +67,14 @@ spacing:
   section-tablet: "80px"
   section-mobile: "66px"
 components:
+  campaign-overlay:
+    backgroundColor: "{colors.macro-overlay}"
+    textColor: "{colors.macro-heading}"
+    padding: "24px 30px"
+  campaign-disclosure:
+    backgroundColor: "{colors.disclosure-ground}"
+    textColor: "{colors.disclosure-text}"
+    padding: "6px 10px"
   joint-range:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
@@ -66,7 +82,7 @@ components:
     width: "100%"
   joint-study:
     backgroundColor: "{colors.joint-ground}"
-    padding: "100px 6%"
+    padding: "70px 6%"
   text-link:
     padding: "0 0 8px"
     textColor: "{colors.ink}"
@@ -83,9 +99,9 @@ components:
   button-contact-hover:
     backgroundColor: "{colors.stone}"
   navigation:
-    backgroundColor: "{colors.hero}"
+    backgroundColor: "{colors.campaign-ground}"
     textColor: "{colors.ink}"
-    height: "100px"
+    height: "80px"
   module-tab:
     padding: "14px 0"
     textColor: "{colors.ink}"
@@ -103,17 +119,17 @@ components:
 
 ## Overview
 
-**Creative North Star: “The Warm Concept Hardware Studio”**
+**Creative North Star: “The Premium Hardware Campaign”**
 
-ORBIT presents experimental wearable hardware with the calm of an industrial-design studio. Warm chalk surfaces, satin product renders, restrained graphite typography and fine rules create a comfortable but distinctly technical environment. The physical object leads; diagrams and finish studies support it. The sculptural edition adds an oversized tilted hero, an inverse graphite introduction and an inset material panel to give the page more decisive rhythm.
+Large, carefully lit product images lead ORBIT’s identity. Quiet typography, warm mineral grounds and compact supporting explanations let the bracelet’s geometry and material detail carry the experience. The user rejected the magazine-like presentation; do not restore the oversized editorial headings or dark introductory essay block.
 
-This documents the implemented Next.js / React site and the approved code-led interpretation. Original product imagery and the official combined ORBIT logo from `public/brand` remain authoritative; preserve its native aspect ratio rather than reconstructing it with text. The user rejected neon and domestic lifestyle staging. Both English and Chinese receive the same hierarchy and interaction quality.
+The supplied combined ORBIT logo remains authoritative. Imagery now deliberately combines AI-generated premium campaign images with original Blender product and joint studies. Campaign provenance is recorded in `public/images/campaign-provenance.json`: these are concept illustrations, not manufactured prototype photographs; ceramic and textile finishes are unvalidated explorations. Preserve the warm technical character, bilingual content and accessible interactive mechanism study.
 
 **Key Characteristics:**
-- Large, isolated product silhouettes and generous editorial space.
-- Quiet warm neutrals with a sparse clay accent.
-- Flat interface surfaces and ambient depth confined to product staging.
-- Visible concept status and honest research language.
+- Full-bleed product campaign and macro material imagery.
+- Small, calm headings and concise product navigation.
+- Warm neutral surfaces and restrained graphite controls.
+- Clear generated-image disclosure and honest concept status.
 
 ## Colors
 
@@ -123,6 +139,9 @@ Warm mineral neutrals surround satin metal without competing with it. Frontmatte
 - **Clay accent (`accent`):** concept-status dots, focus outlines and navigation or text-link hover states. Keep its area small so product photography remains dominant.
 
 ### Neutral
+- **Campaign ground and copy:** pale warm ivory and warm charcoal for the integrated header and hero.
+- **Disclosure ground and text:** translucent ivory badge and darker text identify generated concept imagery.
+- **Macro ground, overlay, heading and copy:** warm dark brown image fallback and translucent text panel with ivory text.
 - **Joint ground (`joint-ground`) and joint text (`joint-text`):** warm mechanism-study stage and its supporting copy. **Joint track (`joint-track`)** defines the fine range rail; **text-link rule (`text-link-rule`)** underlines the study continuation.
 - **Chalk (`paper`):** page and navigation background.
 - **Graphite (`ink`):** headings, primary controls, selected underlines and body text.
@@ -138,29 +157,29 @@ Warm mineral neutrals surround satin metal without competing with it. Frontmatte
 
 ## Typography
 
-**Display and body font:** Manrope, with PingFang SC and Microsoft Yahei Chinese fallbacks, then sans-serif. Regular-weight, tightly tracked headings are balanced against relaxed body leading. Avoid imposing Latin uppercase tracking on Chinese prose.
+**Display and body font:** Manrope, with PingFang SC and Microsoft Yahei Chinese fallbacks, then sans-serif. Keep headings regular-weight and restrained; photography provides the visual drama.
 
-- **Display:** frontmatter display role for hero headings; 56px at tablet and 50px / 1.04 at mobile.
-- **Headline:** fluid section titles; preserve intentional two-line compositions when translations allow.
-- **Title:** module headings, reduced to 27px on mobile.
-- **Body:** 16px base with 1.8 leading; most supporting section copy is 14px, introduction copy is 18px desktop and 16px mobile.
-- **Labels:** 12px controls; contextual captions and concept qualifications range from 9px to 11px. Do not use these caption sizes for main reading content.
-- **Official logo:** use the supplied combined artwork at 112 × 33px in desktop navigation and 102 × 30px on mobile. Footer width is 100px with automatic height. Never re-typeset the wordmark.
-- **Section accents:** introduction title uses `clamp(32px,3.6vw,55px)`; contact title uses `clamp(40px,4.6vw,68px)` and 42px on mobile.
+- **Display:** hero `clamp(42px,4vw,62px)` at 1.08 leading; 42px mobile.
+- **Headline:** joint, system, finish-study, vision and FAQ titles use `clamp(30px,2.8vw,42px)`.
+- **Product statement:** centered 32px title with -.025em tracking, 29px mobile; 14px body with 540px maximum width.
+- **Macro overlay:** 34px heading and 12px supporting text, reduced to 29px and 11px on mobile.
+- **Body:** 16px base with 1.8 leading; hero copy is 14px desktop and 13px mobile; joint copy is 14px / 1.9.
+- **Labels:** 12px controls; secondary research captions 9–11px. Do not use caption sizes for principal reading content.
+- **Official logo:** supplied combined artwork at 112 × 33px desktop and 102 × 30px mobile. Footer width 100px, automatic height. Never re-typeset it.
 
 ## Layout
 
-Desktop navigation is 100px tall with 6% gutters and shares the hero background without a divider. The hero uses a 44% / 56% grid and a 790px height, increasing to 850px above 1600px. Its heading starts 90px below the hero top. The render expands to 135% of its stage, with a -17% left margin and -90px top margin; its controlled crop and tilt make it a sculpture rather than a small catalog image. The former pedestal is hidden.
+The 80px desktop header shares the campaign hero’s pale ground. The full-bleed hero is `min(57vw,820px)` high with a 610px minimum. Its image covers the stage; copy sits at top 22%, left 6%, capped at 37% width. Keep the image’s intentionally quiet left area behind the text. The generated-image disclosure sits bottom-right. A short centered product statement follows with 70px / 8% padding, replacing the former dark introduction.
 
-General sections retain 110px / 7% padding. The inverse introduction uses 85px vertical padding; the system uses 125px, a 1.3fr / 1fr grid and a 470px minimum image stage. The enlarged joint study is 115% wide and rotated -9 degrees. The material panel is inset by 3%, uses a 1.25fr / 1fr grid and a 650px minimum stage, with a 120% image rotated 12 degrees. Vision spacing expands to 145px above and 120px below, and its central connection node is 185px.
+The macro campaign image is `min(60vw,760px)` high. Its text panel sits 6% from the left and bottom, with 24px / 30px padding and 440px maximum width. The concealed-joint study uses a 0.85fr / 1.35fr split, 6% gap and 70px / 6% padding, with a 4:3 frame stage. At 1100px and above its copy is sticky at 120px. Controls are capped at 440px and captions at 470px.
 
-At tablet widths (701–1000px), the hero is 700px, its render expands to 145%, and the system grid becomes 1.1fr / 1fr. At 700px and below, the header becomes 80px, the logo 102 × 30px, and the navigation opens at top 80px. The hero becomes content-height with a 360px cropped stage and 112% render; columns stack, system padding becomes 70px, the material inset becomes 4%, and the connection node becomes 110px. General mobile sections retain 66px / 6% padding. Validate both languages at 1440px and 390px.
+The system retains a 1.3fr / 1fr grid and enlarged joint render. Finish studies retain their inset material panel. Vision spacing is 80px above and 75px below, with a 125px connection node and 45px diagram top margin.
 
-The concealed-joint study uses a 0.85fr / 1.35fr split with 6% gap, 100px / 6% padding and a 4:3 image stage. At 1100px and above its copy is sticky at 120px with 80px top padding; at 700px and below it stacks with 65px / 6% padding and a 15px gap. Controls are capped at 440px, and the caption at 470px. Its heading uses `clamp(36px,3.6vw,56px)`, settling at 36px on mobile; body copy is 14px / 1.9 with a 370px maximum width.
+At 700px and below, the header is 72px and navigation opens below it. Hero copy becomes a normal-flow block with 35px / 6% / 25px padding above a 350px image crop, positioned at 73% horizontally. The macro image becomes 460px tall with a 56% crop; its text panel spans the bottom edge with 22px / 6% padding. Product-statement padding becomes 50px / 7%, joint-study padding 55px / 6%, and the mechanism layout stacks. Vision uses 60px / 6% padding and a 100px node. Validate 1440px and 390px layouts in both languages.
 
 ## Elevation & Depth
 
-The interface is flat: dividers and warm tonal regions establish structure. Product staging alone uses ambient shadows. The hero render has `filter: drop-shadow(15px 38px 25px #514a3d25)`. The former elliptical pedestal is hidden; do not bring it back as an active design element. Avoid applying these effects to navigation, tabs or FAQ rows.
+Image lighting and material detail provide the depth. The active hero is a static campaign image, without CSS floating motion or a pedestal. Interface surfaces remain flat and use fine rules. The macro panel uses a translucent dark background to support readable text over photography. Original render styling in other studies must stay subordinate to the campaign images.
 
 ## Shapes
 
@@ -170,11 +189,11 @@ Primary and contact controls use square corners. Circular status dots, material 
 
 ### Buttons
 
-Quiet and precise. The primary action pairs graphite with chalk, 18px / 23px padding, square corners and a right arrow; hover transitions to warm graphite over .2s. Mobile padding is 15px / 19px. The contact control uses a thin bottom rule, 10px vertical padding and stone hover. All keyboard focus uses a 2px clay outline with 6px offset.
+Quiet and precise. The primary action pairs graphite with chalk and square corners; the campaign hero uses 15px / 19px padding, 12px type and a 28px arrow gap and a right arrow; hover transitions to warm graphite over .2s. Mobile padding is 15px / 19px. The contact control uses a thin bottom rule, 10px vertical padding and stone hover. All keyboard focus uses a 2px clay outline with 6px offset.
 
 ### Navigation
 
-An integrated official logo, 12px navigation links with 40px gaps, language toggle and contact action share the hero ground. Links become clay on hover. Mobile hides the contact control and exposes an accessible menu button; preserve `aria-expanded` and a visible focus state. The EN / 中文 switch updates the complete page.
+An integrated official logo, 12px navigation links with 40px gaps, language toggle and contact action share the campaign ground. Links become clay on hover. Mobile hides the contact control and exposes an accessible menu button; preserve `aria-expanded` and a visible focus state. The EN / 中文 switch updates the complete page.
 
 ### Module Explorer
 
@@ -182,7 +201,7 @@ Fine underlined tabs identify the module above a title, explanatory copy and res
 
 ### Concealed-Joint Study
 
-A demonstrable mechanism supports the product story between the introduction and proposed modules. The hero annotation links directly to `#structure`. Twenty-one lazy-loaded original Blender frames share a 4:3 stage, with opacity selecting one frame at a time and multiply blending preserving the warm ground. Only the selected image has descriptive alternative text; inactive frames are hidden from assistive technology.
+A demonstrable mechanism supports the product story between the introduction and proposed modules. The mechanism study remains addressable at `#structure`; do not restore the removed floating hero annotations. Twenty-one lazy-loaded original Blender frames share a 4:3 stage, with opacity selecting one frame at a time and multiply blending preserving the warm ground. Only the selected image has descriptive alternative text; inactive frames are hidden from assistive technology.
 
 Use a labeled native range input with minimum 0, maximum 20 and step 1; expose the translated frame count through `aria-valuetext`. A tabular numeric count and Start / Flex labels make the interaction legible. The control is 36px high with a 2px rail, circular graphite thumb and clay focus outline at 5px offset. Preserve touch, mouse and keyboard scrubbing. There is no automatic playback, invented angle readout or claim of tested mechanical performance. The caption identifies the motion as an illustrative structural rendering.
 
@@ -196,13 +215,15 @@ A large product image and oversized low-contrast material notation sit beside ed
 
 Native details/summary elements form a flat ruled list. The 14px plus loses its vertical stroke when expanded. Summary padding is 25px vertically; supporting answers are muted 14px copy.
 
-### Product Stage and Connection Diagram
+### Campaign Images and Connection Diagram
 
-Keep transparent original renders large and unboxed, allowing deliberate cropped silhouettes. Hero motion is a 12s sculptural loop, moving from -15 to -10 degrees with an 18px upward drift; annotations stay subordinate. The connection diagram uses fine horizontal rules and one outlined circular ORBIT node. Under reduced-motion preferences, disable all animations and transitions and use immediate scrolling.
+Use `campaign-hero.webp` as a full-bleed image with concise copy in its deliberately empty left area. On mobile, stack copy above the image and preserve the product through the explicit crop. Keep the generated-concept disclosure visible. The macro material campaign uses `campaign-materials.webp` and a dark translucent text overlay. Do not treat its ceramic or textile treatment as a confirmed product specification.
+
+Original Blender renders still support the finish and structural studies. The connection diagram remains a fine-rule diagram around the official logo. Disable animations and transitions under reduced-motion preferences; the campaign hero and user-scrubbed mechanism do not autoplay.
 
 ## Do's and Don'ts
 
-- **Do** let the actual industrial design, original symbol and product renders lead.
+- **Do** let product geometry and premium generated campaign imagery lead, while preserving the official logo.
 - **Do** preserve generous whitespace, warm tonal layers and fine rules.
 - **Do** label architecture, material finishes and agent integrations as explorations.
 - **Do** maintain keyboard operation, visible focus and reduced-motion behavior.
@@ -210,6 +231,8 @@ Keep transparent original renders large and unboxed, allowing deliberate cropped
 - **Don't** introduce neon, cyberpunk glow or domestic lifestyle props.
 - **Don't** imply verified engineering, medical capabilities or commercial availability.
 - **Don't** add heavy UI shadows, decorative gradients or generic rounded-card grids.
+- **Don't** restore magazine-like oversized type, the dark intro or animated isolated hero.
+- **Do** distinguish generated campaign imagery from original Blender structural studies and retain provenance disclosures.
 
 ### Official brand artwork
 Use `public/brand/orbit-logo.svg`, copied unchanged from the official `Brand/logo-new.svg`, for the header, footer and branded diagram. Never typeset a substitute wordmark. `orbit-symbol.svg` preserves the original symbol path for compact decorative use. Header lockup is 136 × 40 px (119 × 35 px on mobile); preserve its aspect ratio.

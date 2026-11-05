@@ -1457,3 +1457,202 @@ footer .brand .official-logo {
     padding: 0;
   }
 }
+
+/* Campaign imagery leads; typography becomes quiet product navigation. */
+.header {
+  height: 80px;
+  background: #f5efe7;
+}
+.hero {
+  display: block;
+  height: min(57vw, 820px);
+  min-height: 610px;
+  padding: 0;
+  background: #f5efe7;
+}
+.campaign-hero {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.hero-copy {
+  position: absolute;
+  top: 22%;
+  left: 6%;
+  z-index: 2;
+  padding: 0;
+  max-width: 37%;
+}
+.hero h1 {
+  font-size: clamp(42px, 4vw, 62px);
+  line-height: 1.08;
+}
+.hero-copy p {
+  font-size: 14px;
+  max-width: 300px;
+  margin: 25px 0;
+  color: #51483f;
+}
+.hero-copy .button {
+  font-size: 12px;
+  padding: 15px 19px;
+  gap: 28px;
+}
+.hero-copy .concept-note {
+  font-size: 10px;
+  color: #51483f;
+}
+.campaign-disclosure {
+  position: absolute;
+  bottom: 22px;
+  right: 4%;
+  font-size: 10px;
+  color: #403930;
+  background: #f5efe7e8;
+  padding: 6px 10px;
+  z-index: 2;
+}
+.product-statement {
+  text-align: center;
+  padding: 70px 8%;
+  background: var(--paper);
+}
+.product-statement h2 {
+  font-size: 32px;
+  letter-spacing: -0.025em;
+}
+.product-statement p {
+  font-size: 14px;
+  max-width: 540px;
+  color: var(--muted);
+  margin: 22px auto;
+}
+.material-campaign {
+  position: relative;
+  background: #30281f;
+}
+.material-campaign > img {
+  width: 100%;
+  height: min(60vw, 760px);
+  object-fit: cover;
+}
+.material-campaign > div {
+  position: absolute;
+  bottom: 6%;
+  left: 6%;
+  padding: 24px 30px;
+  background: #2a241ee8;
+  color: #fbf7f0;
+  max-width: 440px;
+}
+.material-campaign h2 {
+  font-size: 34px;
+}
+.material-campaign p {
+  font-size: 12px;
+  margin-top: 12px;
+  color: #e2d9cd;
+}
+.joint-study {
+  padding-top: 70px;
+  padding-bottom: 70px;
+}
+.joint-copy h2,
+.section-heading h2,
+.material-copy h2,
+.vision-title h2,
+.faq h2 {
+  font-size: clamp(30px, 2.8vw, 42px);
+}
+.vision {
+  padding-top: 80px;
+  padding-bottom: 75px;
+}
+.connection {
+  margin-top: 45px;
+}
+.connection div {
+  width: 125px;
+  height: 125px;
+}
+@media (max-width: 700px) {
+  .header {
+    height: 72px;
+  }
+  .nav {
+    top: 72px;
+    background: #f5efe7;
+  }
+  .hero {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-copy {
+    position: relative;
+    left: auto;
+    top: auto;
+    max-width: none;
+    padding: 35px 6% 25px;
+  }
+  .hero h1 {
+    font-size: 42px;
+  }
+  .hero-copy p {
+    font-size: 13px;
+    margin: 20px 0;
+  }
+  .hero-copy .concept-note {
+    margin-top: 15px;
+  }
+  .campaign-hero {
+    position: relative;
+    width: 100%;
+    height: 350px;
+    object-fit: cover;
+    object-position: 73% center;
+  }
+  .campaign-disclosure {
+    bottom: 12px;
+    font-size: 9px;
+  }
+  .product-statement {
+    padding: 50px 7%;
+  }
+  .product-statement h2 {
+    font-size: 29px;
+  }
+  .material-campaign > img {
+    height: 460px;
+    object-position: 56% center;
+  }
+  .material-campaign > div {
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    padding: 22px 6%;
+  }
+  .material-campaign h2 {
+    font-size: 29px;
+  }
+  .material-campaign p {
+    font-size: 11px;
+    margin-top: 8px;
+  }
+  .joint-study {
+    padding: 55px 6%;
+  }
+  .vision {
+    padding: 60px 6%;
+  }
+  .connection div {
+    width: 100px;
+    height: 100px;
+  }
+}

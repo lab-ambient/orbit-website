@@ -28,3 +28,6 @@ User finds warm lifestyle comp improved but too domestic and lacking technology/
 
 ### Approved implementation
 User approved the warm concept direction and explicitly requested an original code implementation rather than an exact mockup copy. Implemented as a bilingual Next.js static site with original product renders, module tabs, finish study selection, native FAQ disclosures and email contact. No generated conceptual internals or unverified material specifications are presented as engineering facts.
+
+### Image-led campaign refinement
+User rejected magazine-like layout and explicitly requested premium generated product visuals. Full-bleed campaign hero and macro material exploration now lead; intro condensed, headings reduced, original structural-study interaction retained. AI-generated scenes are marked concept visualization/material exploration and do not establish real-world product specifications.

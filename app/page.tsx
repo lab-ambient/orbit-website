@@ -170,56 +170,54 @@ export default function Home() {
               {t("A concept in progress", "概念研究进行中")}
             </div>
           </div>
-          <div className="hero-stage">
-            <div className="stage-disc" />
-            <img
-              fetchPriority="high"
-              className="hero-product"
-              src={asset("orbit-titanium")}
-              alt={t(
-                "Silver ORBIT concept bracelet with individually linked modules",
-                "由独立模块连接而成的银色 ORBIT 概念手环",
-              )}
-            />
-            <a href="#structure" className="annotation annotation-top">
-              <span className="dot" />
-              <span>{t("Explore the connection", "探索连接结构")}</span>
-            </a>
-            <div className="annotation annotation-bottom">
-              <span className="line" />
-              <span>{t("Designed around you", "围绕你而设计")}</span>
-            </div>
-            <span className="stage-caption">
-              ORBIT / {t("FORM STUDY", "形态研究")}
-            </span>
-          </div>
-          <div className="hero-foot">
-            <span>
-              {t("Less screen. More presence.", "少一点屏幕，多一点当下。")}
-            </span>
-            <a href="#system">
-              {t("Discover what’s inside", "探索内在构想")}
-              <Arrow />
-            </a>
-          </div>
+          <img
+            className="campaign-hero"
+            src={asset("campaign-hero")}
+            fetchPriority="high"
+            alt={t(
+              "ORBIT concept bracelet in a warm architectural studio render",
+              "ORBIT 手环的暖色建筑空间概念渲染",
+            )}
+          />
+          <span className="campaign-disclosure">
+            {t("Concept visualization", "概念视觉呈现")}
+          </span>
         </section>
-        <section className="intro section">
-          <h2>
-            {t("Technology that finds", "让科技找到")}
-            <br />
-            {t("its place in your life.", "融入生活的方式。")}
-          </h2>
+        <section className="product-statement">
+          <h2>{t("Made of possibilities.", "由可能性组成。")}</h2>
+          <p>
+            {t(
+              "Connected modules. A personal form of intelligence. Wear it on its own, or alongside the watch you love.",
+              "相连的模块，个人化的智能形态。独立佩戴，或与喜爱的腕表相伴。",
+            )}
+          </p>
+          <a className="text-link" href="#structure">
+            {t("Discover the connection", "探索连接方式")}
+            <Arrow />
+          </a>
+        </section>
+        <section
+          className="material-campaign"
+          aria-labelledby="material-campaign-title"
+        >
+          <img
+            src={asset("campaign-materials")}
+            loading="lazy"
+            width="1672"
+            height="941"
+            alt={t(
+              "Concept macro rendering exploring brushed metal, ceramic and woven textile module surfaces",
+              "探索拉丝金属、陶瓷和织物模块表面的概念微距渲染",
+            )}
+          />
           <div>
+            <h2 id="material-campaign-title">
+              {t("Feel the possibility.", "触摸一种可能。")}
+            </h2>
             <p>
               {t(
-                "Intelligence is becoming personal. Its physical form should be, too.",
-                "智能正在变得个人化。它的物理形态，也应该如此。",
-              )}
-            </p>
-            <p className="muted">
-              {t(
-                "ORBIT explores a wearable made of connected modules. Wear it on its own or alongside the watch you already love. A quiet presence, with room to evolve.",
-                "ORBIT 探索由相互连接的模块组成的可穿戴设备。独立佩戴，或与喜爱的腕表相伴。安静地存在，也为未来保留可能。",
+                "Metal. Ceramic. Textile. Material explorations.",
+                "金属、陶瓷、织物。材质探索。",
               )}
             </p>
           </div>
