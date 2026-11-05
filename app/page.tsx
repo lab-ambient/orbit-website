@@ -59,20 +59,11 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
     </svg>
   );
 }
+function Logo() {
+  return <img className="official-logo" src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/brand/orbit-logo.svg`} alt="ORBIT" width="136" height="40" />;
+}
 function Mark() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="30"
-      height="30"
-      viewBox="0 0 40 40"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-    >
-      <path d="M17 3a17 17 0 0 0-1 34M23 3a17 17 0 0 1 14 14M37 23a17 17 0 0 1-14 14" />
-    </svg>
-  );
+  return <img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/brand/orbit-symbol.svg`} alt="" width="30" height="30" />;
 }
 export default function Home() {
   const [zh, setZh] = useState(false),
@@ -99,8 +90,7 @@ export default function Home() {
       </a>
       <header className="header">
         <a className="brand" href="#" aria-label="ORBIT home">
-          <Mark />
-          <span>ORBIT</span>
+          <Logo />
         </a>
         <nav
           className={menu ? "nav open" : "nav"}
@@ -378,8 +368,7 @@ export default function Home() {
             <span>{t("You", "你")}</span>
             <i />
             <div>
-              <Mark />
-              ORBIT
+              <Logo />
             </div>
             <i />
             <span>{t("Personal agent", "个人智能体")}</span>
@@ -461,8 +450,7 @@ export default function Home() {
       </main>
       <footer>
         <a className="brand" href="#">
-          <Mark />
-          <span>ORBIT</span>
+          <Logo />
         </a>
         <span>
           {t(

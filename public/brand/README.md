@@ -1,0 +1,1 @@
+The full logo is an unchanged copy of the project's official Brand/logo-new.svg. The symbol file contains the exact first path of that asset with its original 800 × 800 symbol viewBox; geometry, stroke and color are preserved.

@@ -177,3 +177,6 @@ Keep transparent original renders large and unboxed. Hero motion is a subtle 9s 
 - **Don't** introduce neon, cyberpunk glow or domestic lifestyle props.
 - **Don't** imply verified engineering, medical capabilities or commercial availability.
 - **Don't** add heavy UI shadows, decorative gradients or generic rounded-card grids.
+
+### Official brand artwork
+Use `public/brand/orbit-logo.svg`, copied unchanged from the official `Brand/logo-new.svg`, for the header, footer and branded diagram. Never typeset a substitute wordmark. `orbit-symbol.svg` preserves the original symbol path for compact decorative use. Header lockup is 136 × 40 px (119 × 35 px on mobile); preserve its aspect ratio.
