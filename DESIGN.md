@@ -2,6 +2,10 @@
 name: ORBIT
 description: A warm concept hardware studio for modular personal intelligence.
 colors:
+  joint-ground: "#e3dfd5"
+  joint-text: "#625e55"
+  joint-track: "#a39d90"
+  text-link-rule: "#aaa397"
   paper: "#f5f3ee"
   ink: "#302f2b"
   muted: "#68665f"
@@ -55,6 +59,17 @@ spacing:
   section-tablet: "80px"
   section-mobile: "66px"
 components:
+  joint-range:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    height: "36px"
+    width: "100%"
+  joint-study:
+    backgroundColor: "{colors.joint-ground}"
+    padding: "100px 6%"
+  text-link:
+    padding: "0 0 8px"
+    textColor: "{colors.ink}"
   button-primary:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
@@ -108,6 +123,7 @@ Warm mineral neutrals surround satin metal without competing with it. Frontmatte
 - **Clay accent (`accent`):** concept-status dots, focus outlines and navigation or text-link hover states. Keep its area small so product photography remains dominant.
 
 ### Neutral
+- **Joint ground (`joint-ground`) and joint text (`joint-text`):** warm mechanism-study stage and its supporting copy. **Joint track (`joint-track`)** defines the fine range rail; **text-link rule (`text-link-rule`)** underlines the study continuation.
 - **Chalk (`paper`):** page and navigation background.
 - **Graphite (`ink`):** headings, primary controls, selected underlines and body text.
 - **Warm gray (`muted`):** supporting copy, captions and research disclaimers.
@@ -140,6 +156,8 @@ General sections retain 110px / 7% padding. The inverse introduction uses 85px v
 
 At tablet widths (701–1000px), the hero is 700px, its render expands to 145%, and the system grid becomes 1.1fr / 1fr. At 700px and below, the header becomes 80px, the logo 102 × 30px, and the navigation opens at top 80px. The hero becomes content-height with a 360px cropped stage and 112% render; columns stack, system padding becomes 70px, the material inset becomes 4%, and the connection node becomes 110px. General mobile sections retain 66px / 6% padding. Validate both languages at 1440px and 390px.
 
+The concealed-joint study uses a 0.85fr / 1.35fr split with 6% gap, 100px / 6% padding and a 4:3 image stage. At 1100px and above its copy is sticky at 120px with 80px top padding; at 700px and below it stacks with 65px / 6% padding and a 15px gap. Controls are capped at 440px, and the caption at 470px. Its heading uses `clamp(36px,3.6vw,56px)`, settling at 36px on mobile; body copy is 14px / 1.9 with a 370px maximum width.
+
 ## Elevation & Depth
 
 The interface is flat: dividers and warm tonal regions establish structure. Product staging alone uses ambient shadows. The hero render has `filter: drop-shadow(15px 38px 25px #514a3d25)`. The former elliptical pedestal is hidden; do not bring it back as an active design element. Avoid applying these effects to navigation, tabs or FAQ rows.
@@ -161,6 +179,14 @@ An integrated official logo, 12px navigation links with 40px gaps, language togg
 ### Module Explorer
 
 Fine underlined tabs identify the module above a title, explanatory copy and research note. The detail panel has 40px top padding; do not repeat the module name in a redundant symbol row. The active underline is graphite; hover is clay. Preserve tab roles, selected state, roving tab index and arrow/Home/End navigation. The content panel reserves height to minimize layout movement.
+
+### Concealed-Joint Study
+
+A demonstrable mechanism supports the product story between the introduction and proposed modules. The hero annotation links directly to `#structure`. Twenty-one lazy-loaded original Blender frames share a 4:3 stage, with opacity selecting one frame at a time and multiply blending preserving the warm ground. Only the selected image has descriptive alternative text; inactive frames are hidden from assistive technology.
+
+Use a labeled native range input with minimum 0, maximum 20 and step 1; expose the translated frame count through `aria-valuetext`. A tabular numeric count and Start / Flex labels make the interaction legible. The control is 36px high with a 2px rail, circular graphite thumb and clay focus outline at 5px offset. Preserve touch, mouse and keyboard scrubbing. There is no automatic playback, invented angle readout or claim of tested mechanical performance. The caption identifies the motion as an illustrative structural rendering.
+
+A restrained 13px continuation link uses a bottom rule, 8px bottom padding and clay hover. Presentation rationale is recorded in `docs/design-references.md`; reference sites inform storytelling, not product claims or copied assets.
 
 ### Material Studies
 

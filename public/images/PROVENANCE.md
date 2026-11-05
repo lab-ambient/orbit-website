@@ -7,3 +7,5 @@ All three images originate from the user's existing ORBIT Blender project, rathe
 - orbit-exploded.webp: ORBIT_Concealed_Exploded.png, converted using cwebp quality 85. A structural joint study, not an operational electronics prototype.
 
 Source directory in the authoring workspace: outputs/ORBIT_Blender/renders/.
+
+The 21 joint/*.webp files are sequential cwebp quality-82 conversions of the original concealed_motion/frame_001.png through frame_061.png at increments of three. Native aspect ratio preserved. They are user-controlled structural study frames, not measured mechanical test results.

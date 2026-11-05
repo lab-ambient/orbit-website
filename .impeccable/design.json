@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-05T06:30:01.992481+00:00",
+  "generatedAt": "2026-11-05T17:39:25.760741+00:00",
   "title": "Design System: ORBIT",
   "extensions": {
     "colorMeta": {
@@ -32,6 +32,18 @@
         "role": "neutral",
         "displayName": "Deep Warm Supporting Text",
         "purpose": "Contact supporting text and scoped --muted within .materials for stronger contrast."
+      },
+      "joint-ground": {
+        "role": "neutral",
+        "displayName": "Joint Study Ground"
+      },
+      "joint-text": {
+        "role": "neutral",
+        "displayName": "Joint Study Supporting Text"
+      },
+      "joint-track": {
+        "role": "neutral",
+        "displayName": "Mechanism Range Rail"
       }
     },
     "typographyMeta": {
@@ -71,6 +83,11 @@
         "name": "reduced-motion",
         "value": "animation:none!important; transition:none!important; scroll-behavior:auto",
         "purpose": "Respect prefers-reduced-motion:reduce."
+      },
+      {
+        "name": "joint-scrub",
+        "value": "21 discrete frames; opacity 0 or 1; native range 0–20, step 1",
+        "purpose": "User-controlled original structural study without autoplay."
       }
     ],
     "breakpoints": [
@@ -85,6 +102,10 @@
       {
         "name": "wide-min",
         "value": "1600px"
+      },
+      {
+        "name": "joint-sticky-min",
+        "value": "1100px"
       }
     ]
   },
@@ -136,6 +157,14 @@
       "description": "Native disclosure in a flat ruled list.",
       "html": "<details class=\"ds-faq\"><summary>Can I buy ORBIT today?<span aria-hidden=\"true\">+</span></summary><p>Not yet. ORBIT is in concept and structural research.</p></details>",
       "css": ".ds-faq{border-bottom:1px solid var(--line,#d2cfc6);color:var(--ink,#302f2b);font-family:Manrope,sans-serif}.ds-faq summary{display:flex;justify-content:space-between;padding:25px 0;font-size:15px;cursor:pointer;list-style:none}.ds-faq summary::-webkit-details-marker{display:none}.ds-faq summary:hover{color:var(--accent,#b45d32)}.ds-faq p{font-size:14px;color:var(--muted,#68665f);line-height:1.8;padding:0 30px 25px 0}.ds-faq[open] summary span{transform:rotate(45deg)}.ds-faq summary:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+    },
+    {
+      "name": "Joint Study Range",
+      "kind": "input",
+      "refersTo": "joint-range",
+      "description": "Native keyboard, touch and mouse control for 21 original joint frames. This standalone snippet previews the control; the page binds its value to frame opacity.",
+      "html": "<div class=\"ds-joint\"><label for=\"ds-joint-range\">Move the connection</label><input id=\"ds-joint-range\" type=\"range\" min=\"0\" max=\"20\" step=\"1\" value=\"0\" aria-label=\"Joint study frame\"><div class=\"ds-ends\"><span>Start</span><span>Flex</span></div></div>",
+      "css": ".ds-joint{background:#e3dfd5;padding:24px;max-width:440px;font:13px Manrope,sans-serif;color:var(--ink,#302f2b)}.ds-joint label{display:block;margin-bottom:18px}.ds-joint input{appearance:none;-webkit-appearance:none;display:block;width:100%;height:36px;margin:0;background:transparent;cursor:ew-resize;accent-color:#302f2b}.ds-joint input::-webkit-slider-runnable-track{height:2px;background:#a39d90}.ds-joint input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;background:#302f2b;border:5px solid #e3dfd5;border-radius:50%;margin-top:-11px;box-shadow:0 0 0 1px #302f2b}.ds-joint input::-moz-range-track{height:2px;background:#a39d90}.ds-joint input::-moz-range-thumb{width:16px;height:16px;background:#302f2b;border:4px solid #e3dfd5;border-radius:50%}.ds-joint input:hover{cursor:ew-resize}.ds-joint input:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:5px}.ds-ends{display:flex;justify-content:space-between;font-size:10px;color:#625e55;margin-top:6px}"
     }
   ],
   "narrative": {
@@ -146,7 +175,8 @@
       "Official integrated ORBIT logo at its native aspect ratio",
       "Graphite introduction and warm inset material study",
       "Flat interface with ambient product depth",
-      "Visible concept status"
+      "Visible concept status",
+      "User-controlled original concealed-joint study with 21 discrete frames"
     ],
     "rules": [
       {
@@ -160,13 +190,15 @@
       "Do preserve keyboard navigation, visible focus and reduced motion.",
       "Do label architecture and material studies as conceptual.",
       "Do validate English and Chinese at desktop and mobile widths.",
-      "Do use the official combined logo from public/brand at 112 × 33px desktop and 102 × 30px mobile."
+      "Do use the official combined logo from public/brand at 112 × 33px desktop and 102 × 30px mobile.",
+      "Do use a native labeled range for joint scrubbing, translated frame status and a clear illustrative-study caption."
     ],
     "donts": [
       "Don’t use neon or domestic lifestyle staging.",
       "Don’t imply verified engineering, medical capability or availability.",
       "Don’t turn editorial sections into generic rounded-card grids.",
-      "Don’t reconstruct the official wordmark as separate text or restore the hidden pedestal."
+      "Don’t reconstruct the official wordmark as separate text or restore the hidden pedestal.",
+      "Don’t autoplay the joint study or imply its frames prove tested mechanical performance."
     ]
   }
 }

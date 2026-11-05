@@ -60,16 +60,32 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   );
 }
 function Logo() {
-  return <img className="official-logo" src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/brand/orbit-logo.svg`} alt="ORBIT" width="136" height="40" />;
+  return (
+    <img
+      className="official-logo"
+      src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/brand/orbit-logo.svg`}
+      alt="ORBIT"
+      width="136"
+      height="40"
+    />
+  );
 }
 function Mark() {
-  return <img src={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/brand/orbit-symbol.svg`} alt="" width="30" height="30" />;
+  return (
+    <img
+      src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/brand/orbit-symbol.svg`}
+      alt=""
+      width="30"
+      height="30"
+    />
+  );
 }
 export default function Home() {
   const [zh, setZh] = useState(false),
     [active, setActive] = useState(0),
     [finish, setFinish] = useState(0),
-    [menu, setMenu] = useState(false);
+    [menu, setMenu] = useState(false),
+    [joint, setJoint] = useState(0);
   const t = (en: string, cn: string) => (zh ? cn : en);
   useEffect(() => {
     const saved = localStorage.getItem("orbit-language");
@@ -157,6 +173,7 @@ export default function Home() {
           <div className="hero-stage">
             <div className="stage-disc" />
             <img
+              fetchPriority="high"
               className="hero-product"
               src={asset("orbit-titanium")}
               alt={t(
@@ -164,10 +181,10 @@ export default function Home() {
                 "由独立模块连接而成的银色 ORBIT 概念手环",
               )}
             />
-            <div className="annotation annotation-top">
+            <a href="#structure" className="annotation annotation-top">
               <span className="dot" />
-              <span>{t("Modular by nature", "模块，自然相连")}</span>
-            </div>
+              <span>{t("Explore the connection", "探索连接结构")}</span>
+            </a>
             <div className="annotation annotation-bottom">
               <span className="line" />
               <span>{t("Designed around you", "围绕你而设计")}</span>
@@ -203,6 +220,83 @@ export default function Home() {
               {t(
                 "ORBIT explores a wearable made of connected modules. Wear it on its own or alongside the watch you already love. A quiet presence, with room to evolve.",
                 "ORBIT 探索由相互连接的模块组成的可穿戴设备。独立佩戴，或与喜爱的腕表相伴。安静地存在，也为未来保留可能。",
+              )}
+            </p>
+          </div>
+        </section>
+        <section
+          className="joint-study"
+          id="structure"
+          aria-labelledby="joint-heading"
+        >
+          <div className="joint-copy">
+            <h2 id="joint-heading">
+              {t("Small connections.", "微小的连接。")}
+              <br />
+              {t("A different whole.", "不同的整体。")}
+            </h2>
+            <p>
+              {t(
+                "A wearable begins with the way it moves. Explore the concealed joint study — an investigation into how separate modules could move together.",
+                "可穿戴的设计，从运动方式开始。探索隐藏式关节研究，看看独立模块如何构成共同运动的整体。",
+              )}
+            </p>
+            <a className="text-link" href="#system">
+              {t("Explore the modules", "继续探索模块")}
+              <Arrow />
+            </a>
+          </div>
+          <div className="joint-workbench">
+            <div className="joint-frames">
+              {Array.from({ length: 21 }, (_, i) => (
+                <img
+                  key={i}
+                  src={asset(`joint/${String(i).padStart(2, "0")}`)}
+                  alt={
+                    i === joint
+                      ? t(
+                          "Interactive concealed-joint movement study",
+                          "可交互的隐藏式关节运动研究",
+                        )
+                      : ""
+                  }
+                  aria-hidden={i !== joint}
+                  style={{ opacity: i === joint ? 1 : 0 }}
+                  loading="lazy"
+                  width="800"
+                  height="600"
+                />
+              ))}
+            </div>
+            <div className="joint-controls">
+              <label htmlFor="joint-range">
+                {t("Move the connection", "滑动，观察连接")}
+                <span aria-hidden="true">
+                  {String(joint + 1).padStart(2, "0")} / 21
+                </span>
+              </label>
+              <input
+                id="joint-range"
+                type="range"
+                min="0"
+                max="20"
+                step="1"
+                value={joint}
+                aria-valuetext={t(
+                  `Frame ${joint + 1} of 21`,
+                  `第 ${joint + 1} 帧，共 21 帧`,
+                )}
+                onChange={(e) => setJoint(Number(e.target.value))}
+              />
+              <div className="range-ends">
+                <span>{t("Start", "起始形态")}</span>
+                <span>{t("Flex", "运动形态")}</span>
+              </div>
+            </div>
+            <p className="study-caption">
+              {t(
+                "Interactive structural rendering. Movement is illustrative, not a tested mechanical specification.",
+                "交互式结构渲染。运动仅作示意，并非经过测试的机械规格。",
               )}
             </p>
           </div>
@@ -289,7 +383,7 @@ export default function Home() {
         <section className="materials" id="materials">
           <div className="material-stage">
             <span className="material-watermark" aria-hidden="true">
-              {finish === 0 ? "Ti" : "Ce"}
+              {finish === 0 ? "S" : "W"}
             </span>
             <img
               key={finish}

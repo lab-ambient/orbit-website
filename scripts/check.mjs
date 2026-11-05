@@ -12,6 +12,11 @@ await page.screenshot({
   path: ".impeccable/review/desktop.png",
   fullPage: true,
 });
+const slider = page.getByRole('slider');
+await slider.fill('20');
+if(await slider.getAttribute('aria-valuetext') !== 'Frame 21 of 21') throw Error('Joint slider failed');
+await slider.focus();await page.keyboard.press('Home');
+if(await slider.inputValue() !== '0') throw Error('Joint keyboard control failed');
 await page.getByRole("tab", { name: "Haptics", exact: true }).click();
 if (
   !(await page

@@ -12,3 +12,5 @@ Code-led implementation authorized by the user, following warm concept hardware 
 Repository delivery only; public hosting is not configured.
 
 Sculptural revision: product scale, logo integration and section rhythm revised. Build and interaction checks passed. Fresh reviewer identified materials contrast and duplicate module label; both corrected. Reviewer verified both resolved and returned ship. Materials text contrast now 4.88:1.
+
+Mechanism refinement: researched official TP–7, rabbit r1, nendo and LoveFrom pages (notes in docs/design-references.md). Added native range-controlled original joint animation frames. Build and Playwright checks, including slider endpoints and keyboard Home, pass. Fresh source/screenshot review returned ship. Browser console check emitted no warnings or errors. Detector reports advisory design-token documentation findings only.
