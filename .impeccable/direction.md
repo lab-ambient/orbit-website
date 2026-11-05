@@ -1,0 +1,5 @@
+Mode: Persuade / product exploration.
+Approved: warm concept hardware studio. User explicitly permits code-led interpretation instead of pixel-copying the approved image e-warm-concept.png.
+Signature: levitating real segmented product, switchable architecture explanations and finish studies. Warm chalk, satin metal, graphite type, fine rules; no neon or domestic lifestyle staging.
+First viewport: clear ORBIT identity, concept status, large product silhouette, concise premise, functional explore link.
+Required viewports: desktop 1440px and mobile 390px. English and Chinese.

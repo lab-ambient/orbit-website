@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-05T06:20:08.221378+00:00",
+  "title": "Design System: ORBIT",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Chalk"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Graphite"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Warm Gray"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Fine Rule"
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Clay"
+      },
+      "stone": {
+        "role": "neutral",
+        "displayName": "Studio Stone"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero premise in English and Chinese."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Editorial section headings."
+      }
+    },
+    "shadows": [
+      {
+        "name": "product-ambient",
+        "value": "drop-shadow(0 35px 22px #70695c24)",
+        "purpose": "Filter on isolated hero render."
+      },
+      {
+        "name": "pedestal-ambient",
+        "value": "0 25px 50px #b3ac9e50",
+        "purpose": "Box shadow under elliptical product pedestal."
+      }
+    ],
+    "motion": [
+      {
+        "name": "button-hover",
+        "value": "background .2s",
+        "purpose": "Primary action feedback."
+      },
+      {
+        "name": "product-float",
+        "value": "9s ease-in-out infinite; translateY(0) rotate(-3deg) to translateY(-13px) rotate(-1deg)",
+        "purpose": "Subtle product levitation."
+      },
+      {
+        "name": "finish-reveal",
+        "value": ".6s ease-out; opacity .5 to 1; translateY(8px) to translateY(0)",
+        "purpose": "Material selection image transition."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation:none!important; transition:none!important; scroll-behavior:auto",
+        "purpose": "Respect prefers-reduced-motion:reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile-max",
+        "value": "700px"
+      },
+      {
+        "name": "tablet-max",
+        "value": "1000px"
+      },
+      {
+        "name": "wide-min",
+        "value": "1600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main exploration action.",
+      "html": "<a class=\"ds-primary\" href=\"#system\">Explore the concept <span aria-hidden=\"true\">→</span></a>",
+      "css": ".ds-primary{display:inline-flex;align-items:center;gap:34px;background:var(--ink,#302f2b);color:var(--paper,#f5f3ee);padding:17px 23px;border-radius:4px;font:14px Manrope,sans-serif;text-decoration:none;transition:background .2s}.ds-primary:hover{background:#514b40}.ds-primary:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+    },
+    {
+      "name": "Contact Button",
+      "kind": "button",
+      "refersTo": "button-contact",
+      "description": "Outlined secondary contact action.",
+      "html": "<a class=\"ds-contact\" href=\"#contact\">Get in touch ↗</a>",
+      "css": ".ds-contact{display:inline-flex;gap:22px;align-items:center;border:1px solid #aaa69b;border-radius:4px;padding:11px 16px;color:var(--ink,#302f2b);font:13px Manrope,sans-serif;text-decoration:none}.ds-contact:hover{background:var(--stone,#e9e6df)}.ds-contact:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Quiet studio navigation.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#concept\">Concept</a><a href=\"#system\">System</a><a href=\"#materials\">Materials</a></nav>",
+      "css": ".ds-nav{display:flex;gap:34px;background:var(--paper,#f5f3ee);padding:24px;font:14px Manrope,sans-serif}.ds-nav a{color:var(--ink,#302f2b);text-decoration:none}.ds-nav a:hover{color:var(--accent,#b45d32)}.ds-nav a:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+    },
+    {
+      "name": "Module Tab",
+      "kind": "button",
+      "refersTo": "module-tab",
+      "description": "Selected module uses a fine graphite underline.",
+      "html": "<button class=\"ds-tab\" aria-pressed=\"true\">Core</button>",
+      "css": ".ds-tab{padding:14px 0;border:0;border-bottom:2px solid var(--ink,#302f2b);background:none;color:var(--ink,#302f2b);font:12px Manrope,sans-serif;cursor:pointer}.ds-tab:hover{color:var(--accent,#b45d32)}.ds-tab:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+    },
+    {
+      "name": "Finish Option",
+      "kind": "button",
+      "refersTo": "finish-option",
+      "description": "Readable label and circular material swatch.",
+      "html": "<button class=\"ds-finish\" aria-pressed=\"true\"><span aria-hidden=\"true\"></span>Satin silver</button>",
+      "css": ".ds-finish{display:flex;align-items:center;gap:10px;padding:0 0 12px;background:none;border:0;border-bottom:1px solid var(--ink,#302f2b);color:var(--ink,#302f2b);font:12px Manrope,sans-serif;cursor:pointer}.ds-finish span{width:24px;height:24px;border:1px solid #aaa59b;border-radius:50%;background:linear-gradient(120deg,#939490,#e3e3df,#969892)}.ds-finish:hover{color:var(--accent,#b45d32)}.ds-finish:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+    },
+    {
+      "name": "FAQ Row",
+      "kind": "custom",
+      "refersTo": "faq-row",
+      "description": "Native disclosure in a flat ruled list.",
+      "html": "<details class=\"ds-faq\"><summary>Can I buy ORBIT today?<span aria-hidden=\"true\">+</span></summary><p>Not yet. ORBIT is in concept and structural research.</p></details>",
+      "css": ".ds-faq{border-bottom:1px solid var(--line,#d2cfc6);color:var(--ink,#302f2b);font-family:Manrope,sans-serif}.ds-faq summary{display:flex;justify-content:space-between;padding:25px 0;font-size:15px;cursor:pointer;list-style:none}.ds-faq summary::-webkit-details-marker{display:none}.ds-faq summary:hover{color:var(--accent,#b45d32)}.ds-faq p{font-size:14px;color:var(--muted,#68665f);line-height:1.8;padding:0 30px 25px 0}.ds-faq[open] summary span{transform:rotate(45deg)}.ds-faq summary:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Warm Concept Hardware Studio",
+    "overview": "ORBIT presents experimental wearable hardware with the calm of an industrial-design studio. Warm chalk surfaces, satin product renders, restrained graphite typography and fine rules create a comfortable but distinctly technical environment. The physical object leads; diagrams and finish studies support it.\n\nThis records the approved code-led interpretation, preserving original product imagery and the ORBIT symbol. English and Chinese share hierarchy and interaction quality.",
+    "keyCharacteristics": [
+      "Large isolated product silhouettes",
+      "Warm neutrals and sparse clay accents",
+      "Flat interfaces with ambient product depth",
+      "Visible concept status"
+    ],
+    "rules": [
+      {
+        "name": "Product-led depth",
+        "body": "Reserve ambient shadows for product staging; structure interface surfaces with tone and fine rules.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use original product renders and the ORBIT symbol.",
+      "Do preserve keyboard navigation, visible focus and reduced motion.",
+      "Do label architecture and material studies as conceptual.",
+      "Do validate English and Chinese at desktop and mobile widths."
+    ],
+    "donts": [
+      "Don’t use neon or domestic lifestyle staging.",
+      "Don’t imply verified engineering, medical capability or availability.",
+      "Don’t turn editorial sections into generic rounded-card grids."
+    ]
+  }
+}
