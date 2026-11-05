@@ -1,13 +1,11 @@
-# Product image provenance
+# Active concept image provenance
 
-All three images originate from the user's existing ORBIT Blender project, rather than AI-generated website mockups.
+All five active images were generated with image_gen. Exact prompts and input reference roles are recorded in soft-provenance.json.
 
-- orbit-titanium.webp: ORBIT_Quiet_Titanium.png, converted using cwebp quality 88.
-- orbit-ceramic.webp: ORBIT_Quiet_Hero.png, converted using cwebp quality 88. Filename denotes a visual study; the website describes a warm-white finish without asserting material composition.
-- orbit-exploded.webp: ORBIT_Concealed_Exploded.png, converted using cwebp quality 85. A structural joint study, not an operational electronics prototype.
+- porcelain-hero.webp: warm-white ceramic/textile concept, original bracelet used only for geometry.
+- soft-materials.webp: ceramic, textile and graphite macro exploration.
+- graphite-study.webp: graphite ceramic/textile full product study.
+- ceramic-assembly.webp: illustrative shell/carrier assembly; not validated engineering.
+- wear-study.webp: generated wear scenario based on porcelain-hero; not a prototype or customer photograph.
 
-Source directory in the authoring workspace: outputs/ORBIT_Blender/renders/.
-
-The 21 joint/*.webp files are sequential cwebp quality-82 conversions of the original concealed_motion/frame_001.png through frame_061.png at increments of three. Native aspect ratio preserved. They are user-controlled structural study frames, not measured mechanical test results.
-
-campaign-hero.webp and campaign-materials.webp are AI-generated concept artwork produced with image_gen using ORBIT_Quiet_Titanium.png as the shape reference. Exact prompts are in campaign-provenance.json. They are visual explorations, not photographs of manufactured products. Ceramic/textile finishes are not confirmed production materials.
+Converted to WebP quality 88. Official brand SVGs remain unchanged. All previous metal imagery and metal animation frames were removed from active public assets; originals remain in source repositories and Git history. Materials, fit and construction are conceptual rather than tested specifications.

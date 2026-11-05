@@ -1656,3 +1656,186 @@ footer .brand .official-logo {
     height: 100px;
   }
 }
+
+/* Soft-material campaign: all product imagery shares the same tactile world. */
+:root {
+  --paper: #f7f4ef;
+  --stone: #e9e3d8;
+}
+.header {
+  background: #f4efe7;
+}
+.hero {
+  background: #f4efe7;
+}
+.campaign-hero {
+  object-position: 55% center;
+}
+.product-statement {
+  padding: 60px 8%;
+}
+.material-campaign > div {
+  background: #29241de8;
+  max-width: 460px;
+}
+.wear-campaign {
+  position: relative;
+  margin: 20px 20px 0;
+  background: #ded6ca;
+  overflow: hidden;
+}
+.wear-campaign > img {
+  width: 100%;
+  height: min(60vw, 760px);
+  object-fit: cover;
+}
+.wear-campaign > div {
+  position: absolute;
+  right: 4%;
+  top: 6%;
+  max-width: 360px;
+  background: #f7f4efe8;
+  padding: 25px 30px;
+}
+.wear-campaign h2 {
+  font-size: 30px;
+  line-height: 1.2;
+}
+.wear-campaign p {
+  font-size: 13px;
+  margin-top: 12px;
+  color: #5c554b;
+}
+.wear-campaign small {
+  display: block;
+  font-size: 10px;
+  color: #5c554b;
+  margin-top: 20px;
+}
+.system {
+  padding-top: 85px;
+  padding-bottom: 85px;
+}
+.system-layout {
+  grid-template-columns: 1.25fr 1fr;
+  margin-top: 40px;
+  gap: 6%;
+}
+.exploded {
+  min-height: 0;
+  background: #ebe4da;
+  aspect-ratio: 4/3;
+}
+.exploded img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  transform: none;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+.exploded .image-caption {
+  background: #f7f4efeb;
+  padding: 5px 8px;
+  left: 15px;
+  bottom: 15px;
+}
+.materials {
+  margin: 0 20px;
+  grid-template-columns: 1.25fr 1fr;
+  background: #ebe4da;
+}
+.material-stage {
+  padding: 0;
+  min-height: 0;
+  aspect-ratio: 4/3;
+}
+.material-stage img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: 100%;
+  margin: 0;
+  transform: none;
+  object-fit: cover;
+  object-position: 70% center;
+  animation: finish 0.5s ease-out;
+}
+.material-stage .image-caption {
+  background: #f7f4efeb;
+  padding: 5px 8px;
+  left: 15px;
+  bottom: 15px;
+}
+.material-copy {
+  padding: 50px 12%;
+}
+.swatch-0 {
+  background: #44423f;
+}
+.swatch-1 {
+  background: #eee5d5;
+}
+.vision {
+  padding-top: 70px;
+  padding-bottom: 65px;
+}
+.faq {
+  padding-top: 60px;
+  padding-bottom: 65px;
+}
+@media (max-width: 700px) {
+  .campaign-hero {
+    height: 360px;
+    object-position: 72% center;
+  }
+  .wear-campaign {
+    margin: 12px 12px 0;
+  }
+  .wear-campaign > img {
+    height: 430px;
+    object-position: 42% center;
+  }
+  .wear-campaign > div {
+    position: relative;
+    inset: auto;
+    max-width: none;
+    padding: 25px 7%;
+    background: #e9e1d5;
+  }
+  .wear-campaign h2 {
+    font-size: 27px;
+  }
+  .wear-campaign small {
+    margin-top: 12px;
+  }
+  .system {
+    padding: 60px 6%;
+  }
+  .system-layout {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .exploded {
+    min-height: 0;
+  }
+  .materials {
+    margin: 0 12px;
+  }
+  .material-stage {
+    height: 350px;
+    aspect-ratio: auto;
+  }
+  .material-copy {
+    padding: 35px 7% 45px;
+  }
+  .vision {
+    padding: 55px 6%;
+  }
+  .faq {
+    padding: 55px 6%;
+  }
+  .product-statement {
+    padding: 45px 7%;
+  }
+}

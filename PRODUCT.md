@@ -31,3 +31,6 @@ User approved the warm concept direction and explicitly requested an original co
 
 ### Image-led campaign refinement
 User rejected magazine-like layout and explicitly requested premium generated product visuals. Full-bleed campaign hero and macro material exploration now lead; intro condensed, headings reduced, original structural-study interaction retained. AI-generated scenes are marked concept visualization/material exploration and do not establish real-world product specifications.
+
+### Current nonmetallic visual direction
+User explicitly rejects stainless-steel appearance in ALL product renders. Current campaign uses five generated matte ceramic, technical textile and soft graphite studies, including wear and assembly views. Prior metallic imagery and joint animation removed; current interactive controls are module tabs, finish choices, language, FAQ and mobile navigation. Generated wear imagery is not customer/prototype photography. Materials and internal construction remain conceptual.

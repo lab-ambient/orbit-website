@@ -25,4 +25,4 @@ Deploy the generated `out/` directory on any static host. For a GitHub Pages pro
 
 ORBIT is a concept in structural research. Module capabilities, materials and finishes are exploratory; this website makes no medical, production, battery-life or availability claims. Contact links open a real email draft; no personal information is collected by the site.
 
-Product renders come from the project's original ORBIT Blender renders: Quiet Titanium, Quiet Hero and Concealed Exploded. WebP files are optimized versions of these assets. Manrope is distributed through @fontsource under its bundled OFL license. Generated design mockups are references only and are not served as webpage assets.
+Current product imagery is AI-generated concept artwork, based on the original ORBIT segmented bracelet silhouette. The visual direction uses matte ceramic, technical textile and graphite finishes; these are not confirmed production materials. Exact generation prompts and reference roles are in `public/images/soft-provenance.json`. The prior metallic renders and frame-based joint interaction have been replaced. Manrope is distributed through @fontsource under its bundled OFL license.

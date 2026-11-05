@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-05T17:59:50.946739+00:00",
+  "generatedAt": "2026-11-05T18:17:54.607862+00:00",
   "title": "Design System: ORBIT",
   "extensions": {
     "colorMeta": {
@@ -33,18 +33,6 @@
         "displayName": "Deep Warm Supporting Text",
         "purpose": "Contact supporting text and scoped --muted within .materials for stronger contrast."
       },
-      "joint-ground": {
-        "role": "neutral",
-        "displayName": "Joint Study Ground"
-      },
-      "joint-text": {
-        "role": "neutral",
-        "displayName": "Joint Study Supporting Text"
-      },
-      "joint-track": {
-        "role": "neutral",
-        "displayName": "Mechanism Range Rail"
-      },
       "campaign-ground": {
         "role": "neutral",
         "displayName": "Campaign Ivory"
@@ -73,18 +61,13 @@
       },
       {
         "name": "finish-reveal",
-        "value": ".6s ease-out; opacity .5 to 1; translateY(8px) to translateY(0)",
+        "value": ".5s ease-out; opacity .5 to 1; translateY(8px) to translateY(0)",
         "purpose": "Material selection image transition."
       },
       {
         "name": "reduced-motion",
         "value": "animation:none!important; transition:none!important; scroll-behavior:auto",
         "purpose": "Respect prefers-reduced-motion:reduce."
-      },
-      {
-        "name": "joint-scrub",
-        "value": "21 discrete frames; opacity 0 or 1; native range 0–20, step 1",
-        "purpose": "User-controlled original structural study without autoplay."
       }
     ],
     "breakpoints": [
@@ -99,10 +82,6 @@
       {
         "name": "wide-min",
         "value": "1600px"
-      },
-      {
-        "name": "joint-sticky-min",
-        "value": "1100px"
       }
     ]
   },
@@ -113,7 +92,7 @@
       "refersTo": "button-primary",
       "description": "Main exploration action.",
       "html": "<a class=\"ds-primary\" href=\"#system\">Explore the concept <span aria-hidden=\"true\">→</span></a>",
-      "css": ".ds-primary{display:inline-flex;align-items:center;gap:34px;background:var(--ink,#302f2b);color:var(--paper,#f5f3ee);padding:18px 23px;border-radius:0;font:14px Manrope,sans-serif;text-decoration:none;transition:background .2s}.ds-primary:hover{background:#514b40}.ds-primary:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+      "css": ".ds-primary{display:inline-flex;align-items:center;gap:34px;background:var(--ink,#302f2b);color:var(--paper,#f7f4ef);padding:18px 23px;border-radius:0;font:14px Manrope,sans-serif;text-decoration:none;transition:background .2s}.ds-primary:hover{background:#514b40}.ds-primary:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
     },
     {
       "name": "Contact Button",
@@ -121,7 +100,7 @@
       "refersTo": "button-contact",
       "description": "Outlined secondary contact action.",
       "html": "<a class=\"ds-contact\" href=\"#contact\">Get in touch ↗</a>",
-      "css": ".ds-contact{display:inline-flex;gap:22px;align-items:center;border:0;border-bottom:1px solid #aaa69b;border-radius:0;padding:10px 0;color:var(--ink,#302f2b);font:13px Manrope,sans-serif;text-decoration:none}.ds-contact:hover{background:var(--stone,#e9e6df)}.ds-contact:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+      "css": ".ds-contact{display:inline-flex;gap:22px;align-items:center;border:0;border-bottom:1px solid #aaa69b;border-radius:0;padding:10px 0;color:var(--ink,#302f2b);font:13px Manrope,sans-serif;text-decoration:none}.ds-contact:hover{background:var(--stone,#e9e3d8)}.ds-contact:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
     },
     {
       "name": "Navigation",
@@ -129,7 +108,7 @@
       "refersTo": "navigation",
       "description": "Quiet studio navigation.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#concept\">Concept</a><a href=\"#system\">System</a><a href=\"#materials\">Materials</a></nav>",
-      "css": ".ds-nav{display:flex;gap:40px;background:#f5efe7;padding:24px;font:12px Manrope,sans-serif}.ds-nav a{color:var(--ink,#302f2b);text-decoration:none}.ds-nav a:hover{color:var(--accent,#b45d32)}.ds-nav a:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+      "css": ".ds-nav{display:flex;gap:40px;background:#f4efe7;padding:24px;font:12px Manrope,sans-serif}.ds-nav a{color:var(--ink,#302f2b);text-decoration:none}.ds-nav a:hover{color:var(--accent,#b45d32)}.ds-nav a:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
     },
     {
       "name": "Module Tab",
@@ -144,8 +123,8 @@
       "kind": "button",
       "refersTo": "finish-option",
       "description": "Readable label and circular material swatch.",
-      "html": "<button class=\"ds-finish\" aria-pressed=\"true\"><span aria-hidden=\"true\"></span>Satin silver</button>",
-      "css": ".ds-finish{display:flex;align-items:center;gap:10px;padding:0 0 12px;background:none;border:0;border-bottom:1px solid var(--ink,#302f2b);color:var(--ink,#302f2b);font:12px Manrope,sans-serif;cursor:pointer}.ds-finish span{width:24px;height:24px;border:1px solid #aaa59b;border-radius:50%;background:linear-gradient(120deg,#939490,#e3e3df,#969892)}.ds-finish:hover{color:var(--accent,#b45d32)}.ds-finish:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
+      "html": "<button class=\"ds-finish\" aria-pressed=\"true\"><span aria-hidden=\"true\"></span>Soft graphite</button>",
+      "css": ".ds-finish{display:flex;align-items:center;gap:10px;padding:0 0 12px;background:none;border:0;border-bottom:1px solid var(--ink,#302f2b);color:var(--ink,#302f2b);font:12px Manrope,sans-serif;cursor:pointer}.ds-finish span{width:24px;height:24px;border:1px solid #aaa59b;border-radius:50%;background:#44423f}.ds-finish:hover{color:var(--accent,#b45d32)}.ds-finish:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
     },
     {
       "name": "FAQ Row",
@@ -156,54 +135,40 @@
       "css": ".ds-faq{border-bottom:1px solid var(--line,#d2cfc6);color:var(--ink,#302f2b);font-family:Manrope,sans-serif}.ds-faq summary{display:flex;justify-content:space-between;padding:25px 0;font-size:15px;cursor:pointer;list-style:none}.ds-faq summary::-webkit-details-marker{display:none}.ds-faq summary:hover{color:var(--accent,#b45d32)}.ds-faq p{font-size:14px;color:var(--muted,#68665f);line-height:1.8;padding:0 30px 25px 0}.ds-faq[open] summary span{transform:rotate(45deg)}.ds-faq summary:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:6px}"
     },
     {
-      "name": "Joint Study Range",
-      "kind": "input",
-      "refersTo": "joint-range",
-      "description": "Native keyboard, touch and mouse control for 21 original joint frames. This standalone snippet previews the control; the page binds its value to frame opacity.",
-      "html": "<div class=\"ds-joint\"><label for=\"ds-joint-range\">Move the connection</label><input id=\"ds-joint-range\" type=\"range\" min=\"0\" max=\"20\" step=\"1\" value=\"0\" aria-label=\"Joint study frame\"><div class=\"ds-ends\"><span>Start</span><span>Flex</span></div></div>",
-      "css": ".ds-joint{background:#e3dfd5;padding:24px;max-width:440px;font:13px Manrope,sans-serif;color:var(--ink,#302f2b)}.ds-joint label{display:block;margin-bottom:18px}.ds-joint input{appearance:none;-webkit-appearance:none;display:block;width:100%;height:36px;margin:0;background:transparent;cursor:ew-resize;accent-color:#302f2b}.ds-joint input::-webkit-slider-runnable-track{height:2px;background:#a39d90}.ds-joint input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;background:#302f2b;border:5px solid #e3dfd5;border-radius:50%;margin-top:-11px;box-shadow:0 0 0 1px #302f2b}.ds-joint input::-moz-range-track{height:2px;background:#a39d90}.ds-joint input::-moz-range-thumb{width:16px;height:16px;background:#302f2b;border:4px solid #e3dfd5;border-radius:50%}.ds-joint input:hover{cursor:ew-resize}.ds-joint input:focus-visible{outline:2px solid var(--accent,#b45d32);outline-offset:5px}.ds-ends{display:flex;justify-content:space-between;font-size:10px;color:#625e55;margin-top:6px}"
-    },
-    {
       "name": "Campaign Disclosure",
       "kind": "custom",
       "refersTo": "campaign-disclosure",
       "description": "Visible provenance badge over generated campaign imagery.",
       "html": "<span class=\"ds-disclosure\">AI-generated concept imagery</span>",
-      "css": ".ds-disclosure{display:inline-block;padding:6px 10px;background:#f5efe7e8;color:#403930;font:10px Manrope,sans-serif}"
+      "css": ".ds-disclosure{display:inline-block;padding:6px 10px;background:#f4efe7e8;color:#403930;font:10px Manrope,sans-serif}"
     }
   ],
   "narrative": {
-    "northStar": "The Premium Hardware Campaign",
-    "overview": "Large, carefully lit product campaign images lead ORBIT’s identity. Quiet headings, warm mineral surfaces and concise navigation give the hardware image the principal role. The previous magazine-like oversized typography and dark introduction are replaced by a short centered product statement.\n\nAI-generated hero and macro imagery coexist with original Blender product and joint studies. Preserve visible concept disclosures and the provenance record at public/images/campaign-provenance.json; generated ceramic and textile finishes are unvalidated explorations.",
+    "northStar": "The Soft Hardware Campaign",
+    "overview": "Premium generated 3D concept imagery expresses ORBIT through matte ceramic, fine technical textile and soft graphite. All five active product images are generated studies; materials, fit and construction remain unvalidated. The official logo remains authoritative. Provenance is recorded in public/images/soft-provenance.json. The previous metallic imagery and joint-frame scrubber have been removed.",
     "keyCharacteristics": [
-      "Full-bleed generated product campaign imagery",
-      "Quiet smaller headings and concise product statement",
-      "Readable macro text overlay",
-      "Original user-controlled 21-frame mechanism study",
-      "Official combined ORBIT logo and visible concept status"
+      "Full-bleed porcelain hero",
+      "Nonmetallic tactile macro imagery",
+      "Generated human-scale wear study",
+      "Illustrative ceramic assembly",
+      "Soft graphite and warm white finish selection"
     ],
     "rules": [
       {
-        "name": "Image-led depth",
-        "body": "Use campaign lighting and material detail for depth; keep interface surfaces flat and hero imagery static.",
-        "section": "elevation"
+        "name": "Nonmetallic campaign",
+        "body": "Use matte ceramic, textile and graphite; exclude stainless steel and metallic reflections from current product imagery.",
+        "section": "colors"
       }
     ],
     "dos": [
-      "Do preserve keyboard navigation, visible focus and reduced motion.",
-      "Do label architecture and material studies as conceptual.",
-      "Do validate English and Chinese at desktop and mobile widths.",
-      "Do use the official combined logo from public/brand at 112 × 33px desktop and 102 × 30px mobile.",
-      "Do use a native labeled range for joint scrubbing, translated frame status and a clear illustrative-study caption.",
-      "Do preserve generated campaign disclosures and distinguish campaign imagery from original Blender structural studies."
+      "Do retain concept disclosures and generated-image provenance.",
+      "Do preserve the official logo and bilingual keyboard-accessible interactions.",
+      "Do use compact typography and deliberate image crops."
     ],
     "donts": [
-      "Don’t use neon or domestic lifestyle staging.",
-      "Don’t imply verified engineering, medical capability or availability.",
-      "Don’t turn editorial sections into generic rounded-card grids.",
-      "Don’t reconstruct the official wordmark as separate text or restore the hidden pedestal.",
-      "Don’t autoplay the joint study or imply its frames prove tested mechanical performance.",
-      "Don’t restore magazine-like oversized typography, the dark introduction or isolated floating hero."
+      "Don’t restore metallic renders or the joint scrubber.",
+      "Don’t imply validated fit, materials or engineering.",
+      "Don’t restore magazine-like oversized type or domestic staging."
     ]
   }
 }

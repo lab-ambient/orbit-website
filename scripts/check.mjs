@@ -6,21 +6,18 @@ const page = await browser.newPage({
 });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
-page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+page.on("console", (m) => {
+  if (m.type() === "error") errors.push(m.text());
+});
 await page.goto("http://localhost:3000");
-// Exercise a React handler before mutating a server-rendered native range.
-await page.getByRole('button', {name:'Switch to Chinese'}).click();
-await page.getByRole('button', {name:'切换到英文'}).click();
+// Confirm client interaction and language switching.
+await page.getByRole("button", { name: "Switch to Chinese" }).click();
+await page.getByRole("button", { name: "切换到英文" }).click();
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({
   path: ".impeccable/review/desktop.png",
   fullPage: true,
 });
-const slider = page.getByRole('slider');
-await slider.fill('20');
-if(await slider.getAttribute('aria-valuetext') !== 'Frame 21 of 21') throw Error('Joint slider failed');
-await slider.focus();await page.keyboard.press('Home');
-if(await slider.inputValue() !== '0') throw Error('Joint keyboard control failed');
 await page.getByRole("tab", { name: "Haptics", exact: true }).click();
 if (
   !(await page

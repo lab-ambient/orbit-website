@@ -84,8 +84,7 @@ export default function Home() {
   const [zh, setZh] = useState(false),
     [active, setActive] = useState(0),
     [finish, setFinish] = useState(0),
-    [menu, setMenu] = useState(false),
-    [joint, setJoint] = useState(0);
+    [menu, setMenu] = useState(false);
   const t = (en: string, cn: string) => (zh ? cn : en);
   useEffect(() => {
     const saved = localStorage.getItem("orbit-language");
@@ -172,7 +171,7 @@ export default function Home() {
           </div>
           <img
             className="campaign-hero"
-            src={asset("campaign-hero")}
+            src={asset("porcelain-hero")}
             fetchPriority="high"
             alt={t(
               "ORBIT concept bracelet in a warm architectural studio render",
@@ -201,13 +200,13 @@ export default function Home() {
           aria-labelledby="material-campaign-title"
         >
           <img
-            src={asset("campaign-materials")}
+            src={asset("soft-materials")}
             loading="lazy"
             width="1672"
             height="941"
             alt={t(
-              "Concept macro rendering exploring brushed metal, ceramic and woven textile module surfaces",
-              "探索拉丝金属、陶瓷和织物模块表面的概念微距渲染",
+              "Concept macro rendering exploring matte ceramic and woven textile module surfaces",
+              "探索哑光陶瓷和织物模块表面的概念微距渲染",
             )}
           />
           <div>
@@ -216,91 +215,44 @@ export default function Home() {
             </h2>
             <p>
               {t(
-                "Metal. Ceramic. Textile. Material explorations.",
-                "金属、陶瓷、织物。材质探索。",
+                "Ceramic. Textile. A softer expression.",
+                "陶瓷、织物。更温柔的科技表达。",
               )}
             </p>
           </div>
         </section>
         <section
-          className="joint-study"
-          id="structure"
-          aria-labelledby="joint-heading"
+          className="wear-campaign"
+          aria-label={t("Design in context", "佩戴概念")}
         >
-          <div className="joint-copy">
-            <h2 id="joint-heading">
-              {t("Small connections.", "微小的连接。")}
-              <br />
-              {t("A different whole.", "不同的整体。")}
-            </h2>
+          <img
+            src={asset("wear-study")}
+            loading="lazy"
+            width="1672"
+            height="941"
+            alt={t(
+              "Concept visualization of a warm-white ORBIT bracelet on the wrist",
+              "暖白 ORBIT 手环的腕间佩戴概念视觉",
+            )}
+          />
+          <div>
+            <h2>{t("At ease. In your orbit.", "从容，融入你的日常。")}</h2>
             <p>
               {t(
-                "A wearable begins with the way it moves. Explore the concealed joint study — an investigation into how separate modules could move together.",
-                "可穿戴的设计，从运动方式开始。探索隐藏式关节研究，看看独立模块如何构成共同运动的整体。",
+                "A quieter presence. A personal connection.",
+                "安静的存在，个人化的连接。",
               )}
             </p>
-            <a className="text-link" href="#system">
-              {t("Explore the modules", "继续探索模块")}
-              <Arrow />
-            </a>
-          </div>
-          <div className="joint-workbench">
-            <div className="joint-frames">
-              {Array.from({ length: 21 }, (_, i) => (
-                <img
-                  key={i}
-                  src={asset(`joint/${String(i).padStart(2, "0")}`)}
-                  alt={
-                    i === joint
-                      ? t(
-                          "Interactive concealed-joint movement study",
-                          "可交互的隐藏式关节运动研究",
-                        )
-                      : ""
-                  }
-                  aria-hidden={i !== joint}
-                  style={{ opacity: i === joint ? 1 : 0 }}
-                  loading="lazy"
-                  width="800"
-                  height="600"
-                />
-              ))}
-            </div>
-            <div className="joint-controls">
-              <label htmlFor="joint-range">
-                {t("Move the connection", "滑动，观察连接")}
-                <span aria-hidden="true">
-                  {String(joint + 1).padStart(2, "0")} / 21
-                </span>
-              </label>
-              <input
-                id="joint-range"
-                type="range"
-                min="0"
-                max="20"
-                step="1"
-                value={joint}
-                aria-valuetext={t(
-                  `Frame ${joint + 1} of 21`,
-                  `第 ${joint + 1} 帧，共 21 帧`,
-                )}
-                onChange={(e) => setJoint(Number(e.target.value))}
-              />
-              <div className="range-ends">
-                <span>{t("Start", "起始形态")}</span>
-                <span>{t("Flex", "运动形态")}</span>
-              </div>
-            </div>
-            <p className="study-caption">
+            <small>
               {t(
-                "Interactive structural rendering. Movement is illustrative, not a tested mechanical specification.",
-                "交互式结构渲染。运动仅作示意，并非经过测试的机械规格。",
+                "Wear concept · not prototype photography",
+                "佩戴概念 · 非实物摄影",
               )}
-            </p>
+            </small>
           </div>
         </section>
         <section className="system section" id="system">
-          <div className="section-heading">
+          <div className="section-heading" id="structure">
             <h2>
               {t("One system.", "一个系统。")}
               <br />
@@ -316,16 +268,16 @@ export default function Home() {
           <div className="system-layout">
             <div className="exploded">
               <img
-                src={asset("orbit-exploded")}
+                src={asset("ceramic-assembly")}
                 alt={t(
-                  "Exploded structural study of the ORBIT modular bracelet",
-                  "ORBIT 模块化手环的结构拆解研究",
+                  "Illustrative ceramic shell and graphite carrier concept",
+                  "陶瓷壳体与石墨色基座的概念拆解示意",
                 )}
               />
               <span className="image-caption">
                 {t(
-                  "Structural visualization · concept study",
-                  "结构可视化 · 概念研究",
+                  "Illustrative assembly · not validated engineering",
+                  "概念装配示意 · 非已验证工程结构",
                 )}
               </span>
             </div>
@@ -380,21 +332,18 @@ export default function Home() {
         </section>
         <section className="materials" id="materials">
           <div className="material-stage">
-            <span className="material-watermark" aria-hidden="true">
-              {finish === 0 ? "S" : "W"}
-            </span>
             <img
               key={finish}
-              src={asset(finish === 0 ? "orbit-titanium" : "orbit-ceramic")}
+              src={asset(finish === 0 ? "graphite-study" : "porcelain-hero")}
               alt={t(
                 finish === 0
-                  ? "Satin silver finish study"
-                  : "Warm white finish study",
-                finish === 0 ? "缎面银色外观研究" : "暖白色外观研究",
+                  ? "Soft graphite finish study"
+                  : "Warm white ceramic and textile concept",
+                finish === 0 ? "柔雾石墨外观研究" : "暖白陶瓷与织物概念",
               )}
             />
             <span className="image-caption">
-              {t("Material & finish exploration", "材质与表面处理探索")}
+              {t("Concept finish exploration", "概念外观探索")}
             </span>
           </div>
           <div className="material-copy">
@@ -413,14 +362,14 @@ export default function Home() {
               className="finish-options"
               aria-label={t("Finish studies", "外观研究")}
             >
-              {["Satin silver", "Warm white"].map((f, i) => (
+              {["Soft graphite", "Warm white"].map((f, i) => (
                 <button
                   key={f}
                   aria-pressed={finish === i}
                   onClick={() => setFinish(i)}
                 >
                   <span className={`swatch swatch-${i}`} />
-                  {zh ? ["缎面银色", "温润暖白"][i] : f}
+                  {zh ? ["柔雾石墨", "温润暖白"][i] : f}
                 </button>
               ))}
             </div>
