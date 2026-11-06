@@ -1,6 +1,6 @@
-<svg width="2843" height="800" viewBox="0 0 2843 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="2601" height="800" viewBox="0 0 2601 800" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M589.057 193.463C633.214 233.883 661.45 285.198 673.417 339.533M484.357 667.039C429.687 684.253 370.608 684.385 315.635 667.058M210.943 606.537C166.786 566.117 138.55 514.802 126.583 460.467M315.643 132.961C370.314 115.747 429.392 115.615 484.365 132.942M126.561 339.524C138.883 283.564 168.751 232.148 210.936 193.447M673.439 460.476C661.117 516.436 631.249 567.851 589.064 606.553" stroke-width="80" stroke-linecap="round" stroke="black"/>
-<g transform="translate(123 0)">
+<g transform="translate(1009 408) scale(0.9) translate(-960 -408)">
 <circle cx="1172" cy="508" r="180" stroke="black" stroke-width="64"/>
 <path d="M1492 502C1492 407.007 1569.01 330 1664 330" stroke-width="64" stroke-linecap="round" stroke="black"/>
 <path d="M1492 502V672" stroke-width="64" stroke-linecap="round" stroke="black"/>

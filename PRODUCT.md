@@ -34,3 +34,6 @@ User rejected magazine-like layout and explicitly requested premium generated pr
 
 ### Current nonmetallic visual direction
 User explicitly rejects stainless-steel appearance in ALL product renders. Current campaign uses five generated matte ceramic, technical textile and soft graphite studies, including wear and assembly views. Prior metallic imagery and joint animation removed; current interactive controls are module tabs, finish choices, language, FAQ and mobile navigation. Generated wear imagery is not customer/prototype photography. Materials and internal construction remain conceptual.
+
+### Prototype-finish hero
+The user chose a backlit hand hero showing the prototype's satin pearl surface, which overrides the matte-only rule for this image. Supporting studies stay matte. The image is generated and is not prototype photography.

@@ -113,12 +113,12 @@ components:
 
 **Creative North Star: “The Soft Hardware Campaign”**
 
-Premium generated 3D concept imagery leads the experience. Rounded modular geometry is expressed through matte ceramic, fine technical textile and soft graphite surfaces. The user explicitly rejected stainless-steel appearance and the previous magazine aesthetic. Keep typography quiet and images confident; exclude silver, chrome, brushed metal and metallic shine from active product imagery.
+Premium generated concept imagery leads the experience. The hero is a high-contrast backlit film-style image of a slender hand reaching in from the right, wearing the band in the prototype's satin pearl surface. The supporting studies express rounded modular geometry through matte ceramic, fine technical textile and soft graphite surfaces. The user explicitly rejected stainless-steel appearance and the previous magazine aesthetic. Keep typography quiet and images confident; exclude silver, chrome and brushed metal from active product imagery. The hero's satin sheen comes from the prototype and is the only exception to the matte finish.
 
-The official combined ORBIT logo remains authoritative. All five current product images are AI-generated concept studies; geometry references do not validate materials, fit or construction. Provenance lives in `public/images/soft-provenance.json`. The former metallic renders and 21-frame joint scrubber are not part of the current interface.
+The official combined ORBIT logo remains authoritative. All six current product images are AI-generated concept studies; geometry references do not validate materials, fit or construction. Provenance lives in `public/images/soft-provenance.json`. The former metallic renders and 21-frame joint scrubber are not part of the current interface.
 
 **Key Characteristics:**
-- Full-bleed ivory ceramic hero and tactile macro imagery.
+- Full-bleed backlit hand hero and tactile macro imagery.
 - A generated wear study adds human scale without domestic staging.
 - Compact typography, warm neutral surfaces and flat controls.
 - Clear concept disclosure, bilingual content and keyboard accessibility.
@@ -138,21 +138,21 @@ Manrope, with PingFang SC and Microsoft Yahei Chinese fallbacks, then sans-serif
 - Wear overlay: 30px / 1.2 heading, 13px copy and 10px qualification; heading becomes 27px mobile.
 - Body: 16px base / 1.8 leading; supporting copy typically 14px.
 - Labels: controls 12px; secondary captions 9–11px, never principal reading content.
-- Official logo: 117 × 33px desktop and 107 × 30px mobile in the header, using `orbit-logo-header.svg`; 100px wide footer using the supplied artwork. Preserve native aspect ratios.
+- Official logo: 107 × 33px desktop and 98 × 30px mobile in the header, using `orbit-logo-header.svg`; 100px wide footer using the supplied artwork. Preserve native aspect ratios.
 
 ## Layout
 
-The 80px desktop header is fixed and transparent over the hero; past 8px of scroll, or with the mobile menu open, it fades to the solid `#f4efe7` ground with a fine bottom rule. The hero is `100svh` high, the visible screen height, with a 460px minimum; its full-bleed image uses cover and a 55% horizontal crop. At aspect ratios of 5:4 and taller, above 700px wide, copy stacks over the image so the product stays clear of the text. Copy sits top 22%, left 6%, capped at 37% width. A generated-image disclosure sits bottom-right, inset equally from both edges: 22px, or 15px at 700px and below, matching the 15px inset of the study and finish image captions. The centered statement uses 60px / 8% padding.
+The 80px desktop header is fixed and transparent over the hero; past 8px of scroll, or with the mobile menu open, it fades to the solid `#f4efe7` ground with a fine bottom rule. The hero is `100svh` high, the visible screen height, with a 460px minimum; its full-bleed image uses cover and a 15% horizontal crop on the `#fdf9f5` ground. At aspect ratios of 5:4 and taller, above 700px wide, copy stacks over the image, cropped at 58% with a 48px top fade, so the product stays clear of the text. Copy sits top 22%, left 6%, capped at 37% width. A generated-image disclosure sits bottom-right, inset equally from both edges: 22px, or 15px at 700px and below, matching the 15px inset of the study and finish image captions. The centered statement uses 60px / 8% padding.
 
 The macro image is `min(60vw,760px)` high; its overlay sits 6% from the left and bottom with 24px / 30px padding and a 460px maximum width. The following wear campaign is inset 20px, with the same image-height rule. Its overlay sits top 6%, right 4%, with 25px / 30px padding and 360px maximum width.
 
 System padding is 85px vertically. The system grid is 1.25fr / 1fr with 6% gap and 40px top margin. The assembly image fills a 4:3 frame with no rotation or blend mode. Finish studies use a matching 1.25fr / 1fr grid, 20px outer inset and 4:3 image stage; image crop is 70% horizontally. Copy uses 50px / 12% padding. Vision uses 70px / 65px vertical padding; FAQ uses 60px / 65px.
 
-At 700px and below, header height is 72px. The hero stays `100svh` high with a 540px minimum; copy stacks above an image that fills the remaining height, cropped at 72% horizontally. The macro image is 460px high with a bottom-width overlay. Wear imagery is 430px high, cropped at 42%, with 12px outer inset and a separate text block below. System columns stack with 25px gap and 60px / 6% section padding. Finish studies have 12px inset, a 350px image and 35px / 7% / 45px copy padding. Vision and FAQ use 55px / 6%, and the statement uses 45px / 7%. Validate 1440px and 390px in both languages.
+At 700px and below, header height is 72px. The hero stays `100svh` high with a 540px minimum; copy stacks above an image that fills the remaining height, cropped at 52% horizontally with a 48px top fade. The macro image is 460px high with a bottom-width overlay. Wear imagery is 430px high, cropped at 42%, with 12px outer inset and a separate text block below. System columns stack with 25px gap and 60px / 6% section padding. Finish studies have 12px inset, a 350px image and 35px / 7% / 45px copy padding. Vision and FAQ use 55px / 6%, and the statement uses 45px / 7%. Validate 1440px and 390px in both languages.
 
 ## Elevation & Depth
 
-Generated lighting, diffuse microtexture and material detail provide depth. The hero is static; no floating animation, pedestal or metal reflections. Interface surfaces remain flat, structured by tonal changes and fine rules. Translucent overlays keep text legible over imagery.
+Generated lighting, diffuse microtexture and material detail provide depth. The hero is static; no floating animation, pedestal or hard metal reflections. Interface surfaces remain flat, structured by tonal changes and fine rules. Translucent overlays keep text legible over imagery.
 
 ## Shapes
 
@@ -162,11 +162,11 @@ Keep broad rounded product segments, precise seams and soft edges in imagery. UI
 
 ### Navigation and Actions
 
-Use the official combined logo with links, language toggle and contact action in one row at `clamp(13px, .98vw, 15px)`. Mobile exposes an accessible menu with `aria-expanded`. The hero action uses graphite on paper, 15px / 19px padding, 12px text and 28px arrow gap. Hover shifts to warm graphite. Keyboard focus is a 2px clay outline with 6px offset. The contact action is plain text with a 13px diagonal arrow set 7px away; hover shifts it to clay and nudges the arrow.
+Use the official combined logo with links, language toggle and contact action in one row at `clamp(13px, .98vw, 15px)`. Mobile exposes an accessible menu with `aria-expanded`. The hero action uses graphite on paper, 16px / 22px padding, `clamp(14px, .98vw, 15px)` text and 28px arrow gap. Hover shifts to warm graphite. Keyboard focus is a 2px clay outline with 6px offset. The contact action is plain text with a 13px diagonal arrow set 7px away; hover shifts it to clay and nudges the arrow.
 
 ### Campaign Images
 
-The active asset set is `porcelain-hero.webp`, `soft-materials.webp`, `wear-study.webp`, `ceramic-assembly.webp` and `graphite-study.webp`. Keep clear concept disclosures. The hero preserves the complete modular silhouette; macro imagery emphasizes ceramic and textile tactility. The wear image is a generated fit exploration, not proof of a manufactured product. Preserve readable overlay contrast and mobile crops. The earlier campaign images and metallic Blender studies are superseded.
+The active asset set is `hero.webp`, `porcelain-hero.webp`, `soft-materials.webp`, `wear-study.webp`, `ceramic-assembly.webp` and `graphite-study.webp`. Keep clear concept disclosures. The hero keeps the whole hand and band in frame, with the band snug on the wrist; `porcelain-hero.webp` now serves only the Warm white finish study; macro imagery emphasizes ceramic and textile tactility. The wear image is a generated fit exploration, not proof of a manufactured product. Preserve readable overlay contrast and mobile crops. The earlier campaign images and metallic Blender studies are superseded.
 
 ### Module Explorer
 
@@ -174,7 +174,7 @@ The generated ceramic-shell and graphite-carrier assembly is illustrative, not e
 
 ### Finish Studies
 
-The two options are **Soft graphite** and **Warm white**. Use flat graphite and warm-white circular swatches, readable labels, selected underlines and `aria-pressed`. Switch between the graphite study and porcelain hero. Images fill their stage without rotation; selection uses a .5s ease-out reveal. Materials remain explicitly unconfirmed.
+The two options are **Soft graphite** and **Warm white**. Use flat graphite and warm-white circular swatches, readable labels, selected underlines and `aria-pressed`. Switch between the graphite study and `porcelain-hero.webp`. Images fill their stage without rotation; selection uses a .5s ease-out reveal. Materials remain explicitly unconfirmed.
 
 ### FAQ and Connection Diagram
 
@@ -182,10 +182,10 @@ Native details/summary rows use fine separators, a plus-to-minus indicator and m
 
 ## Do's and Don'ts
 
-- **Do** lead with premium generated nonmetallic 3D concept imagery and the official logo.
+- **Do** lead with premium generated concept imagery and the official logo.
 - **Do** retain provenance and qualify material, fit and assembly explorations.
 - **Do** preserve keyboard access, visible focus, reduced motion and bilingual mobile layouts.
-- **Don't** use stainless steel, silver, chrome, brushed metal or metallic shine in active product imagery.
+- **Don't** use stainless steel, silver, chrome or brushed metal in active product imagery; only the hero may carry the prototype's satin pearl sheen.
 - **Don't** restore the removed joint scrubber or old metallic product frames.
 - **Don't** restore oversized magazine typography, the dark introduction or floating isolated hero.
 - **Don't** introduce neon, domestic props, generic card grids or unsupported engineering claims.

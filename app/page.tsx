@@ -65,7 +65,7 @@ function Logo({ header = false }: { header?: boolean }) {
       className="official-logo"
       src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/brand/${header ? "orbit-logo-header" : "orbit-logo"}.svg`}
       alt="ORBIT"
-      width={header ? 142 : 136}
+      width={header ? 130 : 136}
       height="40"
     />
   );
@@ -178,11 +178,11 @@ export default function Home() {
           </div>
           <img
             className="campaign-hero"
-            src={asset("porcelain-hero")}
+            src={asset("hero")}
             fetchPriority="high"
             alt={t(
-              "ORBIT concept bracelet in a warm architectural studio render",
-              "ORBIT 手环的暖色建筑空间概念渲染",
+              "A slender backlit hand reaches in from the right, wearing the ORBIT concept band on its wrist",
+              "一只纤细的逆光手臂从右侧伸入画面，手腕上戴着 ORBIT 概念手环",
             )}
           />
           <span className="campaign-disclosure">

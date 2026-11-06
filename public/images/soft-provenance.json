@@ -3,6 +3,12 @@
   "status": "AI-generated concept studies; materials, fit and internal construction are exploratory and unvalidated.",
   "images": [
     {
+      "file": "hero.webp",
+      "tool": "external image generator, run by the user",
+      "prompt": "Exact final prompt not recorded. Direction: wide 16:9 high-contrast backlit film-style campaign image; a slender hand reaches in from the right in the languid gesture of The Creation of Adam; the band is snug on the wrist with about three modules visible and keeps the prototype satin pearl surface; blown-out warm-white ground with near-black arm and orange-red rim light.",
+      "reference": "User-supplied prototype wrist image for the product; refined through image edits"
+    },
+    {
       "file": "porcelain-hero.webp",
       "prompt": "Ultra-premium ORBIT concept wearable industrial design campaign photograph, photorealistic product rendering. Reference defines ONLY geometry: oval wrist bracelet of broad rounded rectangular linked segments, preserve recognizable proportions, no screen. Completely replace ALL metallic surface treatment: NO steel, NO stainless, NO silver, NO chrome, NO brushed metal, NO shiny metallic specular highlights. Advanced soft-touch matte ceramic and fine technical woven textile, precise seams, subtle diffuse microtexture, warm minimal future hardware. No text, logos, UI, annotations or watermarks. Wide 16:9 hero photograph. Complete warm ivory ceramic bracelet standing at a three-quarter angle on seamless chalk pale ivory surface, right 60% of image. Quiet empty left 40% suitable for dark web headline. All segments matte porcelain with very soft broad illumination, subtle graphite seams. Background elegant minimal warm white studio, architectural daylight. Crisp believable edges, tactile silky ceramic, no jewelry metallic look. Impressive monumental close scale with entire silhouette visible.",
       "reference": "ORBIT_Quiet_Titanium.png geometry only"

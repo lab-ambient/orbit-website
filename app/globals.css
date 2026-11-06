@@ -943,7 +943,7 @@ footer .brand .official-logo {
   width: 180px;
 }
 .header .brand .official-logo {
-  width: 117px;
+  width: 107px;
   height: 33px;
 }
 .nav {
@@ -1161,7 +1161,7 @@ footer .brand .official-logo {
     width: auto;
   }
   .header .brand .official-logo {
-    width: 107px;
+    width: 98px;
     height: 30px;
   }
   .nav {
@@ -1961,4 +1961,30 @@ footer .brand .official-logo {
 .material-stage .image-caption {
   background: #f5efe799;
   color: #5c554b;
+}
+
+/* Backlit hand hero: ground matches the image, crop keeps hand and band in frame. */
+.hero {
+  background: #fdf9f5;
+}
+.campaign-hero {
+  object-position: 15% center;
+}
+@media (max-width: 700px) {
+  .campaign-hero {
+    object-position: 52% center;
+    mask-image: linear-gradient(to bottom, transparent, #000 48px);
+  }
+}
+@media (min-width: 701px) and (max-aspect-ratio: 5/4) {
+  .campaign-hero {
+    object-position: 58% center;
+    mask-image: linear-gradient(to bottom, transparent, #000 48px);
+  }
+}
+
+/* Hero action reads at the same size as the masthead. */
+.hero-copy .button {
+  font-size: clamp(14px, 0.98vw, 15px);
+  padding: 16px 22px;
 }
