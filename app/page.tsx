@@ -304,17 +304,68 @@ export default function Home() {
       localStorage.setItem("orbit-language", v ? "en" : "zh");
       return !v;
     });
-  // The configurator lives folded under the film. Opening it (from the film's end, the hero or the
-  // header) unfolds it and brings it into view; closing it first returns to the end of the film, so
-  // the page does not jump as it folds away.
+  // The configurator lives folded under the film. Opening it (from the film's end, the hero, the header or
+  // the footer) brings it into view and unfolds it; closing it first returns to the end of the film, so the
+  // page does not jump as it folds away. From close by (the film's own button) it unfolds and the page
+  // glides to it. From further off the page glides down to where it will open, past everything between
+  // (so it is clear there is more above), with the film held at its end (hold) rather than racing through
+  // its steps, and it unfolds as the page comes to rest.
   const filmEnd = useRef<HTMLDivElement>(null);
+  const [hold, setHold] = useState(false);
   const openBuild = useCallback((e?: React.MouseEvent) => {
     e?.preventDefault();
     setMenu(false);
-    setBuild(true);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => document.getElementById("system")?.scrollIntoView({ behavior: "smooth" })),
-    );
+    const el = document.getElementById("system");
+    if (!el) return;
+    const far = Math.abs(el.getBoundingClientRect().top) > 1.5 * innerHeight;
+    if (!far) {
+      setBuild(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ behavior: "smooth" })));
+      return;
+    }
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches,
+      hdr = document.querySelector<HTMLElement>(".header")?.offsetHeight ?? 0,
+      from = scrollY,
+      to = el.getBoundingClientRect().top + scrollY - hdr;
+    if (still) {
+      scrollTo({ top: to, behavior: "instant" });
+      setBuild(true);
+      return;
+    }
+    // One even glide (slow out, fast through the middle, slow in), its length growing gently with the
+    // distance; the configurator starts unfolding over the last stretch, so arriving and opening are one
+    // movement. Any wheel, touch or key from the reader ends the glide where it is.
+    setHold(true);
+    const dist = to - from,
+      dur = Math.min(1100, 650 + Math.abs(dist) * 0.06),
+      ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+      t0 = performance.now();
+    let opened = false,
+      live = true;
+    const open = () => {
+      if (!opened) setBuild(true);
+      opened = true;
+    };
+    const stop = () => {
+      live = false;
+      open();
+      removeEventListener("wheel", stop);
+      removeEventListener("touchstart", stop);
+      removeEventListener("keydown", stop);
+      setTimeout(() => setHold(false), 700);
+    };
+    addEventListener("wheel", stop, { passive: true });
+    addEventListener("touchstart", stop, { passive: true });
+    addEventListener("keydown", stop);
+    const step = (now: number) => {
+      if (!live) return;
+      const x = Math.min(1, (now - t0) / dur);
+      scrollTo({ top: from + dist * ease(x), behavior: "instant" });
+      if (x > 0.72) open();
+      if (x < 1) requestAnimationFrame(step);
+      else stop();
+    };
+    requestAnimationFrame(step);
   }, []);
   const closeBuild = useCallback(() => {
     const end = filmEnd.current;
@@ -408,21 +459,21 @@ export default function Home() {
             </h1>
             <p className="lede"><Phrases text={t("A wearable you build from modules, around your own day.", "一件由模块组成、按你的日子来搭配的穿戴设备。")} /></p>
             <div className="btns hero-btns-wide">
-              <a className="btn solid" href="#system" onClick={openBuild}>
-                {t("Build yours", "组合你的")}
-              </a>
-              <a className="more" href="#days">
+              <a className="btn solid" href="#days">
                 {t("Learn more", "了解更多")}
+              </a>
+              <a className="more" href="#system" onClick={openBuild}>
+                {t("Build yours", "组合你的")}
               </a>
             </div>
           </div>
           {/* the same buttons under the picture, for the stacked (phone) layout; only one pair shows */}
           <div className="btns hero-btns-stack" data-reveal>
-            <a className="btn solid" href="#system" onClick={openBuild}>
-              {t("Build yours", "组合你的")}
-            </a>
-            <a className="more" href="#days">
+            <a className="btn solid" href="#days">
               {t("Learn more", "了解更多")}
+            </a>
+            <a className="more" href="#system" onClick={openBuild}>
+              {t("Build yours", "组合你的")}
             </a>
           </div>
           <span className="hero-note">{t("A concept in progress · Concept visualization", "概念研究进行中 · 概念视觉呈现")}</span>
@@ -460,14 +511,17 @@ export default function Home() {
         </section>
 
         {/* 3 · How: modules. The film, with the configurator folded in under it. */}
-        <Bridge zh={zh} onBuild={openBuild} open={build} />
+        <Bridge zh={zh} onBuild={openBuild} open={build} hold={hold} />
         <div ref={filmEnd} aria-hidden="true" />
         <div className={build ? "build open" : "build"} id="system">
           <div className="build-inner" inert={!build}>
-            <button className="build-close" type="button" onClick={closeBuild} aria-label={t("Close", "收起")}>
-              <span />
-            </button>
-            <Configurator zh={zh} />
+            {/* a card set into the film's ground: it unfolds out of the film, rather than starting a new section */}
+            <div className="build-card">
+              <button className="build-close" type="button" onClick={closeBuild} aria-label={t("Close", "收起")}>
+                <span />
+              </button>
+              <Configurator zh={zh} />
+            </div>
           </div>
         </div>
 

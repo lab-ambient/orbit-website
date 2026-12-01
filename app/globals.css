@@ -745,7 +745,7 @@ html[lang="zh-CN"] .lede {
   display: grid;
   grid-template-rows: 0fr;
   background: var(--paper);
-  transition: grid-template-rows 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+  transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .build.open {
   grid-template-rows: 1fr;
@@ -755,10 +755,26 @@ html[lang="zh-CN"] .lede {
   min-height: 0;
   overflow: hidden;
 }
+/* The configurator is a card set into the film's ground, a narrow margin of it showing all round, so it
+   reads as part of the film (opened out of it) rather than a section of its own. Open, the card and its
+   margins fill the screen under the header. */
+.build {
+  --inset: clamp(10px, 1.6vw, 24px);
+}
+.build-card {
+  position: relative;
+  margin: var(--inset);
+  border-radius: clamp(22px, 2.4vw, 34px);
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px rgba(31, 30, 27, 0.05),
+    0 24px 60px -36px rgba(31, 30, 27, 0.35);
+  overflow: clip;
+}
 .build-close {
   position: absolute;
-  top: 24px;
-  right: var(--side);
+  top: clamp(16px, 2vw, 24px);
+  right: clamp(16px, 2vw, 24px);
   z-index: 3;
   width: 36px;
   height: 36px;
@@ -1335,7 +1351,7 @@ details p {
    The band on a very light hand, each kind of module named by a thin leader; beside it (under it on
    phones and tall screens) the build's name, its choices and battery life. */
 .cf {
-  padding: 72px var(--side) 72px;
+  padding: 64px clamp(16px, 4vw, 48px) 56px;
   overflow-x: clip;
   text-align: center;
 }
@@ -1734,15 +1750,15 @@ details p {
       "stage note"
       "stage .";
     column-gap: clamp(32px, 4vw, 72px);
-    min-height: calc(100svh - var(--hdr));
-    padding: 32px var(--side);
+    min-height: calc(100svh - var(--hdr) - 2 * var(--inset, 0px));
+    padding: 32px clamp(28px, 4vw, 64px);
     text-align: left;
   }
   .cf-stage {
     grid-area: stage;
     align-self: center;
     justify-self: center;
-    --cf-w: min(100%, calc((100svh - var(--hdr) - 64px) * 1.19));
+    --cf-w: min(100%, calc((100svh - var(--hdr) - 2 * var(--inset, 0px) - 64px) * 1.19));
     margin: 0;
   }
   .cf-head {

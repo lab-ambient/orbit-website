@@ -18,7 +18,7 @@ import { useEffect, useRef } from "react";
   carries on from there.
   The film fills the screen under the header (globals.css, .bridge-stick). The product keeps one size through all
   three steps; one line per step is the heading, each held for its whole step: at the left on the vertical middle
-  on wide screens (the product moves right to clear it, see SIDE), centred at the top otherwise. At the end a
+  on wide screens (the product centred in the space to its right, see SIDE), centred at the top otherwise. At the end a
   button unfolds the configurator under the film (onBuild; see page.tsx).
 */
 const N = 181;
@@ -56,8 +56,22 @@ const SIDE = "(min-width: 961px) and (min-aspect-ratio: 5/4)";
 // is already falling as the film arrives.
 const PRE = 0.45;
 
-export default function Bridge({ zh, onBuild, open }: { zh: boolean; onBuild: () => void; open: boolean }) {
+// hold: while true the film shows its end whatever the scroll (the page gliding past it to the configurator, so the
+//   film does not race through its steps on the way).
+export default function Bridge({
+  zh,
+  onBuild,
+  open,
+  hold = false,
+}: {
+  zh: boolean;
+  onBuild: () => void;
+  open: boolean;
+  hold?: boolean;
+}) {
   const box = useRef<HTMLElement>(null);
+  const held = useRef(hold);
+  held.current = hold;
   const canvas = useRef<HTMLCanvasElement>(null);
   const cta = useRef<HTMLAnchorElement>(null);
   const caps = useRef<HTMLDivElement>(null);
@@ -196,6 +210,7 @@ export default function Bridge({ zh, onBuild, open }: { zh: boolean; onBuild: ()
     const side = matchMedia(SIDE);
     let capR = 0;
     const progress = () => {
+      if (held.current) return 1;
       const r = sec.getBoundingClientRect(),
         pre = PRE * innerHeight,
         span = r.height - innerHeight + pre;
@@ -220,12 +235,20 @@ export default function Bridge({ zh, onBuild, open }: { zh: boolean; onBuild: ()
         w = fw * s,
         h = fh * s,
         dpr = W / Math.max(1, cv.clientWidth),
-        // Wide screens: centred unless the captions on the left would touch it; then moved right just enough that
-        //   the product's leftmost reach (about a quarter of the frame in, in any frame) keeps a gap from them. One
+        // Wide screens: the captions take the left, so the product is centred in the space to their right (the
+        //   page's picture column), and never closer to them than a gap past its leftmost reach (about a quarter
+        //   of the frame in, in any frame), nor so far right that its rightmost reach leaves the screen. One
         //   shift for the whole film, so the product never drifts.
         shift =
           !port && side.matches
-            ? Math.max(0, (capR + 0.05 * cv.clientWidth) * dpr - (W / 2 - w / 2 + 0.25 * w)) / W
+            ? Math.min(
+                Math.max(
+                  ((capR + cv.clientWidth) / 2) * dpr / W - 0.5,
+                  ((capR + 0.05 * cv.clientWidth) * dpr - (W / 2 - w / 2 + 0.25 * w)) / W,
+                  0,
+                ),
+                (W - 0.03 * W - (W / 2 + 0.25 * w)) / W,
+              )
             : 0,
         x = W * (0.5 + shift) - w / 2,
         y = H * (port ? 0.51 : 0.53) - h / 2;
@@ -462,7 +485,7 @@ export default function Bridge({ zh, onBuild, open }: { zh: boolean; onBuild: ()
   }, []);
 
   return (
-    <section className="bridge" ref={box} aria-label={zh ? "ORBIT 如何组成" : "How ORBIT comes together"}>
+    <section className="bridge" id="film" ref={box} aria-label={zh ? "ORBIT 如何组成" : "How ORBIT comes together"}>
       <div className="bridge-stick">
         <canvas ref={canvas} aria-hidden="true" />
         <video ref={video} className="bridge-turn" muted playsInline loop preload="none" aria-hidden="true" />
