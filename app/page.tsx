@@ -537,8 +537,8 @@ export default function Home() {
   const nav: [string, string, string][] = [
     ["#system", "Build", "组合"],
     ["#health", "Health", "健康"],
-    ["#app", "App", "App"],
     ["#sensing", "Sensing", "传感"],
+    ["#app", "App", "App"],
     ["#agent", "Agent", "智能体"],
     ["#materials", "Materials", "材质"],
   ];
@@ -720,33 +720,7 @@ export default function Home() {
           </Health>
         </section>
 
-        {/* 5 · The app */}
-        <section className="sec app-stage" id="app" aria-labelledby="app-title">
-          <div className="split-text" data-reveal>
-            <p className="eyebrow">{t("ORBIT app", "ORBIT App")}</p>
-            <h2 className="t-xl" id="app-title">
-              {t("All in one place.", "都在一个地方。")}
-            </h2>
-            <p className="lede">
-              <Phrases text={t(
-                "Health trends, your recordings and the moments you marked, what your agent wants to ask, and the battery of every module.",
-                "健康趋势、录音和你记下的时刻、agent 想问你的事，还有每块模块的电量。",
-              )} />
-            </p>
-          </div>
-          <div className="app-photo" data-reveal>
-            <img
-              src={asset("app/health-hand")}
-              alt={t(
-                "A hand holding a phone open to ORBIT Health: last night's sleep, heart rate, blood oxygen, temperature, steps and your usual range.",
-                "一只手拿着手机，打开的是 ORBIT Health：昨晚的睡眠、心率、血氧、体温、步数和你的常态范围。",
-              )}
-              loading="lazy"
-            />
-          </div>
-        </section>
-
-        {/* 6 · What you wear is what it knows, after the app: what the agent can understand comes from the modules worn. The words on the left, one band on the right, outside or skin side,
+        {/* 5 · What you wear is what it knows, after Health: how it knows, from the modules worn. The words on the left, one band on the right, outside or skin side,
             its modules pointed out as in the configurator. Choosing one shows it seen through, with what it senses
             under its name. */}
         <section className="sec split dark sense" id="sensing" aria-labelledby="sensing-title" ref={senseRef}>
@@ -866,7 +840,33 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 7 · Where it is going, straight after what the modules sense: ORBIT as the body for a personal agent; a direction, not a feature */}
+        {/* 6 · The app, after Sensing: everything the modules worn sense, in one place */}
+        <section className="sec app-stage" id="app" aria-labelledby="app-title">
+          <div className="split-text" data-reveal>
+            <p className="eyebrow">{t("ORBIT app", "ORBIT App")}</p>
+            <h2 className="t-xl" id="app-title">
+              {t("All in one place.", "都在一个地方。")}
+            </h2>
+            <p className="lede">
+              <Phrases text={t(
+                "Health trends, your recordings and the moments you marked, what your agent wants to ask, and the battery of every module.",
+                "健康趋势、录音和你记下的时刻、agent 想问你的事，还有每块模块的电量。",
+              )} />
+            </p>
+          </div>
+          <div className="app-photo" data-reveal>
+            <img
+              src={asset("app/health-hand")}
+              alt={t(
+                "A hand holding a phone open to ORBIT Health: last night's sleep, heart rate, blood oxygen, temperature, steps and your usual range.",
+                "一只手拿着手机，打开的是 ORBIT Health：昨晚的睡眠、心率、血氧、体温、步数和你的常态范围。",
+              )}
+              loading="lazy"
+            />
+          </div>
+        </section>
+
+        {/* 7 · Where it is going, after the app: ORBIT as the body for a personal agent; a direction, not a feature */}
         <section className="sec dark hl-sec ag-sec" id="agent" aria-labelledby="agent-title">
           <Agent zh={zh}>
             <div className="split-text" data-reveal>
@@ -879,11 +879,10 @@ export default function Home() {
           </Agent>
         </section>
 
-        {/* 9 · It looks like yours: many finishes at once, worn and unrolled, seen from different sides (one
+        {/* 8 · It looks like yours: many finishes at once, worn and unrolled, seen from different sides (one
             composite of renders from the 3D model). On a light paper ground. On wide screens the words sit in the picture's empty corner. */}
         <section className="sec fin" id="materials" aria-labelledby="materials-title">
           <div className="fin-copy" data-reveal>
-            <p className="eyebrow">{t("Finishes", "外观")}</p>
             <h2 className="t-xl" id="materials-title">
               {t("Make it look like yours.", "连样子，都是你的。")}
             </h2>
@@ -917,7 +916,7 @@ export default function Home() {
           </picture>
         </section>
 
-        {/* 10 · Questions and contact */}
+        {/* 9 · Questions and contact */}
         <section className="sec split faq" id="faq" aria-labelledby="faq-title">
           <div className="split-text" data-reveal>
             <h2 className="t-xl" id="faq-title">
@@ -1045,8 +1044,8 @@ export default function Home() {
                   t("Inside", "里面"),
                   [
                     ["#health", t("Health", "健康")],
-                    ["#app", t("App", "App")],
                     ["#sensing", t("Sensing", "传感")],
+                    ["#app", t("App", "App")],
                     ["#agent", t("Agent", "智能体")],
                   ],
                 ],
