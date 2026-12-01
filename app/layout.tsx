@@ -14,7 +14,8 @@ export default function Layout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      {/* Browser extensions add attributes to <body> before React loads; don't flag that as a mismatch. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

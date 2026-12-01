@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Bridge from "./Bridge";
 import Configurator, { nameOf, type BuildSummary, type Cfg } from "./Configurator";
+import Health from "./Health";
 const asset = (name: string) =>
   `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/${name}.webp`;
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
@@ -242,8 +243,8 @@ function OrbitWall() {
 }
 /*
   One story, section by section: your day is not anyone else's → so ORBIT is made of modules (the film)
-  → build yours (the configurator, folded in under the film) → every build starts with health → the
-  sensors behind it → what you wear is what your agent knows → the app → it changes with you → it looks
+  → build yours (the configurator, folded in under the film) → every build starts with health → what
+  you wear is what your agent knows (each module, its sensors) → the app → it changes with you → it looks
   like yours → questions, contact. Each section is a centred head and its picture in a rounded card;
   cards marked "placeholder" wait for imagery (renders from the 3D model, app screens).
 */
@@ -270,6 +271,37 @@ const DAYS: { img: string; line: [string, string]; mods: Mod[] }[] = [
   { img: "ring/desk-notes", line: ["Back-to-back meetings.", "会一个接一个。"], mods: ["core", "health", "rec", "bat"] },
   { img: "ring/meadow-hike", line: ["Weekends on the trail.", "周末在山路上。"], mods: ["core", "health", "out", "bat"] },
   { img: "ring/morning-sleep", line: ["Nights that tell you more.", "想更懂自己的每一夜。"], mods: ["core", "hpro", "bat"] },
+];
+// Sensing: the same band seen from outside and from the skin side. Each module whose sensors show from that side
+// is pointed out as in the configurator: a leader from x, y (% of the picture, projected from the 3D model the
+// renders come from) runs up or down to ly, then out to a label left of the band. Lower labels go to the modules
+// further left, so leaders never cross. Choosing one swaps in a render with that module seen through.
+// Concept components, not final.
+type Mark = { mod: Mod; x: number; y: number; ly: number; parts: [string, string]; more?: [string, string] };
+const SIDES: { key: string; name: [string, string]; marks: Mark[] }[] = [
+  {
+    key: "front",
+    name: ["Outside", "外侧"],
+    marks: [
+      { mod: "out", x: 19.3, y: 54.4, ly: 42, parts: ["Dual-band GPS · barometer · compass", "双频定位 · 气压计 · 指南针"] },
+      { mod: "core", x: 34, y: 37.5, ly: 22, parts: ["A press to say yes · motion · a gentle tap", "按一下表示同意 · 运动 · 轻轻震动"] },
+      { mod: "rec", x: 83, y: 16.5, ly: 1, parts: ["Two microphones · storage", "两个麦克风 · 存储"] },
+    ],
+  },
+  {
+    key: "back",
+    name: ["Skin side", "贴肤侧"],
+    marks: [
+      {
+        mod: "health",
+        x: 49.8,
+        y: 25.9,
+        ly: 50,
+        parts: ["Green, red and infrared light · skin temperature · motion", "绿光、红光和红外光 · 皮肤温度 · 运动"],
+        more: ["Health Pro adds ECG and EDA electrodes.", "Health Pro 另有 ECG 和 EDA 电极。"],
+      },
+    ],
+  },
 ];
 // A card's modules as a configurator build.
 const cfgOf = (mods: readonly Mod[]): Cfg => ({
@@ -325,6 +357,43 @@ export default function Home() {
   const [built, setBuilt] = useState(false);
   // A "Your day" card's build, handed to the configurator as it opens.
   const [preset, setPreset] = useState<{ cfg: Cfg; n: number } | null>(null);
+  // "What you wear is what it knows": which side of the band shows, the module chosen to see inside, and the
+  // one under the pointer (previewed while hovered).
+  const [side, setSide] = useState(0);
+  const [inside, setInside] = useState<Mod | null>(null);
+  const [peek, setPeek] = useState<Mod | null>(null);
+  // Until the visitor points at or chooses anything, the band shows itself: while the section is on screen it
+  // steps through each module seen through, outside then skin side, every few seconds. Any hover, tap or
+  // switch hands it over for good; reduced motion keeps it still.
+  const senseRef = useRef<HTMLElement>(null);
+  const [tour, setTour] = useState(true);
+  const [tourMod, setTourMod] = useState<Mod | null>(null);
+  useEffect(() => {
+    if (!tour || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const steps = SIDES.flatMap((v, i) => [{ i, mod: null as Mod | null }, ...v.marks.map((k) => ({ i, mod: k.mod as Mod | null }))]);
+    let n = 0,
+      timer: ReturnType<typeof setInterval> | undefined;
+    const step = () => {
+      n = (n + 1) % steps.length;
+      setSide(steps[n].i);
+      setTourMod(steps[n].mod);
+    };
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting) timer = setInterval(step, 2600);
+    }, { threshold: 0.4 });
+    if (senseRef.current) io.observe(senseRef.current);
+    return () => {
+      io.disconnect();
+      clearInterval(timer);
+    };
+  }, [tour]);
+  const handOver = () => {
+    setTour(false);
+    setTourMod(null);
+  };
+  const shownMod = peek ?? inside ?? tourMod;
+  const shownMark = SIDES[side].marks.find((k) => k.mod === shownMod);
   useEffect(() => {
     if (build) setBuilt(true);
   }, [build]);
@@ -511,7 +580,12 @@ export default function Home() {
           </div>
           <div className="split-visual grid-3 scroller">
             {DAYS.map((d) => (
-              <figure className="card photo" key={d.img} data-reveal>
+              <figure
+                className="card photo"
+                key={d.img}
+                data-reveal
+                style={{ "--img": `url("${asset(d.img)}")` } as React.CSSProperties}
+              >
                 <img src={asset(d.img)} loading="lazy" alt="" />
                 <figcaption>
                   {/* the day, then in grey the name its build has in the configurator */}
@@ -565,93 +639,142 @@ export default function Home() {
           </div>
         </div>
 
-        {/* 4 · Every build starts with health */}
-        <section className="sec split white" id="health" aria-labelledby="health-title">
-          <div className="split-text" data-reveal>
-            <p className="eyebrow">{t("Health", "健康")}</p>
-            <h2 className="t-xl" id="health-title">
-              {t("Every build starts with you.", "每一套，都从你的身体开始。")}
-            </h2>
-            <p className="lede">
-              <Phrases text={t(
-                "Health comes on every ORBIT. It learns your sleep, heart rate, blood oxygen and temperature, night by night.",
-                "每一条 ORBIT 都带着 Health。你的睡眠、心率、血氧和体温，它一夜一夜地学，越来越懂你。",
-              )} />
-            </p>
-            <div className="tiles-4">
-              {(
-                [
-                  ["Sleep", "睡眠", "How long, how deep, how well you recover.", "睡了多久、多深，恢复得怎样。"],
-                  ["Heart rate", "心率", "At rest, through the day, and how it varies.", "静息、白天，以及它的变化。"],
-                  ["Blood oxygen", "血氧", "Measured quietly while you sleep.", "在你睡着时安静地测。"],
-                  ["Temperature", "体温", "Read against your own baseline.", "和你自己的基线相比。"],
-                ] as [string, string, string, string][]
-              ).map(([en, cn, den, dcn]) => (
-                <div className="tile" key={en}>
-                  <b>{t(en, cn)}</b>
-                  <span>{t(den, dcn)}</span>
-                </div>
-              ))}
+        {/* 4 · Health, on every build: what it learns over a night, a day and a month (app/Health.tsx) */}
+        <section className="sec white hl-sec" id="health" aria-labelledby="health-title">
+          <Health zh={zh}>
+            <div className="split-text" data-reveal>
+              <p className="eyebrow">{t("Health", "健康")}</p>
+              <h2 className="t-xl" id="health-title">
+                {t("It learns your normal.", "它会学会你的常态。")}
+              </h2>
+              <p className="lede">
+                <Phrases text={t(
+                  "Health comes on every ORBIT. Night by night it learns your sleep, heart rate, blood oxygen and temperature, and shows how today compares with your usual.",
+                  "每一条 ORBIT 都带着 Health。它一夜一夜地学你的睡眠、心率、血氧和体温，再告诉你今天和平常比怎么样。",
+                )} />
+              </p>
             </div>
-          </div>
-          <div className="split-visual card visual tall" data-reveal>
-            <Placeholder label={t("Placeholder · health visual", "占位 · 健康画面")} />
-          </div>
+          </Health>
         </section>
 
-        {/* 5 · The sensors behind it */}
-        <section className="sec split rev dark" id="sensors" aria-labelledby="sensors-title">
-          <div className="split-text" data-reveal>
+        {/* 5 · What you wear is what it knows: the words on the left, one band on the right, outside or skin side,
+            its modules pointed out as in the configurator. Choosing one shows it seen through, with what it senses
+            under its name. */}
+        <section className="sec split dark sense" id="agent" aria-labelledby="agent-title" ref={senseRef}>
+          <div className="sense-head" data-reveal>
             <p className="eyebrow">{t("Sensing", "传感")}</p>
-            <h2 className="t-xl" id="sensors-title">
-              {t("Ring-sized sensing.", "戒指大小的一整套传感。")}
-            </h2>
-            <p className="lede">
-              <Phrases text={t(
-                "Green, red and infrared LEDs, four photodiodes, a skin temperature sensor and a motion sensor, in one module 18 × 9 mm.",
-                "绿、红、红外 LED，四颗光电二极管，皮肤温度传感器和运动传感器，装进一块 18 × 9 毫米的模块。",
-              )} />
-            </p>
-            <p className="fine"><Phrases text={t("Concept component layout, not final.", "概念元件布局，并非最终方案。")} /></p>
-          </div>
-          <div className="split-visual card visual" data-reveal>
-            <Placeholder label={t("Placeholder · X-ray render of Health, with callouts", "占位 · Health 透视渲染和引线")} />
-          </div>
-        </section>
-
-        {/* 6 · What you wear is what it knows */}
-        <section className="sec split" id="agent" aria-labelledby="agent-title">
-          <div className="split-text" data-reveal>
-            <p className="eyebrow">{t("Personal agent", "个人智能体")}</p>
             <h2 className="t-xl" id="agent-title">
               {t("What you wear is what it knows.", "你戴上什么，它就懂什么。")}
             </h2>
-            <p className="lede">
-              <Phrases text={t(
-                "The modules you choose decide what your agent can understand. When it needs your yes, press Core once.",
-                "你选的模块，决定了你的 agent 能懂多少。它要替你做事时，按一下 Core，就是同意。",
-              )} />
-            </p>
-            <p className="fine"><Phrases text={t("A direction we are exploring, not a current feature.", "这是我们探索的方向，并非现有功能。")} /></p>
           </div>
-          <div className="split-visual stack">
-            {(
-              [
-                ["health", "It knows your body.", "它懂你的身体。"],
-                ["rec", "It remembers your words.", "它记得你说过的话。"],
-                ["out", "It knows where you’ve been.", "它知道你去过哪里。"],
-              ] as [Mod, string, string][]
-            ).map(([k, en, cn]) => (
-              <div className="card know" key={k} data-reveal>
-                <span>{t(`With ${m(k)}`, `戴上 ${m(k)}`)}</span>
-                <b className="t-card">{t(en, cn)}</b>
+          <p className="lede sense-lede" data-reveal>
+            <Phrases text={t(
+              "Each module adds its own sensors, and something new your agent can understand.",
+              "每块模块都带着自己的传感器，也让你的 agent 多懂一样东西。",
+            )} />
+          </p>
+          <p className="fine sense-fine">
+            <Phrases text={t(
+              "Concept components, not final. The agent is a direction we are exploring, not yet a feature.",
+              "元件为概念布局，并非最终方案；agent 是探索中的方向，尚非现有功能。",
+            )} />
+          </p>
+          <div className="sense-view" data-reveal>
+            <div className="sense-stage">
+              <div className={`sense-art${tour ? " sense-pulse" : ""}`}>
+                {[...SIDES.map((v) => v.key), ...SIDES.flatMap((v) => v.marks.map((k) => `x-${k.mod}`))].map((f) => {
+                  const on = f === (shownMark ? `x-${shownMark.mod}` : SIDES[side].key);
+                  const alt = shownMark
+                    ? t(`The band, ${m(shownMark.mod)} seen through`, `手环，透视 ${m(shownMark.mod)}`)
+                    : t(`The band from the ${SIDES[side].name[0].toLowerCase()}`, `手环${SIDES[side].name[1]}`);
+                  return <img key={f} className={on ? "on" : undefined} src={asset(`sense/${f}`)} alt={on ? alt : ""} />;
+                })}
+                {/* Core's two lights and the Recorder's light breathe once someone opens that module themselves (not on the tour) */}
+                {(["core", "rec"] as const).map((g) => (
+                  <img
+                    key={`glow-${g}`}
+                    className={`sense-glow${!tour && shownMark?.mod === g ? " on" : ""}`}
+                    src={asset(`sense/glow-${g}`)}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                ))}
+                <svg className="sense-leads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  {SIDES[side].marks.map((k) => (
+                    <path key={k.mod} className={k === shownMark ? "on" : undefined} d={`M${k.x},${k.y}V${k.ly}H0`} />
+                  ))}
+                </svg>
+                {SIDES[side].marks.map((k) => {
+                  const pick = {
+                    onClick: () => {
+                      handOver();
+                      setInside(inside === k.mod ? null : k.mod);
+                    },
+                    onMouseEnter: () => {
+                      handOver();
+                      setPeek(k.mod);
+                    },
+                    onMouseLeave: () => setPeek(null),
+                  };
+                  return (
+                    <span key={k.mod}>
+                      <button
+                        type="button"
+                        className={`sense-dot${k === shownMark ? " on" : ""}`}
+                        style={{ left: `${k.x}%`, top: `${k.y}%` }}
+                        aria-pressed={inside === k.mod}
+                        aria-label={t(`${m(k.mod)}: see inside`, `${m(k.mod)}：看看里面`)}
+                        {...pick}
+                      />
+                      <button
+                        type="button"
+                        className={`sense-call${k === shownMark ? " on" : ""}`}
+                        style={{ top: `${k.ly}%` }}
+                        aria-hidden="true"
+                        tabIndex={-1}
+                        {...pick}
+                      >
+                        {m(k.mod)}
+                        <small>{k.parts[zh ? 1 : 0]}</small>
+                        {k.more && <small>{k.more[zh ? 1 : 0]}</small>}
+                      </button>
+                    </span>
+                  );
+                })}
               </div>
-            ))}
+            </div>
+            {/* on phones the labels carry names only; what the shown module senses goes under the switch */}
+            <p className="sense-cap" aria-live="polite">
+              {shownMark ? (
+                <>
+                  <b>{m(shownMark.mod)}</b> {shownMark.parts[zh ? 1 : 0]}
+                  {shownMark.more && <>. {shownMark.more[zh ? 1 : 0]}</>}
+                </>
+              ) : (
+                "\u00a0"
+              )}
+            </p>
+            <div className="sense-sides" role="group" aria-label={t("Side of the band", "手环的哪一面")}>
+              {SIDES.map((v, i) => (
+                <button
+                  key={v.key}
+                  type="button"
+                  aria-pressed={i === side}
+                  onClick={() => {
+                    handOver();
+                    setSide(i);
+                    setInside(null);
+                  }}
+                >
+                  {v.name[zh ? 1 : 0]}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
         {/* 7 · The app */}
-        <section className="sec split rev white" id="app" aria-labelledby="app-title">
+        <section className="sec app-stage" id="app" aria-labelledby="app-title">
           <div className="split-text" data-reveal>
             <p className="eyebrow">{t("ORBIT app", "ORBIT App")}</p>
             <h2 className="t-xl" id="app-title">
@@ -664,10 +787,15 @@ export default function Home() {
               )} />
             </p>
           </div>
-          <div className="split-visual phone-wrap" data-reveal>
-            <div className="phone" aria-hidden="true">
-              <Placeholder label={t("Placeholder · app screens", "占位 · App 界面")} />
-            </div>
+          <div className="app-photo" data-reveal>
+            <img
+              src={asset("app/health-hand")}
+              alt={t(
+                "A hand holding a phone open to ORBIT Health: last night's sleep, heart rate, blood oxygen, temperature, steps and your usual range.",
+                "一只手拿着手机，打开的是 ORBIT Health：昨晚的睡眠、心率、血氧、体温、步数和你的常态范围。",
+              )}
+              loading="lazy"
+            />
           </div>
         </section>
 
@@ -854,7 +982,6 @@ export default function Home() {
                   t("Inside", "里面"),
                   [
                     ["#health", t("Health", "健康")],
-                    ["#sensors", t("Sensors", "传感器")],
                     ["#agent", t("Agent", "智能体")],
                     ["#app", t("App", "App")],
                   ],

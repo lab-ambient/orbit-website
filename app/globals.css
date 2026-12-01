@@ -792,6 +792,43 @@ html[lang="zh-CN"] .lede {
   stroke-width: 1.5;
   stroke-linecap: round;
 }
+/* The caption sits on the card's own photo: its lower part stretched tall to fill the space and blurred
+   soft, dimmed a little, fading in over the foot of the photo, so picture and words read as one piece. Text,
+   chips and button turn light on it. */
+.card.photo figcaption {
+  position: relative;
+  isolation: isolate;
+  color: var(--white);
+}
+.card.photo figcaption::before {
+  content: "";
+  position: absolute;
+  inset: -90px -40px -40px;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(22, 21, 19, 0.28), rgba(22, 21, 19, 0.42)),
+    var(--img) center bottom / 100% 420% no-repeat;
+  filter: blur(28px) saturate(1.15);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 90px);
+  mask-image: linear-gradient(to bottom, transparent, #000 90px);
+}
+.card.photo .day-name {
+  color: rgba(251, 250, 248, 0.72);
+}
+.card.photo .chips i {
+  background: rgba(251, 250, 248, 0.16);
+  color: var(--white);
+}
+.card.photo .day-build {
+  background: var(--white);
+  color: var(--ink);
+}
+.card.photo .day-build:hover {
+  background: #fff;
+}
+.card.photo .day-build .bridge-ic {
+  background: rgba(31, 30, 27, 0.08);
+}
 /* Narrow screens: the three photo cards scroll sideways, edge to edge. */
 @media (max-width: 960px), (max-aspect-ratio: 5/4) {
   .split-visual.scroller {
@@ -910,23 +947,289 @@ html[lang="zh-CN"] .lede {
   }
 }
 
-/* ---------- 7 · App: a phone ---------- */
-.phone-wrap {
-  display: flex;
-  justify-content: center;
-  padding: clamp(32px, 4vw, 64px) 0;
-  border-radius: var(--radius);
-  background: #efece6;
+/* ---------- 5 · What you wear is what it knows: words left, one band right ----------
+   The heading at the top left, the lede and the fine print at the foot of the left column. On the right one
+   band, outside or skin side, its modules pointed out as in the configurator: thin leaders up or down from each
+   module, then out to labels in a gutter left of the band. A two-way switch under it. The band is sized from
+   the screen height so the section fits one screen. Narrow screens stack heading, lede, band, fine print. */
+.split.sense {
+  grid-template-columns: minmax(0, 9fr) minmax(0, 15fr);
+  grid-template-areas: "head view" "lede view" "fine view";
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  row-gap: 0;
 }
-.phone {
+.sense-head {
+  grid-area: head;
+}
+.split.sense .sense-lede {
+  grid-area: lede;
+  align-self: end;
+  max-width: 400px;
+  margin: 0;
+}
+.split.sense .sense-fine {
+  grid-area: fine;
+  max-width: 400px;
+  margin-top: 22px;
+}
+.sense-view {
+  --gut: 150px;
+  grid-area: view;
+  justify-self: end;
+  display: grid;
+  width: min(100%, calc((100svh - 260px) * 1.05 + var(--gut)), 820px);
+}
+/* the gutter on the left holds the labels; the picture fills the rest */
+.sense-stage {
+  padding-left: var(--gut);
+}
+.sense-art {
   position: relative;
-  width: min(320px, 68vw);
-  aspect-ratio: 9 / 19.5;
-  border: 11px solid #1c1b19;
-  border-radius: 52px;
-  background: var(--white);
-  overflow: hidden;
-  box-shadow: 0 40px 80px -30px rgba(31, 30, 27, 0.35);
+  aspect-ratio: 6 / 5;
+}
+.sense-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.sense-art img.on {
+  opacity: 1;
+}
+/* the light breathes in a beat after the module opens */
+.sense-art img.sense-glow.on {
+  animation: sense-breathe 3.2s ease-in-out 0.5s infinite both;
+}
+@keyframes sense-breathe {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* leaders and dots in "difference", so they read light on the dark ground and dark on the light band */
+.sense-leads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+.sense-leads path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.25s ease-out;
+}
+.sense-leads path.on {
+  stroke: #fff;
+}
+/* A marker that asks to be pressed, like a product hotspot: a dark disc with a light plus and a light rim, so
+   it holds on the light band, and a ring that pulses out from it until the visitor takes over. Pointing at it grows
+   it; while its module is shown the plus turns into a minus. */
+.sense-dot {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(22, 21, 19, 0.82);
+  box-shadow:
+    0 0 0 1.5px #f5f2ec,
+    0 2px 8px rgba(22, 21, 19, 0.35);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 0.2s ease-out;
+}
+.sense-dot::before,
+.sense-dot::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 1.6px;
+  margin: -0.8px 0 0 -5px;
+  border-radius: 1px;
+  background: #f5f2ec;
+  transition: transform 0.25s ease-out;
+}
+.sense-dot::after {
+  transform: rotate(90deg);
+}
+.sense-dot.on::after {
+  transform: rotate(0deg);
+}
+.sense-dot:hover,
+.sense-dot:focus-visible,
+.sense-dot.on {
+  transform: translate(-50%, -50%) scale(1.18);
+}
+.sense-pulse .sense-dot:not(.on) {
+  animation: sense-pulse 2.4s ease-out infinite;
+}
+@keyframes sense-pulse {
+  0% {
+    box-shadow:
+      0 0 0 1.5px #f5f2ec,
+      0 2px 8px rgba(22, 21, 19, 0.35),
+      0 0 0 1.5px rgba(245, 242, 236, 0.7);
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 0 0 1.5px #f5f2ec,
+      0 2px 8px rgba(22, 21, 19, 0.35),
+      0 0 0 13px rgba(245, 242, 236, 0);
+  }
+}
+/* a label, set like the configurator's: the name centred on its leader, what it senses in small grey under it
+   (shown for the module being shown; its room is kept, so nothing moves) */
+.sense-call {
+  position: absolute;
+  right: calc(100% + 8px);
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(245, 242, 236, 0.6);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+  transform: translateY(-0.5em);
+  cursor: pointer;
+  transition: color 0.25s ease-out;
+}
+.sense-call:hover,
+.sense-call.on {
+  color: #f5f2ec;
+}
+.sense-call:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.sense-call small {
+  display: block;
+  width: max-content;
+  max-width: calc(var(--gut) - 12px);
+  margin: 5px 0 0 auto;
+  white-space: normal;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+.sense-call.on small {
+  opacity: 1;
+}
+.sense-cap {
+  display: none;
+}
+/* the switch: two solid segments in the configurator's tile colours, the chosen one light */
+.sense-sides {
+  justify-self: center;
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(245, 242, 236, 0.07);
+}
+.sense-sides button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
+}
+.sense-sides button:hover {
+  background: rgba(245, 242, 236, 0.08);
+}
+.sense-sides button[aria-pressed="true"] {
+  background: #f5f2ec;
+  color: var(--ink);
+}
+@media (max-width: 960px), (max-aspect-ratio: 5/4) {
+  .split.sense {
+    grid-template-columns: 1fr;
+    grid-template-areas: "head" "lede" "view" "fine";
+    grid-template-rows: none;
+  }
+  .split.sense .sense-lede,
+  .split.sense .sense-fine {
+    max-width: 640px;
+  }
+  .split.sense .sense-lede {
+    margin-top: 18px;
+  }
+  .sense-view {
+    --gut: 84px;
+    justify-self: stretch;
+    width: 100%;
+    margin-top: clamp(24px, 5vw, 40px);
+  }
+  .sense-call {
+    font-size: 13px;
+  }
+  .sense-call small {
+    display: none;
+  }
+  .sense-cap {
+    display: block;
+    min-height: calc(2 * 1.45em);
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .sense-cap b {
+    color: #f5f2ec;
+    font-weight: 600;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sense-pulse .sense-dot:not(.on),
+  .sense-art img.sense-glow.on {
+    animation: none;
+  }
+  .sense-art img,
+  .sense-leads path,
+  .sense-dot,
+  .sense-dot::after,
+  .sense-call,
+  .sense-call small,
+  .sense-sides button {
+    transition: none;
+  }
+}
+.sec.dark .ph span {
+  background: #2c2b27;
+  color: var(--muted);
+}
+.split.stack .fine {
+  margin: 0;
 }
 
 /* ---------- 8 · Over time: today and later ---------- */
@@ -2052,5 +2355,541 @@ details p {
 @media (max-width: 960px), (max-aspect-ratio: 5/4) {
   .phr {
     display: inline-block;
+  }
+}
+
+/* ---------- 4 · Health: a night, a day and your normal (app/Health.tsx) ----------
+   A rounded stage per scene: the photo at the left (on top, on narrow screens) and its own blurred, dimmed
+   continuation filling the rest, a frosted panel of readings on it. Scenes cross-fade; their readings draw in
+   each time one comes up. Under the stage, the scene's line and three tabs (solid tiles, the chosen one ink,
+   a thin bar counting down to the next scene while they advance on their own). */
+.hl {
+  display: grid;
+  gap: clamp(16px, 1.6vw, 24px);
+}
+.hl-stage {
+  position: relative;
+  height: clamp(380px, calc(100svh - 430px), 560px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #3b3833;
+  isolation: isolate;
+}
+.hl-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.7s ease-out,
+    visibility 0s 0.7s;
+}
+.hl-scene.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.7s ease-out;
+}
+.hl-scene::before {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  background:
+    linear-gradient(rgba(22, 21, 19, 0.34), rgba(22, 21, 19, 0.46)),
+    var(--img) center / cover no-repeat;
+  filter: blur(40px) saturate(1.15);
+}
+.hl-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 58%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(to right, #000 62%, transparent);
+  mask-image: linear-gradient(to right, #000 62%, transparent);
+}
+.hl-scene.night .hl-photo {
+  object-position: 45% 50%;
+}
+.hl-panel {
+  position: absolute;
+  top: 50%;
+  right: clamp(24px, 4vw, 64px);
+  width: min(400px, 40%);
+  padding: 22px 24px 18px;
+  border-radius: 22px;
+  background: rgba(251, 250, 248, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(251, 250, 248, 0.18);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  color: var(--white);
+  transform: translateY(-50%);
+}
+.hl-panel p,
+.hl-panel dl {
+  margin: 0;
+}
+.hl-k {
+  font-size: 13px;
+  color: rgba(251, 250, 248, 0.66);
+}
+.hl-big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  margin-top: 4px !important;
+  font-size: clamp(34px, 3vw, 46px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.hl-big small {
+  font-size: 0.45em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.hl-big span {
+  flex-basis: 100%;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: rgba(251, 250, 248, 0.75);
+}
+.hl-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 18px;
+  overflow: visible;
+}
+.hl-chart line {
+  stroke: rgba(251, 250, 248, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.hl-chart path {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hl-hyp {
+  display: grid;
+  gap: 7px;
+  margin-top: 18px;
+}
+.hl-hyp > div {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(251, 250, 248, 0.55);
+}
+.hl-hyp p {
+  position: relative;
+  height: 10px;
+  margin: 0;
+  background: linear-gradient(to right, rgba(251, 250, 248, 0.16) 50%, transparent 0) 0 50% / 6px 1px repeat-x;
+}
+.hl-hyp i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: rgba(251, 250, 248, 0.92);
+}
+.hl-hyp .l0 i {
+  background: #e8b48a;
+}
+.hl-hyp .l1 i {
+  background: rgba(251, 250, 248, 0.75);
+}
+.hl-hyp .l2 i {
+  background: rgba(251, 250, 248, 0.55);
+}
+.month .band {
+  fill: rgba(251, 250, 248, 0.14);
+}
+.month path {
+  stroke: rgba(251, 250, 248, 0.5);
+  stroke-width: 1.2;
+}
+.month circle {
+  fill: var(--white);
+}
+.month circle.odd {
+  fill: #e8b48a;
+}
+.hl-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px !important;
+  font-size: 11px;
+  color: rgba(251, 250, 248, 0.55);
+}
+.hl-rows {
+  display: grid;
+  margin-top: 16px !important;
+}
+.hl-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(251, 250, 248, 0.14);
+  font-size: 14px;
+}
+.hl-rows dt {
+  color: rgba(251, 250, 248, 0.7);
+}
+.hl-rows dd {
+  margin: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.hl-note {
+  margin-top: 12px !important;
+  font-size: 13px;
+  color: rgba(251, 250, 248, 0.7);
+}
+.hl-note b {
+  font-weight: 600;
+  color: #f0c4a0;
+}
+.hl-ill {
+  margin-top: 10px !important;
+  font-size: 11px;
+  text-align: right;
+  color: rgba(251, 250, 248, 0.42);
+}
+/* the readings draw in each time their scene comes up (once the section has been seen) */
+.hl.live .hl-scene.on .hl-hyp i {
+  transform-origin: left center;
+  animation: hl-grow 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(0.35s + var(--k) * 0.06s);
+}
+.hl.live .hl-scene.on .line path,
+.hl.live .hl-scene.on .month path {
+  stroke-dasharray: 1;
+  animation: hl-draw 1.6s cubic-bezier(0.4, 0, 0.2, 1) 0.35s backwards;
+}
+.hl.live .hl-scene.on .month .band {
+  animation: hl-fade 0.8s ease-out 0.2s backwards;
+}
+.hl.live .hl-scene.on .month circle {
+  animation: hl-fade 0.3s ease-out backwards;
+  animation-delay: calc(0.35s + var(--k) * 0.05s);
+}
+.hl.live .hl-scene.on .month circle.odd {
+  animation:
+    hl-fade 0.3s ease-out 1.5s backwards,
+    hl-pulse 1.6s ease-out 1.9s 2;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hl.live .hl-scene.on .hl-note {
+  animation: hl-fade 0.5s ease-out 1.9s backwards;
+}
+@keyframes hl-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes hl-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hl-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hl-pulse {
+  40% {
+    transform: scale(1.6);
+  }
+}
+.hl-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: clamp(24px, 4vw, 72px);
+}
+.hl-line {
+  max-width: 520px;
+  margin: 0;
+  font-size: clamp(16px, 1.2vw, 18px);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--muted);
+  animation: hl-fade 0.5s ease-out;
+}
+.hl-lines {
+  display: grid;
+}
+.hl-lines .hl-line {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  animation: none;
+}
+.hl-lines .hl-line.on {
+  visibility: visible;
+  animation: hl-fade 0.5s ease-out;
+}
+.hl-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.hl-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(31, 30, 27, 0.055);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  overflow: hidden;
+  transition:
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
+}
+.hl-tabs button:hover {
+  background: rgba(31, 30, 27, 0.1);
+}
+.hl-tabs button.on {
+  background: var(--ink);
+  color: var(--white);
+}
+.hl-tabs svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hl-tabs i {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 9px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(251, 250, 248, 0.22);
+  opacity: 0;
+}
+.hl-tabs i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--white);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.hl.run .hl-tabs button.on i {
+  opacity: 1;
+}
+.hl.run .hl-tabs button.on i::after {
+  animation: hl-count 7s linear forwards;
+}
+@keyframes hl-count {
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-scene,
+  .hl-scene.on {
+    transition: none;
+  }
+  .hl.live .hl-scene.on *,
+  .hl-line {
+    animation: none !important;
+  }
+}
+/* Narrow screens: the photo on top fading down into its blur, the panel under it, the tabs above the line. */
+@media (max-width: 960px), (max-aspect-ratio: 5/4) {
+  .hl-stage {
+    height: min(168vw, 760px);
+  }
+  .hl-photo {
+    width: 100%;
+    height: 56%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+    mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  }
+  .hl-panel {
+    top: auto;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    width: auto;
+    padding: 18px 18px 14px;
+    transform: none;
+  }
+  .hl-foot {
+    grid-template-columns: 1fr;
+  }
+  .hl-tabs {
+    order: -1;
+  }
+  .hl-tabs button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    height: 64px;
+    padding: 0 8px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .hl-tabs i {
+    left: 12px;
+    right: 12px;
+    bottom: 6px;
+  }
+}
+
+/* The Health section: the words, the stage, then the tabs and the scene's line. On wide screens the words sit
+   at the top of a left column and the tabs and line at its foot, beside a stage as tall as the screen allows,
+   so the whole section fits one screen. */
+.sec.hl-sec {
+  padding-left: max(var(--side), (100% - 1440px) / 2);
+  padding-right: max(var(--side), (100% - 1440px) / 2);
+  text-align: left;
+  --hl-pad: clamp(96px, 11vw, 168px);
+}
+.hl-sec .hl {
+  grid-template-areas: "text" "stage" "foot";
+}
+.hl-sec .split-text {
+  grid-area: text;
+  margin-bottom: clamp(16px, 2vw, 24px);
+}
+.hl-sec .lede {
+  margin-left: 0;
+  max-width: 520px;
+}
+.hl-sec .hl-stage {
+  grid-area: stage;
+}
+.hl-sec .hl-foot {
+  grid-area: foot;
+}
+@media (min-width: 961px) and (min-aspect-ratio: 5/4) {
+  .sec.hl-sec {
+    --hl-pad: clamp(56px, 9svh, 112px);
+    padding-top: var(--hl-pad);
+    padding-bottom: var(--hl-pad);
+  }
+  .hl-sec .hl {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "text stage" "foot stage";
+    column-gap: clamp(40px, 5vw, 96px);
+    row-gap: 32px;
+  }
+  .hl-sec .split-text {
+    margin: 0;
+  }
+  .hl-sec .hl-stage {
+    height: clamp(460px, calc(100svh - 2 * var(--hl-pad)), 760px);
+  }
+  .hl-sec .hl-foot {
+    align-self: end;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .hl-sec .hl-tabs {
+    order: -1;
+    display: flex;
+  }
+  /* in the narrower column the tabs share the width by their own length, so "Your normal" stays on one line */
+  .hl-sec .hl-tabs button {
+    flex: 1 1 auto;
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+  .hl-sec .hl-panel {
+    width: min(380px, 46%);
+  }
+}
+
+/* ---------- 7 · App: the phone in hand, edge to edge ----------
+   The photo's own studio grey is the section's ground, so there is no frame: the phone is large and the
+   hand runs off the bottom and the left edge. On wide screens the words sit to the right of the phone;
+   stacked, they come first and the photo follows, wider than the screen and cropped at the sides. */
+.sec.app-stage {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 0;
+  background: #f0f0f0;
+  text-align: left;
+}
+.app-stage .split-text {
+  position: relative;
+  z-index: 1;
+  padding: 0 max(var(--side), (100% - 1440px) / 2);
+}
+.app-stage .lede {
+  margin-left: 0;
+  max-width: 520px;
+}
+.app-photo {
+  position: relative;
+  margin-top: clamp(24px, 6vw, 48px);
+}
+.app-photo img {
+  display: block;
+  width: 150%;
+  max-width: none;
+  margin-left: -22%;
+}
+@media (min-width: 961px) and (min-aspect-ratio: 5/4) {
+  .sec.app-stage {
+    height: clamp(620px, 100svh, 1100px);
+    padding: 0;
+    display: flex;
+    align-items: center;
+  }
+  .app-stage .split-text {
+    margin-left: auto;
+    width: calc(40% + max(var(--side), (100% - 1440px) / 2));
+    padding-left: 0;
+  }
+  .app-photo {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+  }
+  /* the phone's centre sits at a third of the width; the whole phone stays in view and only the hand is cut
+     by the bottom edge; the picture is wide enough that its left edge is always off screen */
+  .app-photo img {
+    position: absolute;
+    top: 5%;
+    left: 33%;
+    height: 96%;
+    width: auto;
+    margin: 0;
+    transform: translateX(-55%);
   }
 }
