@@ -1,49 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Bridge from "./Bridge";
+import Configurator from "./Configurator";
 const asset = (name: string) =>
   `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/${name}.webp`;
-const modules = [
-  {
-    name: ["Core", "核心"],
-    title: ["A center that brings it together.", "让一切协同的核心。"],
-    body: [
-      "The proposed computing and connection layer coordinates the modules around your wrist. A foundation for exploring a more personal interface to intelligence.",
-      "设想中的计算与连接层，让腕间模块协同工作，为更个人化的智能交互提供基础。",
-    ],
-  },
-  {
-    name: ["Sensing", "感知"],
-    title: ["Start with your own rhythm.", "从你的身体节奏开始。"],
-    body: [
-      "A heart-rate sensing module explores how body signals could inform a more contextual experience. Sensor performance remains to be validated.",
-      "心率感知模块探索身体信号如何帮助理解情境。传感器性能仍有待验证。",
-    ],
-  },
-  {
-    name: ["Motion", "运动"],
-    title: ["Understand the moments in between.", "感知日常中的每个瞬间。"],
-    body: [
-      "A motion module is designed to explore activity and movement context, bringing a physical dimension to personal intelligence.",
-      "运动模块旨在探索活动与动作情境，为个人智能提供来自真实世界的线索。",
-    ],
-  },
-  {
-    name: ["Power", "电源"],
-    title: ["Energy, built into the system.", "让能量成为系统的一部分。"],
-    body: [
-      "A dedicated power module is part of the proposed architecture. Battery capacity, runtime and charging behavior are still under development.",
-      "独立电源模块是架构设想的一部分。电池容量、续航与充电方式仍在研究中。",
-    ],
-  },
-  {
-    name: ["Haptics", "触觉"],
-    title: ["A quieter way to connect.", "一种更安静的连接方式。"],
-    body: [
-      "Haptic feedback explores small physical cues as an alternative to another screen demanding your attention.",
-      "通过细微的触觉提示探索人与智能的连接，减少对屏幕注意力的依赖。",
-    ],
-  },
-];
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
     <svg
@@ -80,12 +40,197 @@ function Mark() {
     />
   );
 }
+// The ring's size and card spacing are set for this many slots (CSS --n matches). The
+// cards fill only WALL_CARDS of them in a continuous loop: each card jumps across the
+// empty stretch while it is turned away at the back, so no gap ever shows.
+const WALL_SLOTS = 20;
+const WALL_SLICES = 6;
+// Each card fills this share of its slot; the rest is the gap between cards.
+const WALL_FILL = 1 / 1.08;
+// Card images from public/images/ring/, by ring position: 0 faces the viewer first,
+// positive numbers go to the right, negative numbers to the left. Positions must be
+// consecutive; the card at the highest position is followed by the one at the lowest.
+const WALL_IMAGES: Record<number, string> = {
+  [-5]: "ring/road-cycle",
+  [-4]: "ring/desk-notes",
+  [-3]: "ring/sky-hands",
+  [-2]: "ring/morning-sleep",
+  [-1]: "ring/coast-run",
+  0: "ring/tennis-serve",
+  1: "ring/track-run",
+  2: "ring/meadow-hike",
+  3: "ring/yoga-stretch",
+  4: "ring/golf-fairway",
+  5: "ring/meadow-run",
+  6: "ring/alpine-belay",
+  7: "ring/forest-run",
+  8: "ring/surf-dive",
+};
+const WALL_POSITIONS = Object.keys(WALL_IMAGES)
+  .map(Number)
+  .sort((a, b) => a - b);
+const WALL_CARDS = WALL_POSITIONS.length;
+function OrbitWall() {
+  const wall = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = wall.current,
+      track = ring.current;
+    if (!box || !track) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    // Auto-turn speed in degrees per millisecond (about 4° a second).
+    const AUTO = -0.004;
+    let angle = 0,
+      auto = 0,
+      fling = 0,
+      hovering = false,
+      visible = false,
+      resumeAt = 0,
+      drag: { x: number; angle: number; t: number; v: number } | null = null,
+      last = performance.now(),
+      frame = 0;
+    const panels = Array.from(track.querySelectorAll<HTMLElement>(".orbit-panel")),
+      shifts = panels.map(() => NaN);
+    const degPerPx = () => {
+      const slice = track.querySelector<HTMLElement>(".orbit-slice");
+      const cardWidth = slice ? (slice.offsetWidth - 2) * WALL_SLICES : 300;
+      return (360 * WALL_FILL) / (WALL_SLOTS * cardWidth);
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last);
+      last = now;
+      const paused = hovering || drag || now < resumeAt || reduce.matches;
+      // Ease the auto-turn in and out instead of stopping dead.
+      auto += ((paused ? 0 : AUTO) - auto) * Math.min(1, dt / 450);
+      if (!drag) {
+        angle += (auto + fling) * dt;
+        fling *= Math.pow(0.995, dt);
+        if (Math.abs(fling) < 0.0005) fling = 0;
+      }
+      track.style.setProperty("--spin", `${angle}deg`);
+      // Keep every card within half a loop of the front; the jump happens at the back.
+      const slot = 360 / WALL_SLOTS,
+        loop = WALL_CARDS * slot;
+      panels.forEach((panel, i) => {
+        const shift = -loop * Math.round((WALL_POSITIONS[i] * slot + angle) / loop);
+        if (shifts[i] !== shift) {
+          shifts[i] = shift;
+          panel.style.transform = shift ? `rotateY(${shift}deg)` : "";
+        }
+      });
+      frame = visible ? requestAnimationFrame(tick) : 0;
+    };
+    const start = () => {
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+    });
+    seen.observe(box);
+    const enter = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") hovering = true;
+    };
+    const leave = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") hovering = false;
+    };
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      drag = { x: e.clientX, angle, t: performance.now(), v: 0 };
+      fling = 0;
+      box.setPointerCapture(e.pointerId);
+      box.classList.add("dragging");
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag) return;
+      const next = drag.angle + (e.clientX - drag.x) * degPerPx(),
+        now = performance.now(),
+        dt = Math.max(1, now - drag.t);
+      // Smooth the release velocity over the last few moves.
+      drag.v = drag.v * 0.6 + ((next - angle) / dt) * 0.4;
+      drag.t = now;
+      angle = next;
+    };
+    const up = (e: PointerEvent) => {
+      if (!drag) return;
+      if (e.type === "pointerup") fling = Math.max(-0.6, Math.min(0.6, drag.v));
+      drag = null;
+      resumeAt = performance.now() + 1200;
+      box.classList.remove("dragging");
+    };
+    // Two-finger horizontal swipes on a trackpad turn the ring; vertical scrolling stays with the page.
+    const wheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const px = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
+      angle -= px * degPerPx();
+      fling = 0;
+      resumeAt = performance.now() + 1200;
+    };
+    box.addEventListener("pointerenter", enter);
+    box.addEventListener("pointerleave", leave);
+    box.addEventListener("pointerdown", down);
+    box.addEventListener("pointermove", move);
+    box.addEventListener("pointerup", up);
+    box.addEventListener("pointercancel", up);
+    box.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      seen.disconnect();
+      cancelAnimationFrame(frame);
+      box.removeEventListener("pointerenter", enter);
+      box.removeEventListener("pointerleave", leave);
+      box.removeEventListener("pointerdown", down);
+      box.removeEventListener("pointermove", move);
+      box.removeEventListener("pointerup", up);
+      box.removeEventListener("pointercancel", up);
+      box.removeEventListener("wheel", wheel);
+    };
+  }, []);
+  return (
+    <div className="orbit-wall" ref={wall} aria-hidden="true">
+      <div className="orbit-ring" ref={ring}>
+        {WALL_POSITIONS.map((i) => {
+          const slot = 360 / WALL_SLOTS,
+            span = slot * WALL_FILL;
+          const image = WALL_IMAGES[i];
+          return (
+            <span
+              key={i}
+              className="orbit-panel"
+              style={
+                image
+                  ? ({ "--img": `url(${asset(image)})`, "--c": "transparent" } as React.CSSProperties)
+                  : undefined
+              }
+            >
+              {Array.from({ length: WALL_SLICES }, (_, j) => (
+                <span
+                  key={j}
+                  className="orbit-slice"
+                  style={
+                    {
+                      "--a": `${i * slot - span / 2 + ((j + 0.5) * span) / WALL_SLICES}deg`,
+                      "--j": j,
+                    } as React.CSSProperties
+                  }
+                />
+              ))}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 export default function Home() {
   const [zh, setZh] = useState(false),
-    [active, setActive] = useState(0),
     [finish, setFinish] = useState(0),
     [menu, setMenu] = useState(false),
-    [scrolled, setScrolled] = useState(false);
+    [scrolled, setScrolled] = useState(false),
+    [subscribed, setSubscribed] = useState(false);
   const t = (en: string, cn: string) => (zh ? cn : en);
   useEffect(() => {
     const saved = localStorage.getItem("orbit-language");
@@ -171,10 +316,14 @@ export default function Home() {
               {t("Explore the concept", "探索概念")}
               <Arrow />
             </a>
-            <div className="concept-note">
-              <span />
-              {t("A concept in progress", "概念研究进行中")}
-            </div>
+            <a
+              className="connect-mail hero-mail"
+              href="mailto:yiliu.li@outlook.com"
+              title="yiliu.li@outlook.com"
+            >
+              {t("Talk to the team", "与团队交流")}
+              <Arrow diagonal />
+            </a>
           </div>
           <img
             className="campaign-hero"
@@ -185,23 +334,16 @@ export default function Home() {
               "一只纤细的逆光手臂从右侧伸入画面，手腕上戴着 ORBIT 概念手环",
             )}
           />
+          <div className="concept-note hero-note">
+            <span />
+            {t("A concept in progress", "概念研究进行中")}
+          </div>
           <span className="campaign-disclosure">
             {t("Concept visualization", "概念视觉呈现")}
           </span>
         </section>
-        <section className="product-statement">
-          <h2>{t("Made of possibilities.", "由可能性组成。")}</h2>
-          <p>
-            {t(
-              "Connected modules. A personal form of intelligence. Wear it on its own, or alongside the watch you love.",
-              "相连的模块，个人化的智能形态。独立佩戴，或与喜爱的腕表相伴。",
-            )}
-          </p>
-          <a className="text-link" href="#structure">
-            {t("Discover the connection", "探索连接方式")}
-            <Arrow />
-          </a>
-        </section>
+        <Bridge zh={zh} />
+        <Configurator zh={zh} />
         <section
           className="material-campaign"
           aria-labelledby="material-campaign-title"
@@ -233,13 +375,13 @@ export default function Home() {
           aria-label={t("Design in context", "佩戴概念")}
         >
           <img
-            src={asset("wear-study")}
+            src={asset("wear-sky")}
             loading="lazy"
-            width="1672"
-            height="941"
+            width="2400"
+            height="1340"
             alt={t(
-              "Concept visualization of a warm-white ORBIT bracelet on the wrist",
-              "暖白 ORBIT 手环的腕间佩戴概念视觉",
+              "A woman holds a side stretch against a clear blue sky, the ORBIT concept band on the wrist resting on her knee",
+              "一位女性在晴朗蓝天下做侧向伸展，搭在膝上的手腕戴着 ORBIT 概念手环",
             )}
           />
           <div>
@@ -256,85 +398,6 @@ export default function Home() {
                 "佩戴概念 · 非实物摄影",
               )}
             </small>
-          </div>
-        </section>
-        <section className="system section" id="system">
-          <div className="section-heading" id="structure">
-            <h2>
-              {t("One system.", "一个系统。")}
-              <br />
-              {t("Your combination.", "你的组合。")}
-            </h2>
-            <p>
-              {t(
-                "Five proposed modules. One connected idea. Explore the architecture.",
-                "五种模块构想，一个相连的理念。探索它的系统架构。",
-              )}
-            </p>
-          </div>
-          <div className="system-layout">
-            <div className="exploded">
-              <img
-                src={asset("ceramic-assembly")}
-                alt={t(
-                  "Illustrative ceramic shell and graphite carrier concept",
-                  "陶瓷壳体与石墨色基座的概念拆解示意",
-                )}
-              />
-              <span className="image-caption">
-                {t(
-                  "Illustrative assembly · not validated engineering",
-                  "概念装配示意 · 非已验证工程结构",
-                )}
-              </span>
-            </div>
-            <div className="module-panel">
-              <div
-                className="module-tabs"
-                role="tablist"
-                aria-label={t("Explore modules", "探索模块")}
-              >
-                {modules.map((m, i) => (
-                  <button
-                    key={m.name[0]}
-                    role="tab"
-                    id={`tab-${i}`}
-                    aria-selected={active === i}
-                    aria-controls="module-detail"
-                    tabIndex={active === i ? 0 : -1}
-                    onKeyDown={(e) => {
-                      let n = i;
-                      if (e.key === "ArrowRight") n = (i + 1) % 5;
-                      else if (e.key === "ArrowLeft") n = (i + 4) % 5;
-                      else if (e.key === "Home") n = 0;
-                      else if (e.key === "End") n = 4;
-                      else return;
-                      e.preventDefault();
-                      setActive(n);
-                      document.getElementById(`tab-${n}`)?.focus();
-                    }}
-                    onClick={() => setActive(i)}
-                  >
-                    {m.name[zh ? 1 : 0]}
-                  </button>
-                ))}
-              </div>
-              <div
-                id="module-detail"
-                role="tabpanel"
-                aria-labelledby={`tab-${active}`}
-                tabIndex={0}
-              >
-                <h3>{modules[active].title[zh ? 1 : 0]}</h3>
-                <p>{modules[active].body[zh ? 1 : 0]}</p>
-              </div>
-              <div className="panel-note">
-                {t(
-                  "Architecture under development. Functions are proposed, not validated product specifications.",
-                  "架构研发中。以上为功能设想，并非经过验证的产品规格。",
-                )}
-              </div>
-            </div>
           </div>
         </section>
         <section className="materials" id="materials">
@@ -471,25 +534,53 @@ export default function Home() {
             ))}
           </div>
         </section>
-        <section className="contact section" id="contact">
-          <div>
+        <section className="contact connect" id="contact">
+          <div className="connect-head">
+            <span className="eyebrow">{t("Join the orbit", "加入 ORBIT")}</span>
             <h2>
               {t("Let’s shape", "一起塑造")}
               <br />
               {t("what comes next.", "下一种可能。")}
             </h2>
-            <p>
-              {t(
-                "A new form of intelligence starts with a conversation.",
-                "新形态的智能，从一次对话开始。",
-              )}
-            </p>
           </div>
-          <a className="contact-link" href="mailto:yiliu.li@outlook.com">
-            {t("Talk to the team", "与团队交流")}
-            <Arrow diagonal />
-            <span>yiliu.li@outlook.com</span>
-          </a>
+          <OrbitWall />
+          <div className="connect-actions">
+            <form
+              className="subscribe"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSubscribed(true);
+              }}
+            >
+              <label className="visually-hidden" htmlFor="subscribe-email">
+                {t("Email address", "邮箱地址")}
+              </label>
+              <input
+                id="subscribe-email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder={t("Email address", "邮箱地址")}
+                onChange={() => setSubscribed(false)}
+              />
+              <button type="submit">{t("Subscribe", "订阅")}</button>
+            </form>
+            <div className="connect-meta">
+              {/* Empty until someone submits: the form is visual only, so it says nothing was sent. */}
+              <p className="subscribe-note" aria-live="polite">
+                {subscribed &&
+                  t("Not open yet, so nothing was sent.", "订阅尚未开放，内容没有被发送。")}
+              </p>
+            </div>
+            <a
+              className="connect-mail"
+              href="mailto:yiliu.li@outlook.com"
+              title="yiliu.li@outlook.com"
+            >
+              {t("Talk to the team", "与团队交流")}
+              <Arrow diagonal />
+            </a>
+          </div>
         </section>
       </main>
       <footer>
@@ -498,8 +589,8 @@ export default function Home() {
         </a>
         <span>
           {t(
-            "An exploration by Ambient Interactive Intelligence.",
-            "Ambient Interactive Intelligence 的一次探索。",
+            "By Ambient Interactive Intelligence",
+            "由 Ambient Interactive Intelligence 出品",
           )}
         </span>
         <span>© {new Date().getFullYear()} ORBIT</span>

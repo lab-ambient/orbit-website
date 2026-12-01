@@ -166,7 +166,7 @@ Use the official combined logo with links, language toggle and contact action in
 
 ### Campaign Images
 
-The active asset set is `hero.webp`, `porcelain-hero.webp`, `soft-materials.webp`, `wear-study.webp`, `ceramic-assembly.webp` and `graphite-study.webp`. Keep clear concept disclosures. The hero keeps the whole hand and band in frame, with the band snug on the wrist; `porcelain-hero.webp` now serves only the Warm white finish study; macro imagery emphasizes ceramic and textile tactility. The wear image is a generated fit exploration, not proof of a manufactured product. Preserve readable overlay contrast and mobile crops. The earlier campaign images and metallic Blender studies are superseded.
+The active asset set is `hero.webp`, `porcelain-hero.webp`, `soft-materials.webp`, `wear-sky.webp`, `ceramic-assembly.webp` and `graphite-study.webp`. Keep clear concept disclosures. The hero keeps the whole hand and band in frame, with the band snug on the wrist; `porcelain-hero.webp` now serves only the Warm white finish study; macro imagery emphasizes ceramic and textile tactility. The wear image is a generated fit exploration, not proof of a manufactured product. Preserve readable overlay contrast and mobile crops. The earlier campaign images and metallic Blender studies are superseded.
 
 ### Module Explorer
 
@@ -179,6 +179,10 @@ The two options are **Soft graphite** and **Warm white**. Use flat graphite and 
 ### FAQ and Connection Diagram
 
 Native details/summary rows use fine separators, a plus-to-minus indicator and muted supporting copy. The personal-agent diagram retains fine connecting rules and the official logo in an outlined circular node; it describes an exploratory direction. Respect reduced-motion preferences by disabling animations, transitions and smooth scrolling.
+
+### Closing: Orbit Ring and Subscribe
+
+The contact section closes the page on the solid header's tone (`#f4efe7`), centered, a light band just off the paper; a fine rule divides it from the footer: an uppercase eyebrow, the heading and lead, a band-shaped image ring, and one action block: the subscribe row with a single small line under it (the note on the left, a "Talk to the team" mail link on the right, both aligned to the form's edges). The section is not forced into one screen; it keeps generous spacing around a two-line heading. The ring wraps 20 square-cornered, near-square cards (`clamp(190px,26vw,720px)` wide, 48vw on phones). Card width also sets the ring's radius, so it must stay at least about 23vw for the ring to run past both edges around a CSS 3D cylinder. Each card is built from six thin slices turned along the curve, so the photo itself bends and its top and bottom edges arc like a fisheye. A short lens (perspective 1.5× the radius, 1.3× on phones), a low eye level (72%) and a −4° roll make the band rise to the right; the ring runs past both screen edges and is hard-cut there, with about four and a half cards in view. It turns on its own at about 4°/s and eases to a stop while a mouse hovers. While hovered, a two-finger horizontal trackpad swipe or a drag turns it; vertical scrolling always stays with the page. On touch screens it keeps turning and a horizontal swipe takes over with inertia. After any gesture the auto-turn eases back in 1.2s later. Under reduced motion it never turns on its own but still follows gestures. Card images come from `public/images/ring/` in ring order (card 0 faces the viewer first). Cards without an image stay grey placeholders (`#d8d4cb` / `#cfcac0`). The subscribe row is an email field with a graphite button in one square-cornered outline. It is visual only: submitting sends and stores nothing and says so.
 
 ## Do's and Don'ts
 

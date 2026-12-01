@@ -1501,10 +1501,6 @@ footer .brand .official-logo {
   padding: 15px 19px;
   gap: 28px;
 }
-.hero-copy .concept-note {
-  font-size: 10px;
-  color: #51483f;
-}
 .campaign-disclosure {
   position: absolute;
   bottom: 22px;
@@ -1606,9 +1602,6 @@ footer .brand .official-logo {
   .hero-copy p {
     font-size: 13px;
     margin: 20px 0;
-  }
-  .hero-copy .concept-note {
-    margin-top: 15px;
   }
   .campaign-hero {
     position: relative;
@@ -1794,7 +1787,7 @@ footer .brand .official-logo {
   }
   .wear-campaign > img {
     height: 430px;
-    object-position: 42% center;
+    object-position: 53% center;
   }
   .wear-campaign > div {
     position: relative;
@@ -1987,4 +1980,1001 @@ footer .brand .official-logo {
 .hero-copy .button {
   font-size: clamp(14px, 0.98vw, 15px);
   padding: 16px 22px;
+}
+
+/* Closing section: heading, band-shaped image ring, subscribe and contact. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.contact.connect {
+  display: block;
+  /* Same tone as the solid header: a light band that still sets the ending apart. */
+  background: #f4efe7;
+  padding: 110px 0 120px;
+  text-align: center;
+}
+.connect-head {
+  padding: 0 7%;
+}
+.connect .eyebrow {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+/* Same size as the hero headline. */
+.connect h2 {
+  font-size: clamp(42px, 4vw, 62px);
+  line-height: 1.08;
+}
+.connect-head p {
+  margin: 20px auto 0;
+}
+
+/* The ring: cards sit on the outside of a cylinder, like the band's modules. */
+.orbit-wall {
+  --n: 18;
+  --w: clamp(150px, 18vw, 260px);
+  --h: calc(var(--w) * 1.25);
+  --gap: clamp(10px, 1.1vw, 16px);
+  --r: calc(var(--n) * (var(--w) + var(--gap)) / 6.2832);
+  position: relative;
+  height: calc(var(--h) + 60px);
+  margin: 56px 0 48px;
+  perspective: calc(var(--r) * 2.4);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.orbit-wall.dragging {
+  cursor: grabbing;
+}
+.orbit-ring {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--r) * -1)) rotateY(var(--spin, 0deg));
+}
+/* Each card is bent onto the cylinder from thin slices, so its edges arc. */
+.orbit-panel {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  --c: #d8d4cb;
+}
+.orbit-panel:nth-child(even) {
+  --c: #cfcac0;
+}
+.orbit-slice {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--w) / 6 + 2px);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -12);
+  background: var(--c);
+  background-size: var(--w) var(--h);
+  background-position: calc(var(--j) * var(--w) / -6) 0;
+  backface-visibility: hidden;
+  transform: rotateY(var(--a)) translateZ(var(--r));
+}
+
+/* Subscribe: flat, square-cornered, one row. */
+.connect-actions {
+  padding: 0 7%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.subscribe {
+  display: flex;
+  width: min(100%, 440px);
+  border: 1px solid #b9b3a7;
+  background: #fbf9f5;
+}
+.subscribe input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  padding: 15px 18px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+.subscribe input::placeholder {
+  color: #8a857b;
+}
+.subscribe input:focus {
+  outline: none;
+}
+.subscribe:focus-within {
+  border-color: var(--ink);
+}
+.subscribe button {
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  padding: 0 24px;
+  cursor: pointer;
+  transition: background-color 0.2s ease-out;
+}
+.subscribe button:hover {
+  background: #514b40;
+}
+.subscribe-note {
+  font-size: 11px;
+  color: var(--muted);
+  max-width: 440px;
+  margin: 14px 0 0;
+  line-height: 1.6;
+}
+.connect .contact-link {
+  margin-top: 56px;
+  min-width: 0;
+  width: min(100%, 300px);
+  text-align: left;
+  font-size: 20px;
+}
+@media (max-width: 700px) {
+  .contact.connect {
+    padding: 70px 0 80px;
+  }
+  .connect h2 {
+    font-size: 42px;
+  }
+  .orbit-wall {
+    --w: 124px;
+    --gap: 9px;
+    margin: 40px 0 36px;
+    perspective: calc(var(--r) * 1.7);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .connect-head,
+  .connect-actions {
+    padding: 0 6%;
+  }
+  .connect .contact-link {
+    margin-top: 44px;
+    font-size: 19px;
+  }
+}
+/* Ring camera: low eye level, short lens and a slight roll, like a wide-angle shot. */
+.orbit-wall {
+  height: calc(var(--h) + 120px);
+  perspective: calc(var(--r) * 1.35);
+  perspective-origin: 50% 78%;
+}
+.orbit-ring {
+  transform: rotateZ(-4deg) translateZ(calc(var(--r) * -1)) rotateY(var(--spin, 0deg));
+}
+@media (max-width: 700px) {
+  .orbit-wall {
+    height: calc(var(--h) + 90px);
+    perspective: calc(var(--r) * 1.15);
+  }
+}
+
+/* Larger, near-square cards; about four and a half show at once, hard-cut at the sides. */
+.orbit-wall {
+  --n: 20;
+  --w: clamp(190px, 26vw, 380px);
+  --h: calc(var(--w) * 0.98);
+  --r: calc(var(--n) * var(--w) * 1.08 / 6.2832);
+  height: calc(var(--h) + 140px);
+  perspective: calc(var(--r) * 1.5);
+  perspective-origin: 50% 72%;
+  mask-image: none;
+}
+@media (max-width: 700px) {
+  .orbit-wall {
+    --w: 48vw;
+    --gap: 0px;
+    height: calc(var(--h) + 100px);
+    perspective: calc(var(--r) * 1.3);
+    mask-image: none;
+  }
+}
+
+/* Card images: each slice shows its sixth of the card's image. Image cards have no fill
+   colour behind the image, so no grey hairline can show at a card's edges. */
+.orbit-slice {
+  background-image: var(--img, none);
+  background-repeat: no-repeat;
+}
+/* Slices overlap their right neighbour by 2px to hide seams; the last one has none, so it
+   stops at the card's edge instead of showing grey past the image. */
+.orbit-slice:last-child {
+  width: calc(var(--w) / 6);
+}
+/* Tighter space around the ring: the visible gaps from the heading to the cards and from
+   the cards to the form are about 40% smaller than before (wide 108/77px -> 65/46px,
+   phone 83/73px -> 50/44px). The rest of each gap is room inside the frame for edge cards. */
+.orbit-wall {
+  margin: 13px 0 17px;
+}
+@media (max-width: 700px) {
+  .orbit-wall {
+    margin: 7px 0 7px;
+  }
+}
+
+/* Subscribe form and the email link read as one block: one small line under the form,
+   aligned to its edges. */
+.connect-meta {
+  width: min(100%, 440px);
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  text-align: left;
+}
+.connect-meta .subscribe-note {
+  margin: 0;
+  max-width: none;
+}
+.connect-mail {
+  /* Its own centered line under the form, at the header "Get in touch" size. */
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: clamp(36px, 4vw, 56px);
+  padding-bottom: 6px;
+  border-bottom: 1px solid currentColor;
+  font-size: clamp(13px, 0.98vw, 15px);
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: color 0.2s ease-out;
+}
+.connect-mail svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+  transition: transform 0.25s ease-out;
+}
+.connect-mail:hover {
+  color: var(--accent);
+}
+.connect-mail:hover svg {
+  transform: translate(2px, -2px);
+}
+/* The same link in the hero, under the copy. */
+.hero-mail {
+  display: flex;
+  width: fit-content;
+  margin-top: clamp(36px, 4vw, 56px);
+}
+/* The hero's status note sits in its lower-left corner, level with the image label on
+   the right and lined up with the headline. */
+.hero-note {
+  position: absolute;
+  left: 6%;
+  bottom: 22px;
+  margin: 0;
+  padding: 6px 0;
+  font-size: 10px;
+  color: #51483f;
+  z-index: 2;
+}
+@media (max-width: 700px) {
+  .hero-note {
+    bottom: 15px;
+  }
+}
+
+/* Wide screens: card width also sets the ring's radius, and the ring only runs past both
+   edges while it is above about 23vw, so the 380px cap is lifted. The extra height leaves
+   room for the larger edge cards. */
+@media (min-width: 701px) {
+  .orbit-wall {
+    --w: clamp(190px, 26vw, 720px);
+    height: calc(var(--h) + max(140px, var(--w) * 0.26));
+  }
+}
+
+/* Footer credit and copyright share one size, a step up from the old 10px / 9px. */
+footer > span,
+footer > span:nth-child(2) {
+  font-size: 12px;
+  /* Small type in this face sets tight; open it up so the credit reads calmly. */
+  letter-spacing: 0.05em;
+  word-spacing: 0.08em;
+}
+
+/* The closing band and the paper footer are close in tone, so a fine rule divides them. */
+footer {
+  border-top: 1px solid var(--line);
+}
+
+/* "Made of possibilities": the band unrolled into a row of modules. The section is tall
+   so its sticky stage stays on screen while scrolling drives three states (see
+   ModuleStory.tsx); JS sets every tile, label and the strap path. */
+.module-story {
+  position: relative;
+  height: 340vh;
+  background: var(--paper);
+}
+.ms-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 128px 6% 32px;
+  overflow: hidden;
+  text-align: center;
+}
+.ms-copy h2 {
+  margin: 0;
+  font-size: clamp(42px, 4vw, 62px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  font-weight: 400;
+}
+.ms-beats {
+  display: grid;
+}
+.ms-beats p {
+  grid-area: 1 / 1;
+  max-width: 500px;
+  margin: 18px auto 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.ms-stage {
+  position: relative;
+  min-height: 0;
+}
+.ms-strap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ms-strap {
+  /* the flat strap runs off both sides; fade it out instead of a hard end */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.ms-strap path {
+  stroke: #e5ded2;
+}
+.ms-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(165deg, #f6f2ea 0%, #e2dbcf 55%, #d3cbbd 100%);
+  border: 1px solid rgba(120, 108, 90, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 8px 16px -10px rgba(60, 48, 32, 0.55);
+  will-change: transform, opacity;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+/* Optional modules read as open places until the band closes. */
+.ms-tile.is-option {
+  background: rgba(246, 242, 234, 0.55);
+  border: 1px dashed rgba(104, 102, 95, 0.6);
+  box-shadow: none;
+}
+/* The light window on Core's two caps and on Recorder: a pale dot even when off. */
+.ms-tile i {
+  width: 12%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #cbc2b2;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.18);
+}
+.ms-bracket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 6px;
+  border: 1px solid var(--muted);
+  border-bottom: 0;
+  opacity: 0;
+}
+.ms-bracket.below {
+  border-top: 0;
+  border-bottom: 1px solid var(--muted);
+}
+.ms-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+  opacity: 0;
+}
+.ms-label b {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ms-label [data-extra] {
+  color: var(--ink);
+}
+.ms-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+@media (max-width: 700px) {
+  .module-story {
+    height: 300vh;
+  }
+  .ms-sticky {
+    padding: 104px 6% 24px;
+  }
+  .ms-copy h2 {
+    font-size: 42px;
+  }
+  .ms-beats p {
+    font-size: 14px;
+  }
+  .ms-label {
+    font-size: 11px;
+  }
+  .ms-label b {
+    font-size: 12px;
+  }
+}
+/* No scroll-driven motion: the section shows the row with all modules, at normal height. */
+@media (prefers-reduced-motion: reduce) {
+  .module-story {
+    height: auto;
+  }
+  .ms-sticky {
+    position: relative;
+  }
+}
+
+/* ---------- Bridge: the film between the hero and the configurator ----------
+   A sticky canvas scrubbed by scroll (app/Bridge.tsx). A section of its own: the configurator follows it
+   as usual and never depends on it. */
+.bridge {
+  position: relative;
+  height: 560svh;
+}
+.bridge-stick {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bridge-stick canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* The turn at the end: a video laid exactly over the band's part of the canvas (Bridge.tsx sets its box), shown
+   once it plays. */
+.bridge-turn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Above the product: a small heading. Beside it (wide screens) or below it: one line per step, and at the end a
+   link on to the configurator. */
+.bridge-head {
+  position: absolute;
+  top: calc(100px + 3svh);
+  left: 6%;
+  right: 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+}
+.bridge-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.bridge-caps {
+  position: absolute;
+  left: 6%;
+  bottom: 9svh;
+  width: min(400px, 88%);
+  display: grid;
+}
+.bridge-cap {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: clamp(18px, 1.45vw, 22px);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  opacity: 0;
+  text-wrap: pretty;
+}
+/* Wide screens: the captions sit at the left, on the vertical middle, beside the product (Bridge.tsx moves the
+   product right just enough to clear them; keep this query in step with SIDE there). */
+.bridge-cta {
+  grid-area: 2 / 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out,
+    background-color 0.2s ease-out;
+}
+.bridge-cta.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.bridge-cta:hover {
+  background: #514b40;
+}
+.bridge-cta svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bridge-cta {
+    transform: none;
+    transition: opacity 0.2s linear;
+  }
+}
+@media (min-width: 960px) and (min-aspect-ratio: 5/4) {
+  .bridge-caps {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: min(320px, 24vw);
+    align-items: center;
+  }
+}
+@media (max-width: 700px) {
+  .bridge-head {
+    top: calc(88px + 2svh);
+  }
+  .bridge-caps {
+    right: 6%;
+    width: auto;
+    bottom: calc(7svh + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---------- Configurator: "Made of possibilities" ----------
+   The band on a very light hand, each kind of module named by a thin leader; under it the
+   build's name and battery life, two rows of choices and one button. */
+.cf {
+  padding: 128px 6% 88px;
+  overflow-x: clip;
+  text-align: center;
+}
+.cf-head {
+  max-width: 620px;
+  margin: 0 auto;
+}
+.cf-head h2 {
+  margin: 0 0 14px;
+  font-size: clamp(42px, 4vw, 62px);
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.cf-head p {
+  /* Same as the hero's subtitle ("A modular wearable concept."). */
+  margin: 0;
+  color: #51483f;
+  font-size: 14px;
+}
+.cf-stage {
+  position: relative;
+  /* As large as the window allows while the choices still fit under it. */
+  --cf-w: min(100%, clamp(460px, calc((100svh - 300px) * 1.273), 1000px));
+  width: var(--cf-w);
+  aspect-ratio: 2400 / 2021;
+  margin: 12px auto 0;
+  /* The forearm fades out under the band; the text below moves up over it. */
+  margin-bottom: calc(var(--cf-w) * -0.11);
+}
+.cf-stage > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cf-layer {
+  opacity: 0;
+  transition: opacity 0.28s ease-out;
+}
+.cf-layer.on {
+  opacity: 1;
+}
+.cf-dash,
+.cf-ghost path {
+  fill: none;
+  stroke: #8d887e;
+  stroke-width: 2.6px;
+  stroke-dasharray: 9 7;
+  stroke-linejoin: round;
+}
+.cf-ghost path {
+  fill: rgba(245, 243, 238, 0.72);
+}
+.cf-ghost {
+  animation: cf-in 0.28s ease-out;
+}
+@keyframes cf-in {
+  from {
+    opacity: 0;
+  }
+}
+.cf-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cf-labels svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cf-labels path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+}
+.cf-labels path.ghost {
+  stroke: #a39d92;
+  stroke-dasharray: 2 3;
+}
+.cf-label {
+  position: absolute;
+  /* Centre the first line on the leader; any lines under it hang below. */
+  transform: translateY(-0.5em);
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+.cf-label.ghost {
+  color: var(--muted);
+}
+.cf-label:not(.right) {
+  text-align: right;
+}
+.cf-label small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--muted);
+}
+.cf-summary {
+  position: relative;
+}
+.cf-summary h3 {
+  margin: 0;
+  font-size: clamp(28px, 2.6vw, 36px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.cf-summary p {
+  /* Same as "Build your ORBIT." and the hero's subtitle. */
+  max-width: 520px;
+  margin: 10px auto 0;
+  font-size: 14px;
+  color: #51483f;
+}
+.cf-summary .cf-tag {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cf-tag b {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(48, 47, 43, 0.07);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.cf-hours {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cf-controls {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+.cf-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.cf-seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(48, 47, 43, 0.07);
+}
+.cf-seg button,
+.cf-pill {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--ink);
+  transition:
+    background-color 0.2s ease-out,
+    border-color 0.2s ease-out,
+    color 0.2s ease-out,
+    box-shadow 0.2s ease-out;
+}
+.cf-seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.cf-seg button:hover:not(:disabled) {
+  color: var(--ink);
+}
+.cf-seg button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(48, 47, 43, 0.16);
+}
+.cf-seg button:disabled {
+  color: #b5afa4;
+  cursor: default;
+}
+.cf-seg button:disabled span {
+  text-decoration: line-through;
+  text-decoration-color: rgba(48, 47, 43, 0.25);
+}
+.cf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  /* Off: the same grey as the segmented controls' track. On: the page colour set inside it. */
+  border: 0;
+  background: rgba(48, 47, 43, 0.07);
+}
+.cf-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.cf-ico .f {
+  fill: currentColor;
+  stroke: none;
+}
+.cf-cells {
+  width: 23px;
+  height: 12px;
+  flex: none;
+}
+.cf-cells rect {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+}
+.cf-cells .nub,
+.cf-cells .bar {
+  stroke: none;
+  fill: currentColor;
+}
+.cf-cells .bar {
+  opacity: 0.16;
+}
+.cf-cells .bar.on {
+  opacity: 1;
+  fill: var(--cf-battery);
+}
+/* Icon colours keep the hues people already link them with (Health's pink, Sleep's teal for the bed,
+   the battery green, Voice Memos red, a trail green for outdoors), toned down to sit with the page's
+   warm paper and ink: less saturated and a little darker, each still at least 3:1 on the paper. */
+.cf {
+  --cf-health: #c4566a;
+  --cf-sleep: #4f8e98;
+  --cf-battery: #5f8c63;
+  --cf-rec: #c0533f;
+  --cf-out: #6b7f45;
+}
+.cf-ico.health {
+  color: var(--cf-sleep);
+}
+.cf-ico.hpro {
+  color: var(--cf-health);
+}
+.cf-ico.rec {
+  color: var(--cf-rec);
+}
+.cf-ico.out {
+  color: var(--cf-out);
+}
+.cf-seg button:disabled .cf-cells .bar.on {
+  fill: currentColor;
+}
+.cf-pill:hover {
+  background: rgba(48, 47, 43, 0.11);
+}
+.cf-pill {
+  position: relative;
+  isolation: isolate;
+}
+/* Selected: same size as when off. The grey stays as a 3px frame and a page-coloured pill sits
+   inside it with the same shadow as the selected segment of the controls next to it. */
+.cf-pill::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 1px 4px rgba(48, 47, 43, 0.16);
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+.cf-pill[aria-pressed="true"]::before {
+  opacity: 1;
+}
+
+.cf-room {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+/* The band's 7 places, in band order. Core and Health Pro are one block two places long. */
+.cf-places {
+  display: flex;
+  gap: 4px;
+}
+.cf-places i {
+  width: 17px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.cf-places i.wide {
+  width: 38px;
+}
+.cf-places i.ghost {
+  background: transparent;
+  border: 1px dashed var(--ink);
+}
+.cf-places i.free {
+  background: transparent;
+  border: 1px solid #c9c3b8;
+}
+.cf-note {
+  max-width: 560px;
+  margin: 28px auto 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-layer,
+  .cf-ghost {
+    transition: none;
+    animation: none;
+  }
+}
+/* Phones: no room beside the band for labels; the build's name lists what it does. */
+@media (max-width: 700px) {
+  .cf {
+    padding: 96px 20px 64px;
+  }
+  .cf-labels {
+    display: none;
+  }
+  .cf-stage {
+    --cf-w: calc(100% + 40px);
+    margin-left: -20px;
+  }
+  .cf-summary h3 {
+    font-size: 26px;
+  }
+  .cf-summary p {
+    font-size: 13px;
+  }
+  .cf-summary .cf-tag {
+    font-size: 12px;
+  }
+  .cf-head p {
+    font-size: 13px;
+  }
+  .cf-seg button {
+    padding: 0 12px;
+  }
+  /* Battery tiers stack the battery over the days so four fit across a phone, and share the row's width
+     (up to 336px) so each gets more room than its text needs. */
+  .cf-row.cf-battery {
+    width: 100%;
+  }
+  .cf-battery .cf-seg {
+    width: min(100%, 336px);
+  }
+  .cf-battery .cf-seg span {
+    white-space: nowrap;
+  }
+  .cf-battery .cf-seg button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 6px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    height: 52px;
+    font-size: 13px;
+  }
 }
