@@ -461,18 +461,21 @@ export default function Home() {
     setMenu(false);
     const el = document.getElementById("system");
     if (!el) return;
+    // Every way in lands the same: the configurator's top just under the header. Measured afresh each time it
+    // is used, as the header (its menu closing on phones) and the page above (images loading) can change on
+    // the way.
+    const target = () =>
+      el.getBoundingClientRect().top + scrollY - (document.querySelector<HTMLElement>(".header")?.offsetHeight ?? 0);
     const far = Math.abs(el.getBoundingClientRect().top) > 1.5 * innerHeight;
     if (!far) {
       setBuild(true);
-      requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ behavior: "smooth" })));
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: target(), behavior: "smooth" })));
       return;
     }
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches,
-      hdr = document.querySelector<HTMLElement>(".header")?.offsetHeight ?? 0,
-      from = scrollY,
-      to = el.getBoundingClientRect().top + scrollY - hdr;
+      from = scrollY;
     if (still) {
-      scrollTo({ top: to, behavior: "instant" });
+      scrollTo({ top: target(), behavior: "instant" });
       setBuild(true);
       return;
     }
@@ -480,8 +483,7 @@ export default function Home() {
     // distance; the configurator starts unfolding over the last stretch, so arriving and opening are one
     // movement. Any wheel, touch or key from the reader ends the glide where it is.
     setHold(true);
-    const dist = to - from,
-      dur = Math.min(1100, 650 + Math.abs(dist) * 0.06),
+    const dur = Math.min(1100, 650 + Math.abs(target() - from) * 0.06),
       ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
       t0 = performance.now();
     let opened = false,
@@ -504,7 +506,7 @@ export default function Home() {
     const step = (now: number) => {
       if (!live) return;
       const x = Math.min(1, (now - t0) / dur);
-      scrollTo({ top: from + dist * ease(x), behavior: "instant" });
+      scrollTo({ top: from + (target() - from) * ease(x), behavior: "instant" });
       if (x > 0.72) open();
       if (x < 1) requestAnimationFrame(step);
       else stop();
@@ -888,18 +890,13 @@ export default function Home() {
             </h2>
             {/* the module finishes, shown rather than told: one module in each, rendered from the 3D model. Straps are
                 left out here: more strap materials are coming. */}
-            <div className="fin-kit">
-              <div className="fin-row">
-                <span className="fin-lbl">{t("Modules", "模块")}</span>
-                <div className="fin-items">
-                  {FIN_MODS.map((o) => (
-                    <figure key={o.k} className="fin-mod">
-                      <img src={asset(`finish/sw-${o.k}`)} alt="" />
-                      <figcaption>{t(o.name[0], o.name[1])}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              </div>
+            <div className="fin-items">
+              {FIN_MODS.map((o) => (
+                <figure key={o.k} className="fin-mod">
+                  <img src={asset(`finish/sw-${o.k}`)} alt="" />
+                  <figcaption>{t(o.name[0], o.name[1])}</figcaption>
+                </figure>
+              ))}
             </div>
             <p className="fine">{t("More finishes are on the way. Concept materials, not final.", "更多外观还在路上。材料为概念，并非最终方案。")}</p>
           </div>

@@ -1388,25 +1388,12 @@ html[lang="zh-CN"] .lede {
 .fin-copy .t-xl {
   font-size: clamp(40px, 4.4vw, 76px);
 }
-/* what you can choose: a label, then the swatches, each named under it */
-.fin-kit {
-  display: grid;
-  gap: clamp(18px, 1.8vw, 26px);
-  margin-top: clamp(26px, 2.6vw, 40px);
-}
-.fin-row {
-  display: grid;
-  gap: 12px;
-}
-.fin-lbl {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-}
+/* the module finishes, each named under it */
 .fin-items {
   display: flex;
   flex-wrap: wrap;
   gap: 14px clamp(18px, 1.8vw, 28px);
+  margin-top: clamp(26px, 2.6vw, 40px);
 }
 .fin-items figure {
   display: grid;
