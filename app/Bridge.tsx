@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { Cells, type BuildSummary } from "./Configurator";
 
 /*
   Between the hero and "Made of possibilities": a short film of ORBIT coming together, pre-rendered from the
@@ -56,6 +57,8 @@ const SIDE = "(min-width: 961px) and (min-aspect-ratio: 5/4)";
 // is already falling as the film arrives.
 const PRE = 0.45;
 
+// saved: the build, once made and folded away; the film's button then shows it as a small band (its modules,
+//   name and battery life), and opens it again.
 // hold: while true the film shows its end whatever the scroll (the page gliding past it to the configurator, so the
 //   film does not race through its steps on the way).
 export default function Bridge({
@@ -63,11 +66,13 @@ export default function Bridge({
   onBuild,
   open,
   hold = false,
+  saved = null,
 }: {
   zh: boolean;
   onBuild: () => void;
   open: boolean;
   hold?: boolean;
+  saved?: BuildSummary | null;
 }) {
   const box = useRef<HTMLElement>(null);
   const held = useRef(hold);
@@ -78,6 +83,7 @@ export default function Bridge({
   const video = useRef<HTMLVideoElement>(null);
   const back = useRef<HTMLVideoElement>(null);
   const L = zh ? 1 : 0;
+  const chip = !open && saved ? saved : null;
 
   useEffect(() => {
     const sec = box.current,
@@ -499,6 +505,14 @@ export default function Bridge({
         </div>
         <a
           className="bridge-cta"
+          data-saved={chip ? "" : undefined}
+          aria-label={
+            chip
+              ? zh
+                ? `你的组合：${chip.name}，${chip.days} 天。展开调整`
+                : `Your build: ${chip.name}, ${chip.days} days. Open to adjust`
+              : undefined
+          }
           href="#system"
           ref={cta}
           tabIndex={-1}
@@ -509,10 +523,30 @@ export default function Bridge({
             onBuild();
           }}
         >
-          {open ? (zh ? "看看你的组合" : "See your build") : zh ? "组合你的 ORBIT" : "Build yours"}
-          <svg viewBox="0 0 12 12" aria-hidden="true">
-            <path d={open ? "M6 1.5v8.5M2 6.5l4 4 4-4" : "M6 1.5v9M1.5 6h9"} />
-          </svg>
+          {chip ? (
+            <>
+              <span className="bridge-band" aria-hidden="true">
+                {chip.blocks.map((type, i) => (
+                  <i key={i} className={type} style={{ "--i": i } as React.CSSProperties} />
+                ))}
+              </span>
+              <span className="bridge-saved">
+                <b>{chip.name}</b>
+                <span className="bridge-life">
+                  <Cells />
+                  {zh ? `${chip.days} 天` : `${chip.days} days`}
+                </span>
+              </span>
+            </>
+          ) : (
+            <span>{open ? (zh ? "看看你的组合" : "See your build") : zh ? "组合你的 ORBIT" : "Build yours"}</span>
+          )}
+          {/* the "+" here and the configurator's "−" are one pair: unfold, fold away */}
+          <span className="bridge-ic">
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <path d={open ? "M6 1.5v8.5M2 6.5l4 4 4-4" : "M6 1.5v9M1.5 6h9"} />
+            </svg>
+          </span>
         </a>
       </div>
     </section>

@@ -37,9 +37,25 @@ type Data = {
 };
 const D = DATA as unknown as Data;
 
-type Cfg = { pro: boolean; bat: number; rec: boolean; out: boolean };
+export type Cfg = { pro: boolean; bat: number; rec: boolean; out: boolean };
 type Ghost = "rec" | "out" | "bat" | "bat2" | "bat3" | "health";
 type Preview = { cfg: Cfg; ghost?: Ghost; mode?: "add" | "remove" | "swap"; trimmed?: boolean };
+// A build's name, [English, Chinese] (the "Your day" cards use it too, after their line).
+export const nameOf = (c: Cfg) => COPY[`${c.pro ? "p" : "h"}${c.rec ? "r" : ""}${c.out ? "o" : ""}`].head;
+// The corner mark a tile shows on hover: what choosing it does to the band.
+const ACT: Record<"add" | "remove" | "swap", string> = {
+  add: "M6 2v8M2 6h8",
+  remove: "M2 6h8",
+  swap: "M2 4.2h7.6M7.8 2.2l1.9 2-1.9 2M10 7.8H2.4M4.2 5.8l-1.9 2 1.9 2",
+};
+const Act = ({ mode }: { mode?: Preview["mode"] }) =>
+  mode ? (
+    <span className="cf-act" aria-hidden="true">
+      <svg viewBox="0 0 12 12">
+        <path d={ACT[mode]} />
+      </svg>
+    </span>
+  ) : null;
 
 const keyOf = (c: Cfg) => `${c.pro ? "p" : "h"}${c.bat}${c.rec ? "r" : ""}${c.out ? "o" : ""}`;
 const src = (k: string, g?: Ghost) =>
@@ -96,10 +112,9 @@ const DESC: Record<string, [string, string]> = {
   change the words. "Our pick" is our recommendation; there is no sales data to say what
   people choose most.
 */
-const COPY: Record<string, { tag: [[string, string], [string, string]]; head: [string, string]; line: [string, string] }> = {
+const COPY: Record<string, { head: [string, string]; line: [string, string] }> = {
   h: {
     // Who it is for: a short badge and a line. [English, Chinese] pairs.
-    tag: [["Essential", "Where everyone starts."], ["基础款", "从这里开始。"]],
     head: ["Knows you by heart.", "把你记在心上。"],
     line: [
       "Sleep, heart rate, blood oxygen and temperature, learned night by night.",
@@ -107,37 +122,30 @@ const COPY: Record<string, { tag: [[string, string], [string, string]]; head: [s
     ],
   },
   p: {
-    tag: [["Our pick", "For anyone who wants to know their heart."], ["推荐", "适合想更了解自己心脏的人。"]],
     head: ["Closer to the heart.", "更懂你的心。"],
     line: ["Adds ECG and stress, so you see more of what's going on inside.", "加入心电和压力，看见身体里更多的变化。"],
   },
   hr: {
-    tag: [["For work", "For meetings, ideas and promises."], ["职场", "适合会议多、想法多的人。"]],
     head: ["Never miss a word.", "一句也不漏。"],
     line: ["Hold Core to keep a thought, a meeting, a promise.", "按住 Core，留下一个想法、一场会议、一句承诺。"],
   },
   ho: {
-    tag: [["Outdoors", "For walkers and weekend hikers."], ["户外", "适合爱走路和周末徒步的人。"]],
     head: ["Every step, on the map.", "每一步，都在地图上。"],
     line: ["GPS, altitude and compass log the route, the climb and the way home.", "定位、海拔和指南针，记下路线、爬升和回家的路。"],
   },
   hro: {
-    tag: [["On the move", "For people who work on the go."], ["奔波", "适合常在路上工作的人。"]],
     head: ["Out there. On the record.", "走出去，也记下来。"],
     line: ["Your health, your voice and your route, from one band.", "你的健康、你的声音和你的路线，都在一条表带上。"],
   },
   pr: {
-    tag: [["For professionals", "For long days under pressure."], ["专业人士", "适合长时间高压工作的人。"]],
     head: ["Head and heart.", "心中有数，言犹在耳。"],
     line: ["ECG and stress on one side, every word worth keeping on the other.", "一边是心电和压力，一边是值得留下的每句话。"],
   },
   po: {
-    tag: [["For athletes", "For people who train seriously."], ["运动", "适合认真训练的人。"]],
     head: ["Built for the climb.", "为攀登而生。"],
     line: ["Heart, effort and altitude, measured all the way up.", "心率、体力消耗和海拔，一路量到山顶。"],
   },
   pro: {
-    tag: [["Full set", "Every function in the first version."], ["全功能", "第一版的全部功能。"]],
     head: ["Leave nothing out.", "一样都不落下。"],
     line: ["Everything this band can sense, hear and find.", "它能感知、能听、能找路的一切，都在腕上。"],
   },
@@ -184,7 +192,7 @@ const Icon = ({ id }: { id: string }) => (
   </svg>
 );
 // A battery with one bar per Battery module, so the tiers read as battery life at a glance.
-const Cells = ({ n }: { n: number }) => (
+export const Cells = ({ n = MAX_BAT }: { n?: number }) => (
   <svg className="cf-cells" viewBox="0 0 23 12" aria-hidden="true">
     <rect x="0.7" y="0.7" width="19.6" height="10.6" rx="2.6" />
     <rect className="nub" x="20.9" y="4" width="1.5" height="4" rx="0.6" />
@@ -195,28 +203,57 @@ const Cells = ({ n }: { n: number }) => (
   </svg>
 );
 
-export default function Configurator({ zh }: { zh: boolean }) {
+// What the film shows once the build is folded away: its name, battery life in days and its modules' types in
+// band order ("core", "hpro", "health", "rec", "out", "bat").
+export type BuildSummary = { name: string; days: number; blocks: string[] };
+
+// preset: a build to start from (a "Your day" card's), applied each time its n changes.
+export default function Configurator({
+  zh,
+  onChange,
+  preset,
+}: {
+  zh: boolean;
+  onChange?: (s: BuildSummary) => void;
+  preset?: { cfg: Cfg; n: number } | null;
+}) {
   const t = (en: string, cn: string) => (zh ? cn : en);
   const pick = (p: [string, string]) => p[zh ? 1 : 0];
 
   const [cfg, setCfg] = useState<Cfg>({ pro: false, bat: 1, rec: false, out: false });
+  useEffect(() => {
+    if (preset) setCfg(fitBat(preset.cfg));
+    // only a new preset (a new n) applies; the build stays the reader's after that
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preset?.n]);
   const [notice, setNotice] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [hover, setHover] = useState<Cfg | null>(null);
   const shown = preview ? preview.cfg : cfg;
   const shownKey = keyOf(shown);
   const ghost = preview?.ghost;
   const data = D.configs[shownKey];
   const image = src(shownKey, ghost);
 
-  // Stage width, for placing the labels in screen pixels.
+  // Stage width, for placing the labels in screen pixels, and the room beside the stage inside the card
+  // (labels may reach into it).
   const stage = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
+  const [room, setRoom] = useState({ l: 0, r: 0 });
   useLayoutEffect(() => {
     const el = stage.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setScale(el.clientWidth / VB.w));
+    const sec = el?.closest("section");
+    if (!el || !sec) return;
+    const measure = () => {
+      setScale(el.clientWidth / VB.w);
+      const a = el.getBoundingClientRect(),
+        b = sec.getBoundingClientRect();
+      setRoom({ l: Math.round(a.left - b.left), r: Math.round(b.right - a.right) });
+    };
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    setScale(el.clientWidth / VB.w);
+    ro.observe(sec);
+    measure();
     return () => ro.disconnect();
   }, []);
 
@@ -291,16 +328,22 @@ export default function Configurator({ zh }: { zh: boolean }) {
     // previewFor only depends on cfg, which nextFor already tracks
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nextFor]);
+  // Hovering or focusing a choice previews it on the band and in the name above.
+  const look = (next: Cfg | null) => {
+    setPreview(next && previewFor(next));
+    setHover(next);
+  };
   const bind = (next: Cfg) => ({
-    onMouseEnter: () => setPreview(previewFor(next)),
-    onMouseLeave: () => setPreview(null),
-    onFocus: () => setPreview(previewFor(next)),
-    onBlur: () => setPreview(null),
+    onMouseEnter: () => look(next),
+    onMouseLeave: () => look(null),
+    onFocus: () => look(next),
+    onBlur: () => look(null),
     onClick: () => {
       const p = previewFor(next);
       setNotice(!!p?.trimmed);
       setCfg(next);
       setPreview(null);
+      setHover(null);
     },
   });
 
@@ -357,12 +400,18 @@ export default function Configurator({ zh }: { zh: boolean }) {
         .filter((p) => p.right === right)
         .sort((a, b) => Math.abs(b.ax - CX * scale) - Math.abs(a.ax - CX * scale));
       if (!side.length) continue;
-      const col = side[0].ax + (right ? 28 : -28);
+      // Out past the outermost module, but never so far that a label (up to about 150px with its lines
+      // wrapped) leaves the card; and always at least a little way out, so the leader runs away from the band.
+      const W = VB.w * scale,
+        ax = side[0].ax;
+      const col = right
+        ? Math.max(Math.min(ax + 52, W + room.r - 166), ax + 16)
+        : Math.min(Math.max(ax - 52, 166 - room.l), ax - 16);
       let prev = Infinity;
       for (const p of side) {
         // A label with lines under it sits higher, clear of its module and the label below.
-        const extra = p.desc.length * 16;
-        const ty = Math.min(p.ay - 26 - extra, prev - 24 - extra);
+        const extra = p.desc.reduce((n, d) => n + (d.length > 24 ? 2 : 1) * 17, 0);
+        const ty = Math.min(p.ay - 40 - extra, prev - 36 - extra);
         prev = ty;
         out.push({ ...p, ty, col });
       }
@@ -370,7 +419,7 @@ export default function Configurator({ zh }: { zh: boolean }) {
     return out;
     // pick depends on zh only
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scale, ghost, preview, data, zh, cfg]);
+  }, [scale, room, ghost, preview, data, zh, cfg]);
 
   const [x0, y0, x1, y1] = D.crop;
   const path = (p: [number, number][], close: boolean) =>
@@ -384,24 +433,47 @@ export default function Configurator({ zh }: { zh: boolean }) {
   */
   const ghostSet = ghostMms(ghost, data);
   const blocks = Object.entries(data.types)
-    .map(([mm, type]) => ({ mm: Number(mm), size: type === "core" || type === "hpro" ? 2 : 1 }))
+    .map(([mm, type]) => ({ mm: Number(mm), type }))
     .sort((a, b) => a.mm - b.mm)
-    .map((m) => ({ id: `m${m.mm}`, size: m.size, ghost: ghostSet.has(m.mm) }));
+    .map((m) => ({ id: `m${m.mm}`, type: m.type, ghost: ghostSet.has(m.mm) }));
   const free = ROOM - used(shown);
 
-  const copy = COPY[`${cfg.pro ? "p" : "h"}${cfg.rec ? "r" : ""}${cfg.out ? "o" : ""}`];
+  const copyOf = (c: Cfg) => COPY[`${c.pro ? "p" : "h"}${c.rec ? "r" : ""}${c.out ? "o" : ""}`];
+  const copy = copyOf(cfg);
+  const copyHead = pick(copy.head);
+  // The name and line above the choices follow the hovered choice, so they read as what it would make.
+  const seen = copyOf(hover ?? cfg);
+  useEffect(() => {
+    const blocks = Object.entries(D.configs[keyOf(cfg)].types)
+      .sort((a, b) => Number(a[0]) - Number(b[0]))
+      .map(([, type]) => type);
+    onChange?.({ name: copyHead.replace(/[.。]$/, ""), days: days(cfg), blocks });
+  }, [cfg, copyHead, onChange]);
   // Hours of recording and GPS on a charge, shown under the battery tiers when those modules are on.
   const hours = [
     ...(cfg.rec ? [t(`up to ${recHours(cfg)} hours of recording`, `录音最长约 ${recHours(cfg)} 小时`)] : []),
     ...(cfg.out ? [t(`up to ${gpsHours(cfg)} hours of GPS`, `定位最长约 ${gpsHours(cfg)} 小时`)] : []),
   ];
-  const tag = copy.tag[zh ? 1 : 0];
 
   return (
-    <section className="cf" aria-label={t("Build yours", "组合你的 ORBIT")}>
+    <section className="cf" aria-label={t("Build your orbit", "组合你的 ORBIT")}>
       <div className="cf-head">
-        <h2 className="t-xl">{t("Build yours.", "组合你的 ORBIT。")}</h2>
-        <p>{t("Choose what it does, then how long it lasts.", "先选它能做什么，再选能用多久。")}</p>
+        <h2>{t("Build your orbit", "组合你的 ORBIT")}</h2>
+        {/* how full the band is, beside the fold button */}
+        <div className="cf-room">
+          <span className="cf-places" aria-hidden="true">
+            {Array.from({ length: Math.floor(free / 2) }, (_, i) => (
+              <i key={`l${i}`} className="free" />
+            ))}
+            {blocks.map((b) => (
+              <i key={b.id} className={`${b.type}${b.ghost ? " ghost" : ""}`} />
+            ))}
+            {Array.from({ length: free - Math.floor(free / 2) }, (_, i) => (
+              <i key={`r${i}`} className="free" />
+            ))}
+          </span>
+          <span>{free > 0 ? t(`Room for ${free} more`, `还能放 ${free} 格`) : t("Full", "已满")}</span>
+        </div>
       </div>
 
       <div className="cf-stage" ref={stage} role="img" aria-label={t("ORBIT on the left wrist.", "戴在左手腕上的 ORBIT。")}>
@@ -472,85 +544,98 @@ export default function Configurator({ zh }: { zh: boolean }) {
         </div>
       </div>
 
-      <div className="cf-summary" aria-live="polite">
-        <h3>{pick(copy.head)}</h3>
-        <p>{pick(copy.line)}</p>
-        <p className="cf-tag">
-          <b>{tag[0]}</b>
-          {tag[1]}
-        </p>
+      {/* Every build's name and line are laid out unseen in the same spot, so this block is always as tall as
+          the longest of them: previewing one on hover never moves the tiles under it. */}
+      <div className="cf-summary">
+        {Object.entries(COPY).map(([k, c]) => (
+          <div key={k} className="cf-sizer" aria-hidden="true">
+            <h3>
+              <span className="cf-mark" />
+              {pick(c.head)}
+            </h3>
+            <p>{pick(c.line)}</p>
+          </div>
+        ))}
+        <div aria-live="polite">
+          <h3>
+            {/* the ORBIT mark before the build's name, always slowly turning; each change to the build gives
+                it a quick extra sixth of a turn (its six arcs land where they started), as if the band re-forms */}
+            <span className="cf-mark" aria-hidden="true">
+              <svg key={`${cfg.pro}${cfg.rec}${cfg.out}${cfg.bat}`} viewBox="0 0 800 800" fill="none">
+                <path
+                  d="M589.057 193.463C633.214 233.883 661.45 285.198 673.417 339.533M484.357 667.039C429.687 684.253 370.608 684.385 315.635 667.058M210.943 606.537C166.786 566.117 138.55 514.802 126.583 460.467M315.643 132.961C370.314 115.747 429.392 115.615 484.365 132.942M126.561 339.524C138.883 283.564 168.751 232.148 210.936 193.447M673.439 460.476C661.117 516.436 631.249 567.851 589.064 606.553"
+                  stroke="currentColor"
+                  strokeWidth="80"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            {pick(seen.head)}
+          </h3>
+          <p>{pick(seen.line)}</p>
+        </div>
       </div>
 
       <div className="cf-controls">
-        <div className="cf-row" role="group" aria-label={t("What it does", "它能做什么")}>
-          <div className="cf-seg">
-            {[false, true].map((pro) => (
-              <button key={String(pro)} type="button" aria-pressed={cfg.pro === pro} {...bind(nextFor.pro(pro))}>
-                <Icon id={pro ? "hpro" : "health"} />
-                {pro ? "Health Pro" : "Health"}
-              </button>
-            ))}
-          </div>
+        {/* Choices as tiles, four across: what it does (Health or Health Pro, then Recorder and Outdoor on
+            or off), then battery life */}
+        <div className="cf-tiles" role="group" aria-label={t("What it does", "它能做什么")}>
+          {[false, true].map((pro) => (
+            <button
+              key={String(pro)}
+              type="button"
+              className="cf-tile"
+              aria-pressed={cfg.pro === pro}
+              {...bind(nextFor.pro(pro))}
+            >
+              <Icon id={pro ? "hpro" : "health"} />
+              <span>{pro ? "Health Pro" : "Health"}</span>
+              <Act mode={previewFor(nextFor.pro(pro))?.mode} />
+            </button>
+          ))}
           {(["rec", "out"] as const).map((id) => (
-            <button key={id} type="button" className="cf-pill" aria-pressed={cfg[id]} {...bind(nextFor[id])}>
+            <button key={id} type="button" className="cf-tile" aria-pressed={cfg[id]} {...bind(nextFor[id])}>
               <Icon id={id} />
-              {pick(NAME[id])}
+              <span>{pick(NAME[id])}</span>
+              <Act mode={previewFor(nextFor[id])?.mode} />
             </button>
           ))}
         </div>
 
-        <div className="cf-row cf-battery" role="group" aria-label={t("Battery life", "续航")}>
-          <div className="cf-seg">
-            {Array.from({ length: MAX_BAT }, (_, i) => i + 1).map((bat) => {
-              const next = nextFor.bat(bat);
-              const ok = fits(next);
-              return (
-                <button
-                  key={bat}
-                  type="button"
-                  aria-pressed={cfg.bat === bat}
-                  disabled={!ok}
-                  title={ok ? undefined : t("No room left on the band", "表带上放不下了")}
-                  {...(ok ? bind(next) : {})}
-                >
-                  <Cells n={bat} />
-                  <span>{t(`${days(next)} days`, `${days(next)} 天`)}</span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="cf-tiles cf-battery" role="group" aria-label={t("Battery life", "续航")}>
+          {Array.from({ length: MAX_BAT }, (_, i) => i + 1).map((bat) => {
+            const next = nextFor.bat(bat);
+            const ok = fits(next);
+            return (
+              <button
+                key={bat}
+                type="button"
+                className="cf-tile"
+                aria-pressed={cfg.bat === bat}
+                disabled={!ok}
+                title={ok ? undefined : t("No room left on the band", "表带上放不下了")}
+                {...(ok ? bind(next) : {})}
+              >
+                <Cells n={bat} />
+                <span>{t(`${days(next)} days`, `${days(next)} 天`)}</span>
+                {ok && <Act mode={previewFor(next)?.mode} />}
+              </button>
+            );
+          })}
         </div>
 
-        {(hours.length > 0 || notice) && (
-          <p className="cf-hours">
-            {[...hours, ...(notice ? [t("one battery fewer, to make room", "为腾出位置，少了一块电池")] : [])]
-              .join(" · ")
-              .replace(/^./, (c) => c.toUpperCase())}
-          </p>
-        )}
-
-        <div className="cf-room">
-          <span className="cf-places" aria-hidden="true">
-            {Array.from({ length: Math.floor(free / 2) }, (_, i) => (
-              <i key={`l${i}`} className="free" />
-            ))}
-            {blocks.map((b) => (
-              <i key={b.id} className={`${b.ghost ? "ghost" : ""}${b.size > 1 ? " wide" : ""}`} />
-            ))}
-            {Array.from({ length: free - Math.floor(free / 2) }, (_, i) => (
-              <i key={`r${i}`} className="free" />
-            ))}
-          </span>
-          <span>{free > 0 ? t(`Room for ${free} more`, `还能放 ${free} 格`) : t("Full", "已满")}</span>
-        </div>
+        {/* always there (empty when there is nothing to say), so the block keeps its height as choices change */}
+        <p className="cf-hours">
+          {[...hours, ...(notice ? [t("one battery fewer, to make room", "为腾出位置，少了一块电池")] : [])]
+            .join(" · ")
+            .replace(/^./, (c) => c.toUpperCase()) || "\u00a0"}
+        </p>
       </div>
 
-      <p className="cf-note">
-        {t(
-          "Estimates for a proposed first version, subject to the final product. Modules are fitted at the factory; later changes are made by a service partner.",
-          "第一版拟定方案的估算，一切以最终产品为准。模块出厂时装好，以后更换由服务网点完成。",
-        )}
-      </p>
+      {/* the fine print: under the band on wide screens */}
+      <div className="cf-foot">
+        <p className="cf-note">{t("Estimates for a first version, not final.", "第一版的估算，并非最终规格。")}</p>
+      </div>
     </section>
   );
 }

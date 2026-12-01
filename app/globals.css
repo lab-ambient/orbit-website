@@ -430,6 +430,28 @@ html[lang="zh-CN"] .lede {
     order: 0;
   }
 }
+/* "Your day": the text above and the three cards in a full-width row under it, so each card has room for
+   its two-part title. On wide screens the heading runs on one line, the lede under it at a reading width. */
+.split.stack {
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: clamp(32px, 3vw, 48px);
+}
+@media (min-width: 961px) and (min-aspect-ratio: 5/4) {
+  .split.stack h2 {
+    white-space: nowrap;
+  }
+  .split.stack .lede {
+    max-width: 640px;
+    margin-top: 18px;
+  }
+  /* The photos take whatever height is left once the text, the gap and the captions (about 575px together)
+     are in, so the whole section fits one screen under the header and reads at a glance. */
+  .split.stack .card.photo img {
+    aspect-ratio: auto;
+    height: clamp(160px, calc(100svh - 575px), 400px);
+  }
+}
 /* Cards: one large rounded surface per picture or point. */
 .card {
   position: relative;
@@ -694,6 +716,7 @@ html[lang="zh-CN"] .lede {
 
 /* ---------- 2 · Your day: three photo cards ---------- */
 .card.photo img {
+  flex: none;
   width: 100%;
   aspect-ratio: 4 / 4.2;
   object-fit: cover;
@@ -719,9 +742,55 @@ html[lang="zh-CN"] .lede {
 }
 .card.photo .t-card {
   font-size: clamp(18px, 1.45vw, 23px);
+  text-wrap: balance;
+}
+.day-name {
+  color: var(--muted);
 }
 .card.photo figcaption {
   padding: 20px 22px 24px;
+}
+/* Under each card's modules, a small ink pill (the film button's look, "+" circle and all) that opens the
+   configurator with this build; the cards stretch to one height, so the pills line up at their foot. */
+.card.photo {
+  display: flex;
+  flex-direction: column;
+}
+.card.photo figcaption {
+  flex: 1;
+  align-content: start;
+  grid-template-rows: auto auto 1fr;
+}
+.day-build {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  align-self: end;
+  gap: 12px;
+  height: 40px;
+  margin-top: 6px;
+  padding: 0 4px 0 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.2s ease-out;
+}
+.day-build:hover {
+  background: #3a3833;
+}
+.day-build .bridge-ic {
+  width: 32px;
+  height: 32px;
+}
+.day-build svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
 /* Narrow screens: the three photo cards scroll sideways, edge to edge. */
 @media (max-width: 960px), (max-aspect-ratio: 5/4) {
@@ -776,28 +845,14 @@ html[lang="zh-CN"] .lede {
   top: clamp(16px, 2vw, 24px);
   right: clamp(16px, 2vw, 24px);
   z-index: 3;
-  width: 36px;
-  height: 36px;
+  padding: 0;
   border: 0;
-  border-radius: 50%;
   background: rgba(31, 30, 27, 0.08);
+  color: var(--ink);
+  transition: background-color 0.2s ease-out;
 }
-.build-close span,
-.build-close span::after {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 13px;
-  height: 1.5px;
-  margin-left: -6.5px;
-  background: var(--ink);
-  transform: rotate(45deg);
-}
-.build-close span::after {
-  content: "";
-  left: 0;
-  margin: 0;
-  transform: rotate(90deg);
+.build-close:hover {
+  background: rgba(31, 30, 27, 0.14);
 }
 @media (prefers-reduced-motion: reduce) {
   .build {
@@ -1279,15 +1334,17 @@ details p {
 }
 .bridge-cta {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: clamp(32px, 6svh, 64px);
-  margin-left: -100px;
-  width: 200px;
-  justify-content: center;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--side));
+  margin: 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   height: 46px;
+  padding: 0 6px 0 22px;
   border-radius: 999px;
   background: var(--ink);
   color: var(--white);
@@ -1309,14 +1366,96 @@ details p {
 .bridge-cta:hover {
   background: #3a3833;
 }
-.bridge-cta svg {
+/* the icon sits in a small circle, the same circle (inverted) as the configurator's fold button: "+" here,
+   "−" there, one pair */
+.bridge-ic,
+.build-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.bridge-ic {
+  background: rgba(255, 255, 255, 0.16);
+}
+.bridge-cta svg,
+.build-close svg {
   width: 12px;
   height: 12px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.4;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+/* Folded away, the build stays at the end of the film as a small band: its modules (Core and Health Pro
+   twice as wide), its name and battery life; the blocks settle in one after another as it appears. */
+.bridge-cta[data-saved] {
+  gap: 12px;
+  padding-left: 16px;
+}
+/* the band in small: upright blocks in a soft tray, the same drawing as the configurator's places row */
+.bridge-band {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  padding: 5px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.bridge-band i {
+  width: 8px;
+  height: 14px;
+  border-radius: 2.5px;
+  background: #e9e4da;
+  animation: band-in 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(0.15s + var(--i) * 0.05s);
+}
+.bridge-band i.core,
+.bridge-band i.hpro {
+  width: 19px;
+}
+@keyframes band-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.bridge-saved {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.bridge-saved b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+/* battery life after a plain, full battery icon in the text's own colour: it only says "charge" (with
+   nothing to compare it with here, a bar count would read as a weak battery) */
+.bridge-life {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(251, 250, 248, 0.7);
+}
+.bridge-life .cf-cells {
+  width: 27px;
+  height: 14px;
+}
+.bridge-life .cf-cells .bar,
+.bridge-life .cf-cells .bar.on {
+  opacity: 1;
+  fill: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bridge-band i {
+    animation: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .bridge-cta {
@@ -1341,9 +1480,10 @@ details p {
   }
   .bridge-cta {
     left: max(var(--side), (100% - 1440px) / 2);
+    right: auto;
     top: calc(50% + clamp(70px, 7vw, 110px));
     bottom: auto;
-    margin-left: 0;
+    margin: 0;
   }
 }
 
@@ -1352,20 +1492,70 @@ details p {
    phones and tall screens) the build's name, its choices and battery life. */
 .cf {
   padding: 64px clamp(16px, 4vw, 48px) 56px;
+  padding-top: calc(clamp(16px, 2vw, 24px) + 46px);
   overflow-x: clip;
   text-align: center;
 }
+/* The module's own small header sits in the card's top row with the fold button ("−"), in grey,
+   at the top left on every screen. */
 .cf-head {
-  max-width: 620px;
-  margin: 0 auto;
+  position: absolute;
+  top: clamp(16px, 2vw, 24px);
+  left: calc(clamp(16px, 2vw, 24px) + 6px);
+  right: calc(clamp(16px, 2vw, 24px) + 46px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 34px;
+  pointer-events: none;
 }
+/* the module's title, kept quiet: small, grey, medium weight */
 .cf-head h2 {
-  margin: 0 0 12px;
-}
-.cf-head p {
   margin: 0;
-  color: #51483f;
-  font-size: 15px;
+  font-size: clamp(16px, 1.15vw, 18px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--muted);
+}
+/* the ORBIT mark before the build's name: in ink, the ring as tall as the capitals, its lowest point on
+   the baseline (the ring fills about two thirds of its box, about 12% of the box above its foot) */
+.cf-mark {
+  display: inline-block;
+  width: 1.06em;
+  height: 1.06em;
+  margin: -0.5em 0.14em -0.12em -0.12em;
+  vertical-align: baseline;
+  color: var(--ink);
+  animation: cf-turn 24s linear infinite;
+}
+.cf-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: cf-kick 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@keyframes cf-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cf-kick {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(60deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-mark,
+  .cf-mark svg {
+    animation: none;
+  }
 }
 .cf-stage {
   position: relative;
@@ -1436,7 +1626,7 @@ details p {
   /* Centre the first line on the leader; any lines under it hang below. */
   transform: translateY(-0.5em);
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1;
 }
@@ -1448,114 +1638,180 @@ details p {
 }
 .cf-label small {
   display: block;
-  margin-top: 4px;
-  font-size: 12px;
+  width: max-content;
+  max-width: 150px;
+  margin-top: 5px;
+  white-space: normal;
+  font-size: 13px;
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.3;
   color: var(--muted);
+}
+.cf-label:not(.right) small {
+  margin-left: auto;
 }
 .cf-summary {
   position: relative;
+  display: grid;
 }
+/* all builds' names and lines, unseen, in one cell with the shown one: the cell takes the tallest */
+.cf-summary > * {
+  grid-area: 1 / 1;
+}
+.cf-sizer {
+  visibility: hidden;
+}
+.cf-sizer .cf-mark {
+  animation: none;
+}
+/* Type on the site's own scale: the build's name as large as the film's captions, its line set like the
+   ledes, choices at body size, the small print at 14px and the fine print at 12px, as elsewhere. */
 .cf-summary h3 {
   margin: 0;
-  font-size: clamp(26px, 2.3vw, 34px);
-  font-weight: 400;
-  line-height: 1.15;
+  font-size: clamp(30px, 3vw, 48px);
+  font-weight: 600;
+  line-height: 1.08;
   letter-spacing: -0.03em;
 }
 .cf-summary p {
-  /* Same as "Build your ORBIT." and the hero's subtitle. */
   max-width: 520px;
-  margin: 10px auto 0;
-  font-size: 14px;
-  color: #51483f;
-}
-.cf-summary .cf-tag {
-  margin-top: 12px;
-  font-size: 13px;
+  margin: 12px auto 0;
+  font-size: clamp(17px, 1.3vw, 20px);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
   color: var(--muted);
 }
-.cf-tag b {
-  display: inline-block;
-  margin-right: 8px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(48, 47, 43, 0.07);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink);
-}
 .cf-hours {
+  /* room for two lines (hours, plus "one battery fewer" when that happens), so nothing above moves */
+  min-height: calc(2 * 1.45em);
   margin: 0;
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--muted);
 }
 .cf-controls {
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: 8px;
   margin-top: 26px;
 }
-.cf-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+.cf-controls .cf-hours {
+  margin-top: 8px;
+}
+/* a little more room between what it does and battery life than between tiles */
+.cf-tiles + .cf-tiles {
+  margin-top: 8px;
+}
+/* Tiles, not capsules: solid rounded blocks four across, icon over name, no outlines. Off they are a soft
+   grey, darker on hover; chosen ones are ink with light text. On hover a mark in the corner says what choosing
+   it does to the band: + adds a module, − takes one off, ⇄ swaps one for another. */
+.cf-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
+  width: min(100%, 560px);
 }
-.cf-seg {
+/* where the column is narrow (phones, the smaller wide screens), what it does goes two by two, so "Health
+   Pro" stays on one line; the battery tiers stay four across */
+.cf-controls {
+  container-type: inline-size;
+  width: 100%;
+}
+@container (max-width: 420px) {
+  .cf-tiles:not(.cf-battery) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.cf-tile {
+  position: relative;
   display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgba(48, 47, 43, 0.07);
-}
-.cf-seg button,
-.cf-pill {
-  height: 38px;
-  padding: 0 18px;
-  border-radius: 999px;
-  font-size: 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 84px;
+  padding: 14px 14px 13px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(31, 30, 27, 0.055);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: left;
   color: var(--ink);
   transition:
     background-color 0.2s ease-out,
-    border-color 0.2s ease-out,
-    color 0.2s ease-out,
-    box-shadow 0.2s ease-out;
+    color 0.2s ease-out;
 }
-.cf-seg button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 36px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
+.cf-tile:hover:not(:disabled) {
+  background: rgba(31, 30, 27, 0.1);
 }
-.cf-seg button:hover:not(:disabled) {
+.cf-tile[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white);
+}
+.cf-tile[aria-pressed="true"]:hover {
+  background: #3a3833;
+}
+.cf-act {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.15s ease-out,
+    transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.cf-tile[aria-pressed="true"] .cf-act {
+  background: var(--white);
   color: var(--ink);
 }
-.cf-seg button[aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 1px 4px rgba(48, 47, 43, 0.16);
+.cf-act svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.cf-seg button:disabled {
-  color: #b5afa4;
+.cf-tile:hover .cf-act,
+.cf-tile:focus-visible .cf-act {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .cf-act {
+    display: none;
+  }
+}
+.cf-tile:disabled {
+  background: rgba(31, 30, 27, 0.03);
+  color: #bdb7ac;
   cursor: default;
 }
-.cf-seg button:disabled span {
+.cf-tile:disabled span {
   text-decoration: line-through;
   text-decoration-color: rgba(48, 47, 43, 0.25);
 }
-.cf-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 42px;
-  /* Off: the same grey as the segmented controls' track. On: the page colour set inside it. */
-  border: 0;
-  background: rgba(48, 47, 43, 0.07);
+.cf-tile .cf-ico {
+  width: 20px;
+  height: 20px;
+}
+.cf-tile .cf-cells {
+  width: 27px;
+  height: 14px;
+  margin: 3px 0;
 }
 .cf-ico {
   width: 16px;
@@ -1589,80 +1845,44 @@ details p {
 .cf-cells .bar {
   opacity: 0.16;
 }
+/* icons in the text's own colour, one ink: the battery's bars too */
 .cf-cells .bar.on {
   opacity: 1;
-  fill: var(--cf-battery);
 }
-/* Icon colours keep the hues people already link them with (Health's pink, Sleep's teal for the bed,
-   the battery green, Voice Memos red, a trail green for outdoors), toned down to sit with the page's
-   warm paper and ink: less saturated and a little darker, each still at least 3:1 on the paper. */
-.cf {
-  --cf-health: #c4566a;
-  --cf-sleep: #4f8e98;
-  --cf-battery: #5f8c63;
-  --cf-rec: #c0533f;
-  --cf-out: #6b7f45;
+/* How full the band is and the fine print: under the controls on narrow screens, under the band on wide ones */
+.cf-foot {
+  margin-top: 28px;
 }
-.cf-ico.health {
-  color: var(--cf-sleep);
+.cf-foot .cf-note {
+  margin: 0 auto;
 }
-.cf-ico.hpro {
-  color: var(--cf-health);
-}
-.cf-ico.rec {
-  color: var(--cf-rec);
-}
-.cf-ico.out {
-  color: var(--cf-out);
-}
-.cf-seg button:disabled .cf-cells .bar.on {
-  fill: currentColor;
-}
-.cf-pill:hover {
-  background: rgba(48, 47, 43, 0.11);
-}
-.cf-pill {
-  position: relative;
-  isolation: isolate;
-}
-/* Selected: same size as when off. The grey stays as a 3px frame and a page-coloured pill sits
-   inside it with the same shadow as the selected segment of the controls next to it. */
-.cf-pill::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  z-index: -1;
-  border-radius: 999px;
-  background: var(--paper);
-  box-shadow: 0 1px 4px rgba(48, 47, 43, 0.16);
-  opacity: 0;
-  transition: opacity 0.2s ease-out;
-}
-.cf-pill[aria-pressed="true"]::before {
-  opacity: 1;
-}
-
 .cf-room {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 4px;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 /* The band's 7 places, in band order. Core and Health Pro are one block two places long. */
+/* The places on the band, drawn like the folded build on the film's button: upright blocks in a soft
+   tray (two-place modules twice as wide plus the gap), free places as outlines, previewed ones dashed. */
 .cf-places {
   display: flex;
-  gap: 4px;
+  flex: none;
+  gap: 3px;
+  padding: 5px;
+  border-radius: 7px;
+  background: rgba(31, 30, 27, 0.06);
 }
 .cf-places i {
-  width: 17px;
-  height: 8px;
-  border-radius: 2px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2.5px;
   background: var(--ink);
 }
-.cf-places i.wide {
-  width: 38px;
+.cf-places i.core,
+.cf-places i.hpro {
+  width: 19px;
 }
 .cf-places i.ghost {
   background: transparent;
@@ -1670,7 +1890,27 @@ details p {
 }
 .cf-places i.free {
   background: transparent;
-  border: 1px solid #c9c3b8;
+  border: 1px solid #c4beb2;
+}
+/* The modules' own marks, as on the caps: Core's two dots, one on each half, and one dot of the same
+   size for the Recorder's microphone. Light on the ink blocks, ink on a dashed preview and on the film's light ones. */
+.cf-places i,
+.bridge-band i {
+  --dot: rgba(251, 250, 248, 0.85);
+}
+.cf-places i.ghost,
+.bridge-band i {
+  --dot: var(--ink);
+}
+.cf-places i.core,
+.bridge-band i.core {
+  background-image:
+    radial-gradient(circle at 25% 50%, var(--dot) 1.1px, transparent 1.6px),
+    radial-gradient(circle at 75% 50%, var(--dot) 1.1px, transparent 1.6px);
+}
+.cf-places i.rec,
+.bridge-band i.rec {
+  background-image: radial-gradient(circle at 50% 50%, var(--dot) 1.1px, transparent 1.6px);
 }
 .cf-note {
   max-width: 560px;
@@ -1689,7 +1929,7 @@ details p {
 /* Phones: no room beside the band for labels; the build's name lists what it does. */
 @media (max-width: 700px) {
   .cf {
-    padding: 96px 20px 64px;
+    padding: 58px 20px 56px;
   }
   .cf-labels {
     display: none;
@@ -1699,40 +1939,31 @@ details p {
     margin-left: -20px;
   }
   .cf-summary h3 {
-    font-size: 26px;
+    font-size: 30px;
   }
   .cf-summary p {
-    font-size: 13px;
+    font-size: 16px;
   }
-  .cf-summary .cf-tag {
-    font-size: 12px;
-  }
-  .cf-head p {
-    font-size: 13px;
-  }
-  .cf-seg button {
-    padding: 0 12px;
-  }
-  /* Battery tiers stack the battery over the days so four fit across a phone, and share the row's width
-     (up to 336px) so each gets more room than its text needs. */
-  .cf-row.cf-battery {
-    width: 100%;
-  }
-  .cf-battery .cf-seg {
-    width: min(100%, 336px);
-  }
-  .cf-battery .cf-seg span {
+  /* beside the title only the places themselves fit; their words stay for screen readers */
+  .cf-room > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
     white-space: nowrap;
   }
-  .cf-battery .cf-seg button {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0 6px;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    height: 52px;
+  /* Phones: the four battery tiers in one row, a little smaller. */
+  .cf-tiles.cf-battery {
+    gap: 6px;
+  }
+  .cf-battery .cf-tile {
+    min-height: 72px;
+    padding: 12px 10px 10px;
     font-size: 13px;
+  }
+  .cf-battery .cf-tile span {
+    white-space: nowrap;
   }
 }
 
@@ -1741,49 +1972,79 @@ details p {
   .cf {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
-    grid-template-rows: 1fr auto auto auto auto 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
     grid-template-areas:
       "stage ."
-      "stage head"
       "stage summary"
       "stage controls"
-      "stage note"
       "stage .";
-    column-gap: clamp(32px, 4vw, 72px);
+    --cf-pad: clamp(28px, 4vw, 64px);
+    --cf-gap: clamp(32px, 4vw, 72px);
+    column-gap: var(--cf-gap);
     min-height: calc(100svh - var(--hdr) - 2 * var(--inset, 0px));
-    padding: 32px clamp(28px, 4vw, 64px);
+    padding: 32px var(--cf-pad);
     text-align: left;
+  }
+  /* The places sit on the title's row, lined up with the column of text under them. The second grid column
+     starts at the padding, plus 1.35 of the 2.35 shares of what is left after the gap, plus the gap; the
+     title row (this box) is the card less the padding at the left and inset + 46px at the right. */
+  /* the title starts where the fine print at the bottom left does, at the padding */
+  .cf-head {
+    left: var(--cf-pad);
+    --cf-card: calc(100% + var(--cf-pad) + clamp(16px, 2vw, 24px) + 46px);
+  }
+  .cf-room {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(
+      (var(--cf-card) - 2 * var(--cf-pad) - var(--cf-gap)) * 1.35 / 2.35 + var(--cf-gap)
+    );
+  }
+  /* a notch smaller than the narrow layouts, so both columns keep room around them */
+  .cf-summary h3 {
+    font-size: clamp(28px, 2.5vw, 40px);
+  }
+  .cf-summary p {
+    max-width: 440px;
+    font-size: clamp(16px, 1.15vw, 18px);
+  }
+  .cf-tiles {
+    width: min(100%, 460px);
+  }
+  .cf-tile {
+    min-height: 76px;
+    padding: 13px 13px 12px;
+    font-size: 15px;
   }
   .cf-stage {
     grid-area: stage;
     align-self: center;
     justify-self: center;
-    --cf-w: min(100%, calc((100svh - var(--hdr) - 2 * var(--inset, 0px) - 64px) * 1.19));
-    margin: 0;
-  }
-  .cf-head {
-    grid-area: head;
+    --cf-w: min(92%, calc((100svh - var(--hdr) - 2 * var(--inset, 0px) - 64px) * 1.08));
     margin: 0;
   }
   .cf-summary {
     grid-area: summary;
-    margin-top: 36px;
   }
   .cf-summary p {
-    margin: 10px 0 0;
+    margin: 12px 0 0;
   }
   .cf-controls {
     grid-area: controls;
     justify-items: start;
-    margin-top: 28px;
+    margin-top: 32px;
   }
-  .cf-row {
-    justify-content: flex-start;
+  /* under the band, at the card's bottom left */
+  .cf-foot {
+    position: absolute;
+    left: clamp(28px, 4vw, 64px);
+    bottom: clamp(24px, 2.6vw, 36px);
+    z-index: 2;
+    margin: 0;
   }
-  .cf-note {
-    grid-area: note;
-    margin: 28px 0 0;
-    max-width: 420px;
+  .cf-foot .cf-note {
+    margin: 0;
   }
 }
 

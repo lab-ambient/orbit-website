@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Bridge from "./Bridge";
-import Configurator from "./Configurator";
+import Configurator, { nameOf, type BuildSummary, type Cfg } from "./Configurator";
 const asset = (name: string) =>
   `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/${name}.webp`;
 function Arrow({ diagonal = false }: { diagonal?: boolean }) {
@@ -271,6 +271,13 @@ const DAYS: { img: string; line: [string, string]; mods: Mod[] }[] = [
   { img: "ring/meadow-hike", line: ["Weekends on the trail.", "周末在山路上。"], mods: ["core", "health", "out", "bat"] },
   { img: "ring/morning-sleep", line: ["Nights that tell you more.", "想更懂自己的每一夜。"], mods: ["core", "hpro", "bat"] },
 ];
+// A card's modules as a configurator build.
+const cfgOf = (mods: readonly Mod[]): Cfg => ({
+  pro: mods.includes("hpro"),
+  rec: mods.includes("rec"),
+  out: mods.includes("out"),
+  bat: mods.filter((k) => k === "bat").length,
+});
 export default function Home() {
   const [zh, setZh] = useState(false),
     [menu, setMenu] = useState(false),
@@ -312,6 +319,15 @@ export default function Home() {
   // its steps, and it unfolds as the page comes to rest.
   const filmEnd = useRef<HTMLDivElement>(null);
   const [hold, setHold] = useState(false);
+  // The build as it stands, and whether the configurator has been opened: once it has, folding it away
+  // leaves the build at the end of the film as a small band (Bridge), kept for the next unfold.
+  const [summary, setSummary] = useState<BuildSummary | null>(null);
+  const [built, setBuilt] = useState(false);
+  // A "Your day" card's build, handed to the configurator as it opens.
+  const [preset, setPreset] = useState<{ cfg: Cfg; n: number } | null>(null);
+  useEffect(() => {
+    if (build) setBuilt(true);
+  }, [build]);
   const openBuild = useCallback((e?: React.MouseEvent) => {
     e?.preventDefault();
     setMenu(false);
@@ -480,7 +496,7 @@ export default function Home() {
         </section>
 
         {/* 2 · Why build your own */}
-        <section className="sec split" id="days" aria-labelledby="days-title">
+        <section className="sec split stack" id="days" aria-labelledby="days-title">
           <div className="split-text" data-reveal>
             <p className="eyebrow">{t("Made for your day", "为你的日子而做")}</p>
             <h2 className="t-xl" id="days-title">
@@ -498,12 +514,33 @@ export default function Home() {
               <figure className="card photo" key={d.img} data-reveal>
                 <img src={asset(d.img)} loading="lazy" alt="" />
                 <figcaption>
-                  <span className="t-card">{d.line[zh ? 1 : 0]}</span>
+                  {/* the day, then in grey the name its build has in the configurator */}
+                  <span className="t-card">
+                    {d.line[zh ? 1 : 0]}
+                    {zh ? "" : " "}
+                    <span className="day-name">{nameOf(cfgOf(d.mods))[zh ? 1 : 0]}</span>
+                  </span>
                   <span className="chips">
                     {d.mods.map((k) => (
                       <i key={k}>{m(k)}</i>
                     ))}
                   </span>
+                  {/* opens the configurator with this card's build, to start from */}
+                  <a
+                    className="day-build"
+                    href="#system"
+                    onClick={(e) => {
+                      setPreset((p) => ({ cfg: cfgOf(d.mods), n: (p?.n ?? 0) + 1 }));
+                      openBuild(e);
+                    }}
+                  >
+                    {t("Start with this", "从这一套开始")}
+                    <span className="bridge-ic" aria-hidden="true">
+                      <svg viewBox="0 0 12 12">
+                        <path d="M6 1.5v9M1.5 6h9" />
+                      </svg>
+                    </span>
+                  </a>
                 </figcaption>
               </figure>
             ))}
@@ -511,16 +548,19 @@ export default function Home() {
         </section>
 
         {/* 3 · How: modules. The film, with the configurator folded in under it. */}
-        <Bridge zh={zh} onBuild={openBuild} open={build} hold={hold} />
+        <Bridge zh={zh} onBuild={openBuild} open={build} hold={hold} saved={built ? summary : null} />
         <div ref={filmEnd} aria-hidden="true" />
         <div className={build ? "build open" : "build"} id="system">
           <div className="build-inner" inert={!build}>
             {/* a card set into the film's ground: it unfolds out of the film, rather than starting a new section */}
             <div className="build-card">
-              <button className="build-close" type="button" onClick={closeBuild} aria-label={t("Close", "收起")}>
-                <span />
+              {/* folds the build back into the film: the "−" to the film button's "+" */}
+              <button className="build-close" type="button" onClick={closeBuild} aria-label={t("Fold away", "收起")}>
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M1.5 6h9" />
+                </svg>
               </button>
-              <Configurator zh={zh} />
+              <Configurator zh={zh} onChange={setSummary} preset={preset} />
             </div>
           </div>
         </div>
