@@ -1,0 +1,50 @@
+# Builds the static site (next build → out/) and publishes it to GitHub Pages.
+# For now it publishes from website-edits; switch the branch to main once that is merged.
+# The site lives at https://lab-ambient.github.io/website/, hence the base path. For a custom domain,
+# set NEXT_PUBLIC_BASE_PATH to "" and add the domain in Settings → Pages.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [website-edits]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push waits rather than cancelling one that is already publishing.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /website
+          NEXT_TELEMETRY_DISABLED: 1
+      # Without this, Pages would run the files through Jekyll, which drops the _next/ folder.
+      - run: touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
