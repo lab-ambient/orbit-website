@@ -7,15 +7,19 @@ import { useEffect, useRef } from "react";
   scrolling back rewinds it. It is a section of its own: it ends on the closed band, holds a moment and scrolls
   away, and the configurator below never depends on it (someone who has built their band can scroll back and
   watch again without losing it).
-    0–0.45      the modules drop into a row one by one, Core already falling on the first frame; the joints and end pieces close up
+    0–0.45      the modules drop into a row one by one (Core first, from the first frame; the film starts before the
+                section pins, see PRE); the joints and end pieces close up
     0.45–0.65   the strap rises and the group drops into its slot
-    0.65–1      the strap wraps, the tail threads the ring and folds back
+    0.65–1      the strap wraps, the tail threads the ring and folds back; from 0.8 the camera eases round (45° about
+                the vertical, 15° higher) to face the module row, and from 0.9 a faint floor reflection fades in under
+                the band (baked into the frames and the turn videos)
   Once the film has played to its end, the closed band turns slowly in place on its own (a pre-rendered turntable
   video, see CROP), until the page scrolls back into the film; then it turns back to the film's angle, and the film
   carries on from there.
-  The product keeps one size on the page through all three; a small heading sits above it, and one
-  line per step sits at the left (on the vertical middle on wide screens, at the bottom otherwise), each held
-  for its whole step.
+  The film fills the screen under the header (globals.css, .bridge-stick). The product keeps one size through all
+  three steps; one line per step is the heading, each held for its whole step: at the left on the vertical middle
+  on wide screens (the product moves right to clear it, see SIDE), centred at the top otherwise. At the end a
+  button unfolds the configurator under the film (onBuild; see page.tsx).
 */
 const N = 181;
 // Share of the scroll that plays the film; the rest holds the end, where the band turns.
@@ -28,8 +32,8 @@ const PLAY = 0.9;
 // (up to BACK_MAX × speed), slowing into the last few degrees; the film waits for it.
 const BACK_MAX = 5;
 const CROP: Record<"d" | "p", [number, number, number, number]> = {
-  d: [0.2775, 0.15333, 0.7525, 0.80267],
-  p: [0.0781, 0.19571, 0.97333, 0.76714],
+  d: [0.27833, 0.14133, 0.75583, 0.948],
+  p: [0.08, 0.18429, 0.97905, 0.91714],
 };
 type Step = { a: number; b: number; line: [string, string] };
 const STEPS: Step[] = [
@@ -45,10 +49,14 @@ type SetKey = "d" | "p";
 const DIR: Record<SetKey, string> = { d: "bridge", p: "bridge-p" };
 const frameSrc = (k: SetKey, i: number) => `${base}/images/${DIR[k]}/f${String(i).padStart(3, "0")}.webp`;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
-// Screens wide enough for the captions to sit beside the product (keep in step with globals.css).
-const SIDE = "(min-width: 960px) and (min-aspect-ratio: 5/4)";
+// Wide screens: the captions sit at the left, on the vertical middle, and the product moves right to clear them
+// (keep in step with globals.css).
+const SIDE = "(min-width: 961px) and (min-aspect-ratio: 5/4)";
+// The film starts a little before the section pins: once its top is PRE of the screen height from the top, so Core
+// is already falling as the film arrives.
+const PRE = 0.45;
 
-export default function Bridge({ zh }: { zh: boolean }) {
+export default function Bridge({ zh, onBuild, open }: { zh: boolean; onBuild: () => void; open: boolean }) {
   const box = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const cta = useRef<HTMLAnchorElement>(null);
@@ -171,10 +179,6 @@ export default function Bridge({ zh }: { zh: boolean }) {
       // the video shows the band (the canvas stays clear under it)
       covered = false,
       vbox = "";
-    // Wide screens put the captions at the left, on the vertical middle (globals.css, same query). capR: where
-    // they end, from the left edge of the canvas, in CSS px.
-    const side = matchMedia(SIDE);
-    let capR = 0;
     const size = () => {
       const r = devicePixelRatio || 1;
       cv.width = Math.round(cv.clientWidth * r);
@@ -188,10 +192,14 @@ export default function Bridge({ zh }: { zh: boolean }) {
       }
       dirty = true;
     };
+    // capR: where the captions end, from the left edge of the canvas, in CSS px (wide screens).
+    const side = matchMedia(SIDE);
+    let capR = 0;
     const progress = () => {
       const r = sec.getBoundingClientRect(),
-        span = r.height - innerHeight;
-      return span > 0 ? clamp(-r.top / span) : 0;
+        pre = PRE * innerHeight,
+        span = r.height - innerHeight + pre;
+      return span > 0 ? clamp((pre - r.top) / span) : 0;
     };
     const draw = (t: number) => {
       const key = setFor(),
@@ -200,9 +208,9 @@ export default function Bridge({ zh }: { zh: boolean }) {
         im = i >= 0 ? S.imgs[i] : undefined;
       ctx.clearRect(0, 0, cv.width, cv.height);
       if (!im) return;
-      // Landscape: the frame takes at most 84% of the height and 96% of the width, a little below the middle,
-      // under the header. Portrait: the full width, at most 62% of the height, between the heading and the caption.
-      // The frames leave room around the product, so the heading and the caption sit on empty frame.
+      // Landscape: the frame takes at most 84% of the height and 96% of the width, a little below the middle.
+      // Portrait: the full width, at most 62% of the height. The frames leave room around the product, so the
+      // title (top left) and the button (bottom left) sit on empty frame.
       const W = cv.width,
         H = cv.height,
         fw = im.naturalWidth,
@@ -211,17 +219,14 @@ export default function Bridge({ zh }: { zh: boolean }) {
         s = Math.min((W * (port ? 1 : 0.96)) / fw, (H * (port ? 0.62 : 0.84)) / fh),
         w = fw * s,
         h = fh * s,
-        // Wide screens: centred unless the captions on the left would touch it; then moved right just enough that
-        //   the product's leftmost reach (about a quarter of the frame in, in any frame: the end pieces sliding
-        //   in, the wrapped band) keeps a gap from them. One shift for the whole film, so the product never drifts.
-        // Other landscape screens (captions at the bottom left): centred while the modules come together, then
-        //   easing a little right as the strap comes in (0.42–0.52), so the buckle stays clear of the caption.
         dpr = W / Math.max(1, cv.clientWidth),
-        shift = port
-          ? 0
-          : side.matches
-            ? Math.max(0, (capR + 0.045 * cv.clientWidth) * dpr - (W / 2 - w / 2 + 0.25 * w)) / W
-            : 0.03 * (q => q * q * (3 - 2 * q))(clamp((t - 0.42) / 0.1)),
+        // Wide screens: centred unless the captions on the left would touch it; then moved right just enough that
+        //   the product's leftmost reach (about a quarter of the frame in, in any frame) keeps a gap from them. One
+        //   shift for the whole film, so the product never drifts.
+        shift =
+          !port && side.matches
+            ? Math.max(0, (capR + 0.05 * cv.clientWidth) * dpr - (W / 2 - w / 2 + 0.25 * w)) / W
+            : 0,
         x = W * (0.5 + shift) - w / 2,
         y = H * (port ? 0.51 : 0.53) - h / 2;
       // The videos sit exactly over the part of the frame they were cut from (in CSS px; they share the canvas's box).
@@ -462,22 +467,30 @@ export default function Bridge({ zh }: { zh: boolean }) {
         <canvas ref={canvas} aria-hidden="true" />
         <video ref={video} className="bridge-turn" muted playsInline loop preload="none" aria-hidden="true" />
         <video ref={back} className="bridge-turn" muted playsInline preload="none" aria-hidden="true" />
-        <div className="bridge-head">
-          <span className="bridge-eyebrow">{zh ? "ORBIT 如何组成" : "How ORBIT comes together"}</span>
-        </div>
         <div className="bridge-caps" ref={caps}>
           {STEPS.map((st, k) => (
-            <p className="bridge-cap" key={k}>
+            <p className="bridge-cap t-xl" key={k}>
               {st.line[L]}
             </p>
           ))}
-          <a className="bridge-cta" href="#system" ref={cta} tabIndex={-1} aria-hidden="true">
-            {zh ? "搭配你的 ORBIT" : "Make it yours"}
-            <svg viewBox="0 0 12 12" aria-hidden="true">
-              <path d="M6 1.5v8.5M2 6.5l4 4 4-4" />
-            </svg>
-          </a>
         </div>
+        <a
+          className="bridge-cta"
+          href="#system"
+          ref={cta}
+          tabIndex={-1}
+          aria-hidden="true"
+          aria-expanded={open}
+          onClick={(e) => {
+            e.preventDefault();
+            onBuild();
+          }}
+        >
+          {open ? (zh ? "看看你的组合" : "See your build") : zh ? "组合你的 ORBIT" : "Build yours"}
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d={open ? "M6 1.5v8.5M2 6.5l4 4 4-4" : "M6 1.5v9M1.5 6h9"} />
+          </svg>
+        </a>
       </div>
     </section>
   );

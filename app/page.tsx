@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Bridge from "./Bridge";
 import Configurator from "./Configurator";
 const asset = (name: string) =>
@@ -29,6 +29,21 @@ function Logo({ header = false }: { header?: boolean }) {
       height="40"
     />
   );
+}
+// Text in phrases: each run up to a comma, enumeration mark or full stop is kept on one line where it fits,
+// so a narrow screen breaks lines at the punctuation rather than mid-phrase (see .phr).
+function Phrases({ text }: { text: string }) {
+  const parts = text.split(/(?<=[,，、;；:：。！？!?.])(\s*)(?=\S)/);
+  const out: React.ReactNode[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    out.push(
+      <span className="phr" key={i}>
+        {parts[i]}
+      </span>,
+    );
+    if (parts[i + 1]) out.push(" ");
+  }
+  return <>{out}</>;
 }
 function Mark() {
   return (
@@ -225,13 +240,58 @@ function OrbitWall() {
     </div>
   );
 }
+/*
+  One story, section by section: your day is not anyone else's → so ORBIT is made of modules (the film)
+  → build yours (the configurator, folded in under the film) → every build starts with health → the
+  sensors behind it → what you wear is what your agent knows → the app → it changes with you → it looks
+  like yours → questions, contact. Each section is a centred head and its picture in a rounded card;
+  cards marked "placeholder" wait for imagery (renders from the 3D model, app screens).
+*/
+// A stand-in for imagery still to come: what will go there, written on a hatched ground.
+function Placeholder({ label }: { label: string }) {
+  return (
+    <div className="ph" aria-hidden="true">
+      <span>{label}</span>
+    </div>
+  );
+}
+// Module names, as the configurator and the band call them.
+const MOD = {
+  core: ["Core", "Core"],
+  health: ["Health", "Health"],
+  hpro: ["Health Pro", "Health Pro"],
+  rec: ["Recorder", "Recorder"],
+  out: ["Outdoor", "Outdoor"],
+  bat: ["Battery", "电池"],
+} as const;
+type Mod = keyof typeof MOD;
+// Three people, three days, three builds (photos from public/images/ring).
+const DAYS: { img: string; line: [string, string]; mods: Mod[] }[] = [
+  { img: "ring/desk-notes", line: ["Back-to-back meetings.", "会一个接一个。"], mods: ["core", "health", "rec", "bat"] },
+  { img: "ring/meadow-hike", line: ["Weekends on the trail.", "周末在山路上。"], mods: ["core", "health", "out", "bat"] },
+  { img: "ring/morning-sleep", line: ["Nights that tell you more.", "想更懂自己的每一夜。"], mods: ["core", "hpro", "bat"] },
+];
 export default function Home() {
   const [zh, setZh] = useState(false),
-    [finish, setFinish] = useState(0),
     [menu, setMenu] = useState(false),
-    [scrolled, setScrolled] = useState(false),
-    [subscribed, setSubscribed] = useState(false);
+    [build, setBuild] = useState(false),
+    [subscribed, setSubscribed] = useState(false),
+    [onHero, setOnHero] = useState(true);
+  // Over the hero the header has no ground of its own, so the two read as one picture; it frosts over
+  // once the hero has scrolled up under it.
+  useEffect(() => {
+    const hero = document.getElementById("concept");
+    const check = () => setOnHero(!!hero && hero.getBoundingClientRect().bottom > 60);
+    check();
+    addEventListener("scroll", check, { passive: true });
+    addEventListener("resize", check);
+    return () => {
+      removeEventListener("scroll", check);
+      removeEventListener("resize", check);
+    };
+  }, []);
   const t = (en: string, cn: string) => (zh ? cn : en);
+  const m = (k: Mod) => MOD[k][zh ? 1 : 0];
   useEffect(() => {
     const saved = localStorage.getItem("orbit-language");
     if (saved === "zh") setZh(true);
@@ -239,46 +299,71 @@ export default function Home() {
   useEffect(() => {
     document.documentElement.lang = zh ? "zh-CN" : "en";
   }, [zh]);
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 8);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
   const toggle = () =>
     setZh((v) => {
       localStorage.setItem("orbit-language", v ? "en" : "zh");
       return !v;
     });
+  // The configurator lives folded under the film. Opening it (from the film's end, the hero or the
+  // header) unfolds it and brings it into view; closing it first returns to the end of the film, so
+  // the page does not jump as it folds away.
+  const filmEnd = useRef<HTMLDivElement>(null);
+  const openBuild = useCallback((e?: React.MouseEvent) => {
+    e?.preventDefault();
+    setMenu(false);
+    setBuild(true);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => document.getElementById("system")?.scrollIntoView({ behavior: "smooth" })),
+    );
+  }, []);
+  const closeBuild = useCallback(() => {
+    const end = filmEnd.current;
+    if (end) scrollTo({ top: end.getBoundingClientRect().top + scrollY - innerHeight, behavior: "instant" });
+    setBuild(false);
+  }, []);
+  useEffect(() => {
+    if (location.hash === "#system") openBuild();
+  }, [openBuild]);
+  // Headings and cards rise into place the first time they come into view.
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }),
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  const nav: [string, string, string][] = [
+    ["#system", "Build", "组合"],
+    ["#health", "Health", "健康"],
+    ["#agent", "Agent", "智能体"],
+    ["#app", "App", "App"],
+    ["#materials", "Materials", "材质"],
+  ];
   return (
     <>
       <a className="skip" href="#main">
         {t("Skip to content", "跳至正文")}
       </a>
-      <header className={scrolled || menu ? "header solid" : "header"}>
+      <header className={"header" + (menu ? " open" : "") + (onHero ? " on-hero" : "")}>
         <a className="brand" href="#" aria-label="ORBIT home">
           <Logo header />
         </a>
-        <nav
-          className={menu ? "nav open" : "nav"}
-          aria-label={t("Main navigation", "主导航")}
-        >
-          <a href="#concept" onClick={() => setMenu(false)}>
-            {t("Concept", "概念")}
-          </a>
-          <a href="#system" onClick={() => setMenu(false)}>
-            {t("System", "系统")}
-          </a>
-          <a href="#materials" onClick={() => setMenu(false)}>
-            {t("Materials", "材质")}
-          </a>
+        <nav className="nav" aria-label={t("Main navigation", "主导航")}>
+          {nav.map(([href, en, cn]) => (
+            <a key={href} href={href} onClick={href === "#system" ? openBuild : () => setMenu(false)}>
+              {t(en, cn)}
+            </a>
+          ))}
         </nav>
         <div className="header-actions">
-          <button
-            className="language"
-            onClick={toggle}
-            aria-label={t("Switch to Chinese", "切换到英文")}
-          >
+          <button className="language" onClick={toggle} aria-label={t("Switch to Chinese", "切换到英文")}>
             {zh ? "EN" : "中文"}
           </button>
           <a className="contact-small" href="#contact">
@@ -297,203 +382,264 @@ export default function Home() {
         </div>
       </header>
       <main id="main">
+        {/* 1 · The promise: the heading at the left, the hand reaching in on the right */}
         <section className="hero" id="concept">
-          <div className="hero-copy">
-            <h1>
+          <div className="hero-media">
+            <img
+              className="hero-img"
+              src={asset("hero")}
+              fetchPriority="high"
+              alt={t(
+                "A slender backlit hand reaches in from the right, wearing the ORBIT concept band on its wrist",
+                "一只纤细的逆光手臂从右侧伸入画面，手腕上戴着 ORBIT 概念手环",
+              )}
+            />
+            {/* phones: softened copies at both edges, each blurrier and narrower than the last, so the
+                cropped fingers and forearm fall gradually out of focus */}
+            {[1, 2, 3].map((n) => (
+              <img key={n} className={`hero-img hero-img-soft s${n}`} src={asset("hero")} alt="" aria-hidden="true" />
+            ))}
+          </div>
+          <div className="hero-copy" data-reveal>
+            <h1 className="t-hero">
               {t("Intelligence,", "智能，")}
               <br />
               {t("in a new form.", "以新的形态。")}
             </h1>
-            <p>
-              {t("A modular wearable concept.", "一个模块化可穿戴概念。")}
-              <br />
-              {t(
-                "An exploration of personal intelligence.",
-                "一次对个人智能的探索。",
-              )}
-            </p>
-            <a className="button" href="#system">
-              {t("Explore the concept", "探索概念")}
-              <Arrow />
+            <p className="lede"><Phrases text={t("A wearable you build from modules, around your own day.", "一件由模块组成、按你的日子来搭配的穿戴设备。")} /></p>
+            <div className="btns hero-btns-wide">
+              <a className="btn solid" href="#system" onClick={openBuild}>
+                {t("Build yours", "组合你的")}
+              </a>
+              <a className="more" href="#days">
+                {t("Learn more", "了解更多")}
+              </a>
+            </div>
+          </div>
+          {/* the same buttons under the picture, for the stacked (phone) layout; only one pair shows */}
+          <div className="btns hero-btns-stack" data-reveal>
+            <a className="btn solid" href="#system" onClick={openBuild}>
+              {t("Build yours", "组合你的")}
             </a>
-            <a
-              className="connect-mail hero-mail"
-              href="mailto:yiliu.li@outlook.com"
-              title="yiliu.li@outlook.com"
-            >
-              {t("Talk to the team", "与团队交流")}
-              <Arrow diagonal />
+            <a className="more" href="#days">
+              {t("Learn more", "了解更多")}
             </a>
           </div>
-          <img
-            className="campaign-hero"
-            src={asset("hero")}
-            fetchPriority="high"
-            alt={t(
-              "A slender backlit hand reaches in from the right, wearing the ORBIT concept band on its wrist",
-              "一只纤细的逆光手臂从右侧伸入画面，手腕上戴着 ORBIT 概念手环",
-            )}
-          />
-          <div className="concept-note hero-note">
-            <span />
-            {t("A concept in progress", "概念研究进行中")}
-          </div>
-          <span className="campaign-disclosure">
-            {t("Concept visualization", "概念视觉呈现")}
-          </span>
+          <span className="hero-note">{t("A concept in progress · Concept visualization", "概念研究进行中 · 概念视觉呈现")}</span>
         </section>
-        <Bridge zh={zh} />
-        <Configurator zh={zh} />
-        <section
-          className="material-campaign"
-          aria-labelledby="material-campaign-title"
-        >
-          <img
-            src={asset("soft-materials")}
-            loading="lazy"
-            width="1672"
-            height="941"
-            alt={t(
-              "Concept macro rendering exploring matte ceramic and woven textile module surfaces",
-              "探索哑光陶瓷和织物模块表面的概念微距渲染",
-            )}
-          />
-          <div>
-            <h2 id="material-campaign-title">
-              {t("Feel the possibility.", "触摸一种可能。")}
+
+        {/* 2 · Why build your own */}
+        <section className="sec split" id="days" aria-labelledby="days-title">
+          <div className="split-text" data-reveal>
+            <p className="eyebrow">{t("Made for your day", "为你的日子而做")}</p>
+            <h2 className="t-xl" id="days-title">
+              {t("Your day isn’t anyone else’s.", "你的一天，和别人不一样。")}
             </h2>
-            <p>
-              {t(
-                "Ceramic. Textile. A softer expression.",
-                "陶瓷、织物。更温柔的科技表达。",
-              )}
+            <p className="lede">
+              <Phrases text={t(
+                "One person wants every meeting remembered. Another wants every trail on the map. ORBIT is built from modules, so each band fits the day of the person wearing it.",
+                "有人想记住每一场会议，有人想把每条山路留在地图上。ORBIT 由模块组成，所以每一条，都贴合戴它的那个人的日子。",
+              )} />
             </p>
           </div>
-        </section>
-        <section
-          className="wear-campaign"
-          aria-label={t("Design in context", "佩戴概念")}
-        >
-          <img
-            src={asset("wear-sky")}
-            loading="lazy"
-            width="2400"
-            height="1340"
-            alt={t(
-              "A woman holds a side stretch against a clear blue sky, the ORBIT concept band on the wrist resting on her knee",
-              "一位女性在晴朗蓝天下做侧向伸展，搭在膝上的手腕戴着 ORBIT 概念手环",
-            )}
-          />
-          <div>
-            <h2>{t("At ease. In your orbit.", "从容，融入你的日常。")}</h2>
-            <p>
-              {t(
-                "A quieter presence. A personal connection.",
-                "安静的存在，个人化的连接。",
-              )}
-            </p>
-            <small>
-              {t(
-                "Wear concept · not prototype photography",
-                "佩戴概念 · 非实物摄影",
-              )}
-            </small>
+          <div className="split-visual grid-3 scroller">
+            {DAYS.map((d) => (
+              <figure className="card photo" key={d.img} data-reveal>
+                <img src={asset(d.img)} loading="lazy" alt="" />
+                <figcaption>
+                  <span className="t-card">{d.line[zh ? 1 : 0]}</span>
+                  <span className="chips">
+                    {d.mods.map((k) => (
+                      <i key={k}>{m(k)}</i>
+                    ))}
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </section>
-        <section className="materials" id="materials">
-          <div className="material-stage">
-            <img
-              key={finish}
-              src={asset(finish === 0 ? "graphite-study" : "porcelain-hero")}
-              alt={t(
-                finish === 0
-                  ? "Soft graphite finish study"
-                  : "Warm white ceramic and textile concept",
-                finish === 0 ? "柔雾石墨外观研究" : "暖白陶瓷与织物概念",
-              )}
-            />
-            <span className="image-caption">
-              {t("Concept finish exploration", "概念外观探索")}
-            </span>
+
+        {/* 3 · How: modules. The film, with the configurator folded in under it. */}
+        <Bridge zh={zh} onBuild={openBuild} open={build} />
+        <div ref={filmEnd} aria-hidden="true" />
+        <div className={build ? "build open" : "build"} id="system">
+          <div className="build-inner" inert={!build}>
+            <button className="build-close" type="button" onClick={closeBuild} aria-label={t("Close", "收起")}>
+              <span />
+            </button>
+            <Configurator zh={zh} />
           </div>
-          <div className="material-copy">
-            <h2>
-              {t("Precision.", "精密。")}
-              <br />
-              {t("With a softer side.", "也有温柔的一面。")}
+        </div>
+
+        {/* 4 · Every build starts with health */}
+        <section className="sec split white" id="health" aria-labelledby="health-title">
+          <div className="split-text" data-reveal>
+            <p className="eyebrow">{t("Health", "健康")}</p>
+            <h2 className="t-xl" id="health-title">
+              {t("Every build starts with you.", "每一套，都从你的身体开始。")}
             </h2>
-            <p>
-              {t(
-                "A considered balance of sculpted surfaces, soft edges and tactile finishes. Technology that feels like something you want to wear.",
-                "雕塑般的曲面、柔和的边缘、富有触感的表面。让科技成为愿意贴身佩戴的物件。",
-              )}
+            <p className="lede">
+              <Phrases text={t(
+                "Health comes on every ORBIT. It learns your sleep, heart rate, blood oxygen and temperature, night by night.",
+                "每一条 ORBIT 都带着 Health。你的睡眠、心率、血氧和体温，它一夜一夜地学，越来越懂你。",
+              )} />
             </p>
-            <div
-              className="finish-options"
-              aria-label={t("Finish studies", "外观研究")}
-            >
-              {["Soft graphite", "Warm white"].map((f, i) => (
-                <button
-                  key={f}
-                  aria-pressed={finish === i}
-                  onClick={() => setFinish(i)}
-                >
-                  <span className={`swatch swatch-${i}`} />
-                  {zh ? ["柔雾石墨", "温润暖白"][i] : f}
-                </button>
+            <div className="tiles-4">
+              {(
+                [
+                  ["Sleep", "睡眠", "How long, how deep, how well you recover.", "睡了多久、多深，恢复得怎样。"],
+                  ["Heart rate", "心率", "At rest, through the day, and how it varies.", "静息、白天，以及它的变化。"],
+                  ["Blood oxygen", "血氧", "Measured quietly while you sleep.", "在你睡着时安静地测。"],
+                  ["Temperature", "体温", "Read against your own baseline.", "和你自己的基线相比。"],
+                ] as [string, string, string, string][]
+              ).map(([en, cn, den, dcn]) => (
+                <div className="tile" key={en}>
+                  <b>{t(en, cn)}</b>
+                  <span>{t(den, dcn)}</span>
+                </div>
               ))}
             </div>
-            <small>
-              {t(
-                "Visual studies only. Final materials and finishes are not confirmed.",
-                "仅为视觉研究。最终材料与表面处理尚未确定。",
-              )}
-            </small>
+          </div>
+          <div className="split-visual card visual tall" data-reveal>
+            <Placeholder label={t("Placeholder · health visual", "占位 · 健康画面")} />
           </div>
         </section>
-        <section className="vision section">
-          <div className="vision-title">
-            <h2>
-              {t("A small object.", "小小的物件。")}
-              <br />
-              {t("An open possibility.", "开放的可能。")}
+
+        {/* 5 · The sensors behind it */}
+        <section className="sec split rev dark" id="sensors" aria-labelledby="sensors-title">
+          <div className="split-text" data-reveal>
+            <p className="eyebrow">{t("Sensing", "传感")}</p>
+            <h2 className="t-xl" id="sensors-title">
+              {t("Ring-sized sensing.", "戒指大小的一整套传感。")}
             </h2>
-            <p>
-              {t(
-                "We’re exploring a physical interface for personal AI — one that can listen to context and respond with subtlety.",
-                "我们正在探索个人 AI 的物理界面——理解情境，以细微的方式回应。",
-              )}
+            <p className="lede">
+              <Phrases text={t(
+                "Green, red and infrared LEDs, four photodiodes, a skin temperature sensor and a motion sensor, in one module 18 × 9 mm.",
+                "绿、红、红外 LED，四颗光电二极管，皮肤温度传感器和运动传感器，装进一块 18 × 9 毫米的模块。",
+              )} />
+            </p>
+            <p className="fine"><Phrases text={t("Concept component layout, not final.", "概念元件布局，并非最终方案。")} /></p>
+          </div>
+          <div className="split-visual card visual" data-reveal>
+            <Placeholder label={t("Placeholder · X-ray render of Health, with callouts", "占位 · Health 透视渲染和引线")} />
+          </div>
+        </section>
+
+        {/* 6 · What you wear is what it knows */}
+        <section className="sec split" id="agent" aria-labelledby="agent-title">
+          <div className="split-text" data-reveal>
+            <p className="eyebrow">{t("Personal agent", "个人智能体")}</p>
+            <h2 className="t-xl" id="agent-title">
+              {t("What you wear is what it knows.", "你戴上什么，它就懂什么。")}
+            </h2>
+            <p className="lede">
+              <Phrases text={t(
+                "The modules you choose decide what your agent can understand. When it needs your yes, press Core once.",
+                "你选的模块，决定了你的 agent 能懂多少。它要替你做事时，按一下 Core，就是同意。",
+              )} />
+            </p>
+            <p className="fine"><Phrases text={t("A direction we are exploring, not a current feature.", "这是我们探索的方向，并非现有功能。")} /></p>
+          </div>
+          <div className="split-visual stack">
+            {(
+              [
+                ["health", "It knows your body.", "它懂你的身体。"],
+                ["rec", "It remembers your words.", "它记得你说过的话。"],
+                ["out", "It knows where you’ve been.", "它知道你去过哪里。"],
+              ] as [Mod, string, string][]
+            ).map(([k, en, cn]) => (
+              <div className="card know" key={k} data-reveal>
+                <span>{t(`With ${m(k)}`, `戴上 ${m(k)}`)}</span>
+                <b className="t-card">{t(en, cn)}</b>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 7 · The app */}
+        <section className="sec split rev white" id="app" aria-labelledby="app-title">
+          <div className="split-text" data-reveal>
+            <p className="eyebrow">{t("ORBIT app", "ORBIT App")}</p>
+            <h2 className="t-xl" id="app-title">
+              {t("All in one place.", "都在一个地方。")}
+            </h2>
+            <p className="lede">
+              <Phrases text={t(
+                "Health trends, your recordings and the moments you marked, what your agent wants to ask, and the battery of every module.",
+                "健康趋势、录音和你记下的时刻、agent 想问你的事，还有每块模块的电量。",
+              )} />
             </p>
           </div>
-          <div
-            className="connection"
-            aria-label={t(
-              "The concept connects you, ORBIT and a personal agent",
-              "概念连接你、ORBIT 与个人智能体",
-            )}
-          >
-            <span>{t("You", "你")}</span>
-            <i />
-            <div>
-              <Logo />
+          <div className="split-visual phone-wrap" data-reveal>
+            <div className="phone" aria-hidden="true">
+              <Placeholder label={t("Placeholder · app screens", "占位 · App 界面")} />
             </div>
-            <i />
-            <span>{t("Personal agent", "个人智能体")}</span>
           </div>
-          <p className="vision-note">
-            {t(
-              "A direction for exploration, not a current integration promise.",
-              "这是一个探索方向，并非现有集成能力的承诺。",
-            )}
-          </p>
         </section>
-        <section className="faq section">
-          <h2>
-            {t("A few things", "你可能")}
-            <br />
-            {t("you might wonder.", "想了解的事。")}
-          </h2>
-          <div>
+
+        {/* 8 · It changes with you */}
+        <section className="sec split" id="change" aria-labelledby="change-title">
+          <div className="split-text" data-reveal>
+            <p className="eyebrow">{t("Over time", "随时间")}</p>
+            <h2 className="t-xl" id="change-title">
+              {t("When your days change, it can too.", "日子变了，它也能变。")}
+            </h2>
+            <p className="lede">
+              <Phrases text={t(
+                "Taking up hiking? Take it to a store and have an Outdoor module added. When a battery ages, only that battery is replaced, not the band.",
+                "开始爬山了？送去门店，加一块 Outdoor。电池老了，只换那一块电池，不用换整条。",
+              )} />
+            </p>
+          </div>
+          <div className="split-visual grid-2">
+            <figure className="card band" data-reveal>
+              <img src={asset("config/h1")} loading="lazy" alt={t("ORBIT with Core, Health and one battery", "装着 Core、Health 和一块电池的 ORBIT")} />
+              <figcaption>
+                <b>{t("Today", "现在")}</b>
+                {[m("core"), m("health"), m("bat")].join(" · ")}
+              </figcaption>
+            </figure>
+            <figure className="card band" data-reveal>
+              <img src={asset("config/h1o")} loading="lazy" alt={t("The same ORBIT with an Outdoor module added", "加了一块 Outdoor 的同一条 ORBIT")} />
+              <figcaption>
+                <b>{t("Later", "以后")}</b>+ {m("out")}
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        {/* 9 · It looks like yours */}
+        <section className="sec split rev white" id="materials" aria-labelledby="materials-title">
+          <div className="split-text" data-reveal>
+            <p className="eyebrow">{t("Finishes", "外观")}</p>
+            <h2 className="t-xl" id="materials-title">
+              {t("Make it look like yours.", "连样子，都是你的。")}
+            </h2>
+            <p className="lede">
+              <Phrases text={t("Soft graphite or warm white, in finishes that feel good against the skin.", "柔雾石墨或温润暖白，贴着皮肤也舒服的表面。")} />
+            </p>
+            <p className="fine"><Phrases text={t("Visual studies only. Final materials are not confirmed.", "仅为视觉研究，最终材料尚未确定。")} /></p>
+          </div>
+          <div className="split-visual grid-2">
+            <figure className="card finish" data-reveal>
+              <img src={asset("graphite-study")} loading="lazy" alt={t("Soft graphite finish study", "柔雾石墨外观研究")} />
+              <figcaption>{t("Soft graphite", "柔雾石墨")}</figcaption>
+            </figure>
+            <figure className="card finish" data-reveal>
+              <img src={asset("porcelain-hero")} loading="lazy" alt={t("Warm white ceramic and textile concept", "暖白陶瓷与织物概念")} />
+              <figcaption>{t("Warm white", "温润暖白")}</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        {/* 10 · Questions and contact */}
+        <section className="sec split faq" id="faq" aria-labelledby="faq-title">
+          <div className="split-text" data-reveal>
+            <h2 className="t-xl" id="faq-title">
+              {t("Questions you might have.", "你可能想了解的事。")}
+            </h2>
+          </div>
+          <div className="split-visual faq-list">
             {[
               [
                 t("Can I buy ORBIT today?", "现在可以买到 ORBIT 吗？"),
@@ -505,8 +651,15 @@ export default function Home() {
               [
                 t("Does it replace my watch?", "它会取代我的手表吗？"),
                 t(
-                  "The concept is designed to work as a standalone bracelet or alongside an existing watch. We want to make space for the things you already enjoy wearing.",
-                  "概念上，它可以作为独立手环佩戴，也可以与现有腕表一起使用，保留你已经喜爱的佩戴方式。",
+                  "It doesn’t have to. ORBIT can be your only band, or sit on the other wrist and look after your health while you keep the watch you love.",
+                  "不一定。ORBIT 可以是你唯一的手环，也可以戴在另一只手上专心照看健康，你喜欢的表照戴。",
+                ),
+              ],
+              [
+                t("Can I change the modules myself?", "我可以自己换模块吗？"),
+                t(
+                  "Modules are fitted at the factory. To add or replace one later, you take ORBIT to a store. Changing the strap needs no tools.",
+                  "模块出厂时装好。以后想加或换，送去门店完成。换表带不需要工具。",
                 ),
               ],
               [
@@ -535,16 +688,12 @@ export default function Home() {
           </div>
         </section>
         <section className="contact connect" id="contact">
-          <div className="connect-head">
-            <span className="eyebrow">{t("Join the orbit", "加入 ORBIT")}</span>
-            <h2>
-              {t("Let’s shape", "一起塑造")}
-              <br />
-              {t("what comes next.", "下一种可能。")}
-            </h2>
-          </div>
-          <OrbitWall />
-          <div className="connect-actions">
+          <div className="connect-top">
+            <div className="connect-head" data-reveal>
+              <span className="eyebrow">{t("Join the orbit", "加入 ORBIT")}</span>
+              <h2 className="t-xl">{t("Let’s shape what comes next.", "一起塑造下一种可能。")}</h2>
+            </div>
+            <div className="connect-actions">
             <form
               className="subscribe"
               onSubmit={(e) => {
@@ -568,32 +717,87 @@ export default function Home() {
             <div className="connect-meta">
               {/* Empty until someone submits: the form is visual only, so it says nothing was sent. */}
               <p className="subscribe-note" aria-live="polite">
-                {subscribed &&
-                  t("Not open yet, so nothing was sent.", "订阅尚未开放，内容没有被发送。")}
+                {subscribed && t("Not open yet, so nothing was sent.", "订阅尚未开放，内容没有被发送。")}
               </p>
             </div>
-            <a
-              className="connect-mail"
-              href="mailto:yiliu.li@outlook.com"
-              title="yiliu.li@outlook.com"
-            >
-              {t("Talk to the team", "与团队交流")}
-              <Arrow diagonal />
-            </a>
+              <a className="connect-mail" href="mailto:yiliu.li@outlook.com" title="yiliu.li@outlook.com">
+                {t("Talk to the team", "与团队交流")}
+                <Arrow diagonal />
+              </a>
+            </div>
           </div>
+          <OrbitWall />
         </section>
       </main>
-      <footer>
-        <a className="brand" href="#">
-          <Logo />
-        </a>
-        <span>
-          {t(
-            "By Ambient Interactive Intelligence",
-            "由 Ambient Interactive Intelligence 出品",
-          )}
-        </span>
-        <span>© {new Date().getFullYear()} ORBIT</span>
+      {/* Footer: the brand and the fine print at the left, the site map at the right; one quiet row underneath */}
+      <footer className="foot">
+        <div className="foot-top">
+          <div className="foot-brand">
+            <a className="brand" href="#" aria-label="ORBIT home">
+              <Logo />
+            </a>
+            <p className="foot-line">{t("Intelligence, in a new form.", "智能，以新的形态。")}</p>
+            <p className="foot-fine">
+              {t(
+                "ORBIT is a concept in development. Images are renders; modules, features and specifications may change before release. Health features are for general wellness, not medical use.",
+                "ORBIT 仍在开发中。图片为渲染图，模块、功能与规格在发布前可能调整。健康功能仅用于日常健康参考，不用于医疗用途。",
+              )}
+            </p>
+          </div>
+          <nav className="foot-map" aria-label={t("Site map", "网站地图")}>
+            {(
+              [
+                [
+                  t("Build", "组合"),
+                  [
+                    ["#days", t("Your day", "你的一天")],
+                    ["#system", t("Build yours", "组合你的 ORBIT")],
+                    ["#change", t("Add a module later", "以后加模块")],
+                    ["#materials", t("Materials", "材质")],
+                  ],
+                ],
+                [
+                  t("Inside", "里面"),
+                  [
+                    ["#health", t("Health", "健康")],
+                    ["#sensors", t("Sensors", "传感器")],
+                    ["#agent", t("Agent", "智能体")],
+                    ["#app", t("App", "App")],
+                  ],
+                ],
+                [
+                  t("ORBIT", "ORBIT"),
+                  [
+                    ["#faq", t("Questions", "常见问题")],
+                    ["#contact", t("Join the orbit", "加入 ORBIT")],
+                    ["mailto:yiliu.li@outlook.com", t("Talk to the team", "与团队交流")],
+                  ],
+                ],
+              ] as [string, [string, string][]][]
+            ).map(([head, links]) => (
+              <div className="foot-col" key={head}>
+                <h3>{head}</h3>
+                <ul>
+                  {links.map(([href, label]) => (
+                    <li key={href}>
+                      <a href={href} onClick={href === "#system" ? openBuild : undefined}>
+                        {label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+        <div className="foot-bottom">
+          <span>
+            © {new Date().getFullYear()} ORBIT · {t("By Ambient Interactive Intelligence", "由 Ambient Interactive Intelligence 出品")}
+          </span>
+          <button className="foot-lang" onClick={toggle}>
+            {zh ? "English" : "简体中文"}
+          </button>
+        </div>
       </footer>
     </>
   );

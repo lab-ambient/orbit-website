@@ -398,10 +398,10 @@ export default function Configurator({ zh }: { zh: boolean }) {
   const tag = copy.tag[zh ? 1 : 0];
 
   return (
-    <section className="cf" id="system">
+    <section className="cf" aria-label={t("Build yours", "组合你的 ORBIT")}>
       <div className="cf-head">
-        <h2>{t("Made of possibilities.", "由可能性组成。")}</h2>
-        <p>{t("Build your ORBIT.", "组合你的 ORBIT。")}</p>
+        <h2 className="t-xl">{t("Build yours.", "组合你的 ORBIT。")}</h2>
+        <p>{t("Choose what it does, then how long it lasts.", "先选它能做什么，再选能用多久。")}</p>
       </div>
 
       <div className="cf-stage" ref={stage} role="img" aria-label={t("ORBIT on the left wrist.", "戴在左手腕上的 ORBIT。")}>
