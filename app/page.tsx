@@ -879,40 +879,8 @@ export default function Home() {
           </Agent>
         </section>
 
-        {/* 8 · It changes with you */}
-        <section className="sec split" id="change" aria-labelledby="change-title">
-          <div className="split-text" data-reveal>
-            <p className="eyebrow">{t("Over time", "随时间")}</p>
-            <h2 className="t-xl" id="change-title">
-              {t("When your days change, it can too.", "日子变了，它也能变。")}
-            </h2>
-            <p className="lede">
-              <Phrases text={t(
-                "Taking up hiking? Take it to a store and have an Outdoor module added. When a battery ages, only that battery is replaced, not the band.",
-                "开始爬山了？送去门店，加一块 Outdoor。电池老了，只换那一块电池，不用换整条。",
-              )} />
-            </p>
-          </div>
-          <div className="split-visual grid-2">
-            <figure className="card band" data-reveal>
-              <img src={asset("config/h1")} loading="lazy" alt={t("ORBIT with Core, Health and one battery", "装着 Core、Health 和一块电池的 ORBIT")} />
-              <figcaption>
-                <b>{t("Today", "现在")}</b>
-                {[m("core"), m("health"), m("bat")].join(" · ")}
-              </figcaption>
-            </figure>
-            <figure className="card band" data-reveal>
-              <img src={asset("config/h1o")} loading="lazy" alt={t("The same ORBIT with an Outdoor module added", "加了一块 Outdoor 的同一条 ORBIT")} />
-              <figcaption>
-                <b>{t("Later", "以后")}</b>+ {m("out")}
-              </figcaption>
-            </figure>
-          </div>
-        </section>
-
         {/* 9 · It looks like yours: many finishes at once, worn and unrolled, seen from different sides (one
-            composite of renders from the 3D model). On the same paper ground as the section above, so the two read as
-            one chapter. On wide screens the words sit in the picture's empty corner. */}
+            composite of renders from the 3D model). On a light paper ground. On wide screens the words sit in the picture's empty corner. */}
         <section className="sec fin" id="materials" aria-labelledby="materials-title">
           <div className="fin-copy" data-reveal>
             <p className="eyebrow">{t("Finishes", "外观")}</p>
@@ -1070,7 +1038,6 @@ export default function Home() {
                   [
                     ["#days", t("Your day", "你的一天")],
                     ["#system", t("Build yours", "组合你的 ORBIT")],
-                    ["#change", t("Add a module later", "以后加模块")],
                     ["#materials", t("Materials", "材质")],
                   ],
                 ],
