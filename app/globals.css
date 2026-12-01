@@ -510,9 +510,10 @@ html[lang="zh-CN"] .lede {
   mask-image: linear-gradient(to bottom, transparent, #000 12%);
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%);
 }
-/* the forearm falls out of focus toward the right edge, the band sharp: three softened copies over the
-   picture, each blurrier and reaching less far in. The pictures run a little past the right edge so the
-   blur has picture to draw on there */
+/* a shallow depth of field, the band sharp: the fingertips at the left and the forearm toward the right edge
+   fall out of focus. Three softened copies over the picture, each blurrier and reaching less far in, so the
+   blur builds up with no line where it starts. The pictures run a little past the right edge so the blur
+   has picture to draw on there */
 .hero-img {
   width: calc(100% + 32px);
 }
@@ -522,18 +523,18 @@ html[lang="zh-CN"] .lede {
 }
 .hero-img-soft.s1 {
   filter: blur(1.5px);
-  mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, transparent 82%, #000 96%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, transparent 82%, #000 96%);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, #000 26%, transparent 46%, transparent 82%, #000 96%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, #000 26%, transparent 46%, transparent 82%, #000 96%);
 }
 .hero-img-soft.s2 {
   filter: blur(3px);
-  mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, transparent 87%, #000 98%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, transparent 87%, #000 98%);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, #000 22%, transparent 38%, transparent 87%, #000 98%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, #000 22%, transparent 38%, transparent 87%, #000 98%);
 }
 .hero-img-soft.s3 {
   filter: blur(5px);
-  mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, transparent 92%, #000 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, transparent 92%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, #000 18%, transparent 31%, transparent 92%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, #000 18%, transparent 31%, transparent 92%, #000 100%);
 }
 /* level with the hand, which sits a little under the middle at every width: the copy hangs from the line
    just above the fingertips, so the heading always clears them and the lede and buttons sit left of them */
