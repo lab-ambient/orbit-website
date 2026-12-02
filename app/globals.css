@@ -3436,3 +3436,106 @@ details p {
     transform: translateX(-55%);
   }
 }
+
+/* ---------- Phones: every section one screen tall ----------
+   On a phone each section below the film fills one screen (the header sits in its top padding), so a swipe
+   never lands between two halves. The tallest part of each section (its photo, stage or picture) takes whatever
+   height the words leave. On a short phone, where the content cannot fit, the section grows past the screen
+   rather than cut it. */
+@media (max-width: 700px) {
+  :is(#days, #health, #sensing, #app, #agent, #materials, #faq, #contact) {
+    box-sizing: border-box;
+    min-height: 100svh;
+    padding-top: calc(var(--hdr) + 28px);
+    padding-bottom: 28px;
+  }
+  /* Your day: the words, then the cards taking the rest; each card's photo gives way first */
+  #days {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  #days .split-text {
+    flex: none;
+  }
+  #days .scroller {
+    box-sizing: border-box;
+    align-self: stretch;
+    min-width: 0;
+    flex: 1 1 0;
+    min-height: 400px;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  #days .card.photo {
+    height: 100%;
+  }
+  /* the parts that stretch keep a size that still reads, so on a short phone a section runs a little past the
+     screen instead of cutting its content */
+  #days .card.photo img {
+    flex: 1 1 0;
+    min-height: 180px;
+    height: auto;
+    object-fit: cover;
+  }
+  /* Health: the stage takes what the words and the tabs leave */
+  #health {
+    display: flex;
+    flex-direction: column;
+  }
+  #health .hl {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #health .hl-stage {
+    flex: 1 1 0;
+    min-height: 300px;
+    height: auto;
+  }
+  /* Sensing and the FAQ: their content fits, so it sits in the middle of the screen */
+  #sensing,
+  #faq {
+    align-content: center;
+  }
+  /* App: the words at the top, the phone in hand at the foot, running off the bottom edge */
+  #app {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+  #app .app-photo {
+    margin-top: auto;
+  }
+  /* Agent: already stacked to fill the screen; held to exactly one */
+  #agent {
+    padding-top: calc(var(--hdr) + 20px);
+    padding-bottom: 12px;
+  }
+  /* Materials: the words, then the pattern down to the bottom edge */
+  #materials {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+  #materials .fin-copy {
+    flex: none;
+  }
+  #materials .fin-art {
+    display: block;
+    flex: 1 1 0;
+    min-height: 420px;
+  }
+  #materials .fin-art img {
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+  /* Contact: the words, then the ring, in the middle of the screen */
+  #contact {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}

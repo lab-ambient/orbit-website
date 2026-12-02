@@ -857,7 +857,6 @@ export default function Home() {
                 "A hand holding a phone open to ORBIT Health: last night's sleep, heart rate, blood oxygen, temperature, steps and your usual range.",
                 "一只手拿着手机，打开的是 ORBIT Health：昨晚的睡眠、心率、血氧、体温、步数和你的常态范围。",
               )}
-              loading="lazy"
             />
           </div>
         </section>
@@ -888,7 +887,6 @@ export default function Home() {
             <source media="(max-width: 960px), (max-aspect-ratio: 5/4)" srcSet={asset("finish/collage-tall")} />
             <img
               src={asset("finish/collage-wide")}
-              loading="lazy"
               alt={t(
                 "Twenty ORBIT bands laid out in rows, each in a different strap colour: silicone, woven, magnetic, ribbed and metal mesh straps with aluminium, titanium and ceramic modules.",
                 "二十只 ORBIT 一排排铺开，表带颜色各不相同：硅胶、编织、磁吸、波纹和金属网表带，配铝、钛和陶瓷模块。",
