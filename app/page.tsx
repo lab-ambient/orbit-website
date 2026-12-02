@@ -328,12 +328,6 @@ const SIDES: { key: string; name: [string, string]; open: Mod; marks: Mark[] }[]
     ],
   },
 ];
-// Finishes: the module finishes, shown under the heading as small renders (public/images/finish/sw-*.webp).
-const FIN_MODS = [
-  { k: "alu", name: ["Anodised aluminium", "阳极铝"] },
-  { k: "cw", name: ["White ceramic", "白陶瓷"] },
-  { k: "cb", name: ["Black ceramic", "黑陶瓷"] },
-] as const;
 // A card's modules as a configurator build.
 const cfgOf = (mods: readonly Mod[]): Cfg => ({
   pro: mods.includes("hpro"),
@@ -881,23 +875,13 @@ export default function Home() {
           </Agent>
         </section>
 
-        {/* 8 · It looks like yours: many finishes at once, worn and unrolled, seen from different sides (one
-            composite of renders from the 3D model). On a light paper ground. On wide screens the words sit in the picture's empty corner. */}
+        {/* 8 · It looks like yours: twenty bands in different strap colours and finishes, all from one camera, laid as an
+            even tilted pattern (renders from the 3D model). On a light paper ground. On wide screens the words sit in its empty corner. */}
         <section className="sec fin" id="materials" aria-labelledby="materials-title">
           <div className="fin-copy" data-reveal>
             <h2 className="t-xl" id="materials-title">
               {t("Make it look like yours.", "连样子，都是你的。")}
             </h2>
-            {/* the module finishes, shown rather than told: one module in each, rendered from the 3D model. Straps are
-                left out here: more strap materials are coming. */}
-            <div className="fin-items">
-              {FIN_MODS.map((o) => (
-                <figure key={o.k} className="fin-mod">
-                  <img src={asset(`finish/sw-${o.k}`)} alt="" />
-                  <figcaption>{t(o.name[0], o.name[1])}</figcaption>
-                </figure>
-              ))}
-            </div>
             <p className="fine">{t("More finishes are on the way. Concept materials, not final.", "更多外观还在路上。材料为概念，并非最终方案。")}</p>
           </div>
           <picture className="fin-art">
@@ -906,8 +890,8 @@ export default function Home() {
               src={asset("finish/collage-wide")}
               loading="lazy"
               alt={t(
-                "ORBIT bands in different finishes, some worn, some unrolled: ceramic and aluminium modules on woven and silicone straps.",
-                "不同外观的 ORBIT，有的合着，有的展开：陶瓷和铝的模块，配编织和硅胶表带。",
+                "Twenty ORBIT bands laid out in rows, each in a different strap colour: silicone, woven, magnetic, ribbed and metal mesh straps with aluminium, titanium and ceramic modules.",
+                "二十只 ORBIT 一排排铺开，表带颜色各不相同：硅胶、编织、磁吸、波纹和金属网表带，配铝、钛和陶瓷模块。",
               )}
             />
           </picture>

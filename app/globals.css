@@ -1370,11 +1370,11 @@ html[lang="zh-CN"] .lede {
 .fin-art {
   -webkit-mask-image:
     linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-    linear-gradient(to bottom, #000 78%, transparent);
+    linear-gradient(to bottom, #000 88%, transparent);
   -webkit-mask-composite: source-in;
   mask-image:
     linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-    linear-gradient(to bottom, #000 78%, transparent);
+    linear-gradient(to bottom, #000 88%, transparent);
   mask-composite: intersect;
 }
 .fin-copy {
@@ -1387,29 +1387,6 @@ html[lang="zh-CN"] .lede {
 }
 .fin-copy .t-xl {
   font-size: clamp(40px, 4.4vw, 76px);
-}
-/* the module finishes, each named under it */
-.fin-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px clamp(18px, 1.8vw, 28px);
-  margin-top: clamp(26px, 2.6vw, 40px);
-}
-.fin-items figure {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  margin: 0;
-}
-.fin-items figcaption {
-  font-size: 13px;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.fin-mod img {
-  width: auto;
-  height: 48px;
-  filter: drop-shadow(0 3px 4px rgba(31, 30, 27, 0.14));
 }
 .fin-copy .fine {
   margin: 16px 0 0;
@@ -1440,6 +1417,15 @@ html[lang="zh-CN"] .lede {
 @media (max-width: 960px), (max-aspect-ratio: 5/4) {
   .fin-art img {
     aspect-ratio: 4 / 5;
+  }
+  /* the tall picture is a pattern cut on every side, so it fades at the top too */
+  .fin-art {
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+      linear-gradient(to bottom, transparent, #000 12%, #000 80%, transparent);
+    mask-image:
+      linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+      linear-gradient(to bottom, transparent, #000 12%, #000 80%, transparent);
   }
 }
 
