@@ -1,7 +1,7 @@
 "use client";
 /*
-  The site's header, the same on every page: the logo, the main navigation (a menu on phones), the language
-  switch and "Get in touch". The page decides where the links go and how the header sits over what passes under
+  The site's header, the same on every page: the logo, the main navigation in the middle (a menu on phones),
+  ending in Build your ORBIT as a filled button, and at the right the language switch and "Get in touch". The page decides where the links go and how the header sits over what passes under
   it (the main page tints it to its sections; the Studio keeps it plain).
 */
 
@@ -25,14 +25,16 @@ export function Logo({ header = false }: { header?: boolean }) {
   );
 }
 
-export type NavItem = [href: string, en: string, cn: string];
+// a link; `cta` marks the one to stand out (Build your ORBIT), drawn as a filled button at the end of the links
+export type NavItem = [href: string, en: string, cn: string, cta?: true];
 
-// The main navigation, the same everywhere: Build (the page for putting an ORBIT together, the start of buying one),
-// our story, and the questions on the main page. `build` carries the build in hand; `home` is "" on the main page.
+// The main navigation, the same everywhere: our story, the questions on the main page, and Build your ORBIT (the
+// page for putting one together, the start of buying one). `build` carries the build in hand; `home` is "" on
+// the main page.
 export const siteNav = (build: string, home: string): NavItem[] => [
-  [build, "Build", "选配"],
   [`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/story/`, "Our Story", "我们的故事"],
   [`${home}#faq`, "FAQ", "常见问题"],
+  [build, "Build your ORBIT", "选配你的 ORBIT", true],
 ];
 
 export default function SiteHeader({
@@ -70,9 +72,10 @@ export default function SiteHeader({
         <Logo header />
       </a>
       <nav className="nav" aria-label={t("Main navigation", "主导航")}>
-        {nav.map(([href, en, cn]) => (
+        {nav.map(([href, en, cn, cta]) => (
           <a
             key={en}
+            className={cta ? "nav-cta" : undefined}
             href={href}
             aria-current={href === current ? "page" : undefined}
             onClick={(e) => {

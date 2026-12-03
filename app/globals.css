@@ -219,6 +219,7 @@ html[lang="zh-CN"] .lede {
 }
 .nav {
   display: flex;
+  align-items: center;
   gap: clamp(22px, 2.8vw, 44px);
   font-size: 14px;
   letter-spacing: -0.005em;
@@ -280,12 +281,56 @@ html[lang="zh-CN"] .lede {
   height: 12px;
   stroke-width: 2;
 }
+/* Build your ORBIT: the last of the links, the one filled button in the header, ink on the paper (paper over a
+   dark section) */
+.nav a.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #f5f2ec;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
+}
+.nav a.nav-cta:hover {
+  background: #3a3833;
+  color: #f5f2ec;
+}
+.header.on-dark:not(.open) .nav a.nav-cta {
+  background: #f5f2ec;
+  color: var(--ink);
+}
+.header.on-dark:not(.open) .nav a.nav-cta:hover {
+  background: #fff;
+}
 .menu {
   display: none;
 }
 @media (max-width: 860px) {
   .header {
     grid-template-columns: 1fr auto;
+  }
+  /* in the menu, Build your ORBIT is one more line, set apart only by its colour */
+  .nav a.nav-cta {
+    height: auto;
+    padding: 8px 0;
+    border-radius: 0;
+    background: none;
+    color: var(--accent, var(--ink));
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+  }
+  .nav a.nav-cta:hover {
+    background: none;
+    color: var(--ink);
   }
   .nav {
     position: absolute;
@@ -3832,17 +3877,34 @@ details p {
 }
 /* the shadows fall only once the middle picture is fully in place, softly from that moment; the moment it
    moves they're gone (Studio.tsx sets data-shade as it slides) */
+/* the shadows on the Build page, lighter than rendered (a filter, so it holds through the fades on opacity).
+   A shadow comes the way a real one does as a band is set down: soft and faint first, then sharpening as it
+   settles, the blur taking a little longer than the fade; it leaves at once */
+img.st-shade {
+  filter: blur(0) opacity(0.62);
+}
 .st-fixed .st-shade {
   opacity: 0;
+  filter: blur(14px) opacity(0.62);
 }
 .st-fixed[data-shade="on"] .st-shade {
   opacity: 1;
-  transition: opacity 0.35s ease-out;
+  filter: blur(0) opacity(0.62);
+  transition:
+    opacity 0.45s ease-out,
+    filter 0.75s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+@keyframes st-shade-in {
+  from {
+    opacity: 0;
+    filter: blur(14px) opacity(0.62);
+  }
 }
 /* and when the pictures come in afresh, only after the modules are fully there: fading in together, the
-   shadow would show through the half-faded modules */
+   shadow would show through the half-faded modules. Held at its start only (backwards): once done it lets go,
+   or it would keep overriding the shadow and stop the coming in above from ever playing */
 .st-stage img.st-shade {
-  animation: st-in 0.35s ease-out 0.4s both;
+  animation: st-shade-in 0.75s cubic-bezier(0.2, 0.6, 0.3, 1) 0.4s backwards;
 }
 .st-track {
   position: relative;
