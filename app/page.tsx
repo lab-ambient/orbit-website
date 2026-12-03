@@ -882,6 +882,10 @@ export default function Home() {
               {t("Make it look like yours.", "连样子，都是你的。")}
             </h2>
             <p className="fine">{t("More finishes are on the way. Concept materials, not final.", "更多外观还在路上。材料为概念，并非最终方案。")}</p>
+            {/* the Studio: a page of its own for trying every band and finish */}
+            <a className="more fin-more" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/studio/`}>
+              {t("Try them in the Studio", "到选配页试一试")}
+            </a>
           </div>
           <picture className="fin-art">
             <source media="(max-width: 960px), (max-aspect-ratio: 5/4)" srcSet={asset("finish/collage-tall")} />

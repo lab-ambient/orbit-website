@@ -68,12 +68,12 @@ const ghostMms = (g: Ghost | undefined, c: Data["configs"][string]) => {
 };
 
 // The band holds 7 places. Core and Health Pro take two, every other module one.
-const ROOM = 7;
-const MAX_BAT = 4;
-const used = (c: Cfg) => 2 + (c.pro ? 2 : 1) + c.bat + (c.rec ? 1 : 0) + (c.out ? 1 : 0);
-const fits = (c: Cfg) => used(c) <= ROOM;
+export const ROOM = 7;
+export const MAX_BAT = 4;
+export const used = (c: Cfg) => 2 + (c.pro ? 2 : 1) + c.bat + (c.rec ? 1 : 0) + (c.out ? 1 : 0);
+export const fits = (c: Cfg) => used(c) <= ROOM;
 // Functions come first: when one does not fit, batteries make room (at least one stays).
-const fitBat = (c: Cfg): Cfg => ({ ...c, bat: Math.max(1, Math.min(c.bat, ROOM - used({ ...c, bat: 0 }))) });
+export const fitBat = (c: Cfg): Cfg => ({ ...c, bat: Math.max(1, Math.min(c.bat, ROOM - used({ ...c, bat: 0 }))) });
 
 /*
   Estimates. Capacity comes from the 3D model (cell volume × ~70 mAh/cm³): a Battery module
@@ -85,11 +85,11 @@ const fitBat = (c: Cfg): Cfg => ({ ...c, bat: Math.max(1, Math.min(c.bat, ROOM -
 */
 const usable = (c: Cfg) => ((c.pro ? 33 : 23) + c.bat * 24.5) * 0.8;
 const idle = (c: Cfg) => 0.15 + (c.pro ? 0.05 : 0);
-const days = (c: Cfg) => Math.round(usable(c) / (idle(c) * 24));
-const recHours = (c: Cfg) => Math.max(1, Math.round(usable(c) / (3.5 + idle(c))));
-const gpsHours = (c: Cfg) => Math.max(1, Math.round(usable(c) / (17.5 + idle(c))));
+export const days = (c: Cfg) => Math.round(usable(c) / (idle(c) * 24));
+export const recHours = (c: Cfg) => Math.max(1, Math.round(usable(c) / (3.5 + idle(c))));
+export const gpsHours = (c: Cfg) => Math.max(1, Math.round(usable(c) / (17.5 + idle(c))));
 
-const NAME: Record<string, [string, string]> = {
+export const NAME: Record<string, [string, string]> = {
   core: ["Core", "Core"],
   health: ["Health", "Health"],
   hpro: ["Health Pro", "Health Pro"],
@@ -112,7 +112,7 @@ const DESC: Record<string, [string, string]> = {
   change the words. "Our pick" is our recommendation; there is no sales data to say what
   people choose most.
 */
-const COPY: Record<string, { head: [string, string]; line: [string, string] }> = {
+export const COPY: Record<string, { head: [string, string]; line: [string, string] }> = {
   h: {
     // Who it is for: a short badge and a line. [English, Chinese] pairs.
     head: ["Knows you by heart.", "把你记在心上。"],
@@ -186,11 +186,33 @@ const ICON: Record<string, React.ReactNode> = {
     </>
   ),
 };
-const Icon = ({ id }: { id: string }) => (
+export const Icon = ({ id }: { id: string }) => (
   <svg className={`cf-ico ${id}`} viewBox="0 0 16 16" aria-hidden="true">
     {ICON[id]}
   </svg>
 );
+// The band's places for a build, as the configurator's head draws them (no preview): the modules in band order,
+// the free places split between the two ends (or left out, once the modules are chosen). The Studio's Modules
+// button wears it.
+export const Places = ({ cfg, room = true }: { cfg: Cfg; room?: boolean }) => {
+  const free = room ? ROOM - used(cfg) : 0;
+  const blocks = Object.entries(D.configs[keyOf(cfg)].types)
+    .map(([mm, type]) => ({ mm: Number(mm), type }))
+    .sort((a, b) => a.mm - b.mm);
+  return (
+    <span className="cf-places" aria-hidden="true">
+      {Array.from({ length: Math.floor(free / 2) }, (_, i) => (
+        <i key={`l${i}`} className="free" />
+      ))}
+      {blocks.map((b) => (
+        <i key={b.mm} className={b.type} />
+      ))}
+      {Array.from({ length: free - Math.floor(free / 2) }, (_, i) => (
+        <i key={`r${i}`} className="free" />
+      ))}
+    </span>
+  );
+};
 // A battery with one bar per Battery module, so the tiers read as battery life at a glance.
 export const Cells = ({ n = MAX_BAT }: { n?: number }) => (
   <svg className="cf-cells" viewBox="0 0 23 12" aria-hidden="true">

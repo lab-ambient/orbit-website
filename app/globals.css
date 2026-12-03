@@ -3632,3 +3632,613 @@ details p {
     justify-content: center;
   }
 }
+
+/* the link from Materials to the Studio */
+.fin-copy .fin-more {
+  display: inline-block;
+  margin-top: 14px;
+}
+
+/* ---------- Studio: a page of its own for putting a band together (app/Studio.tsx) ----------
+   One column on the paper ground: a slim bar, the build in the middle, its name and what it is made of, three
+   choices as pills, and under them what the open choice offers. In Finish and Band the part being chosen slides
+   sideways past the part that stays, the way a watch studio does it. */
+/* the whole studio is one screen tall: the stage takes what the name and choices leave */
+.st {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100svh;
+  background: var(--paper);
+}
+.st-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--hdr);
+  padding: 0 var(--side);
+  background: rgba(245, 243, 238, 0.82);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  backdrop-filter: saturate(1.6) blur(18px);
+  box-shadow: 0 1px 0 rgba(31, 30, 27, 0.08);
+}
+.st-home img {
+  display: block;
+  height: 21px;
+  width: auto;
+}
+.st-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.st-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.st-lang {
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  color: var(--muted);
+}
+.st-lang:hover {
+  color: var(--ink);
+}
+.st-share {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 500;
+}
+.st-share:hover {
+  background: #3a3833;
+}
+.st-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 max(16px, env(safe-area-inset-bottom));
+}
+.st-main > * {
+  flex: none;
+}
+/* the stage: every picture in it is --w wide, as large as the stage allows */
+.st-main > .st-stage {
+  flex: 1 1 0;
+}
+.st-stage {
+  position: relative;
+  width: 100%;
+  min-height: 140px;
+  container-type: size;
+  --w: min(100cqw - 2 * var(--side), 100cqh * var(--ar), 980px);
+}
+.st-still,
+.st-car {
+  position: absolute;
+  inset: 0;
+}
+.st-still {
+  display: grid;
+  place-items: center;
+}
+.st-still img {
+  grid-area: 1 / 1;
+  width: var(--w);
+  animation: st-in 0.35s ease-out;
+}
+@keyframes st-in {
+  from {
+    opacity: 0;
+  }
+}
+/* the part that stays: its pictures stacked in one cell */
+.st-fixed {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  width: var(--w);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.st-fixed img {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ar);
+}
+.st-car.over .st-fixed {
+  z-index: 2;
+}
+/* the shadows fall only once the middle picture is fully in place, softly from that moment; the moment it
+   moves they're gone (Studio.tsx sets data-shade as it slides) */
+.st-fixed .st-shade {
+  opacity: 0;
+}
+.st-fixed[data-shade="on"] .st-shade {
+  opacity: 1;
+  transition: opacity 0.35s ease-out;
+}
+/* and when the pictures come in afresh, only after the modules are fully there: fading in together, the
+   shadow would show through the half-faded modules */
+.st-stage img.st-shade {
+  animation: st-in 0.35s ease-out 0.4s both;
+}
+.st-track {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 calc(50% - var(--w) / 2);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.st-track::-webkit-scrollbar {
+  display: none;
+}
+.st-track:focus-visible {
+  outline: none;
+}
+.st-item {
+  flex: none;
+  width: var(--w);
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+/* Studio.tsx scales each one by how far it is from the middle. The pictures are scaled, not the item:
+   the snap is worked out from the item's box, which must stay full size so a picture lands dead centre. */
+.st-item img {
+  transform: scale(var(--s, 1));
+  transform-origin: var(--o, 50% 50%);
+  will-change: transform;
+}
+/* a new set of pictures (another kind of band, another build) comes in softly */
+.st-item img,
+.st-fixed img {
+  animation: st-in 0.45s ease-out;
+}
+/* the stacked layers keep their order: a picture that is part faded (the shadow as it falls) would otherwise
+   be painted over the ones that aren't, whatever comes first */
+.st-item img,
+.st-fixed img,
+.st-still img {
+  position: relative;
+}
+.st-item[aria-selected="true"] {
+  cursor: default;
+}
+/* a picture and, over it, what it becomes away from the middle */
+.st-item {
+  display: grid;
+}
+.st-item img {
+  grid-area: 1 / 1;
+}
+.st-item .st-whole {
+  opacity: var(--away, 0);
+}
+.st-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ar);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.st-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border: 0;
+  border-radius: 50%;
+  /* frosted, so it reads over a band passing beneath it */
+  background: rgba(245, 243, 238, 0.78);
+  -webkit-backdrop-filter: saturate(1.6) blur(12px);
+  backdrop-filter: saturate(1.6) blur(12px);
+  box-shadow:
+    0 0 0 1px rgba(31, 30, 27, 0.08),
+    0 2px 8px rgba(31, 30, 27, 0.08);
+  transition:
+    background-color 0.2s ease-out,
+    opacity 0.2s ease-out;
+}
+.st-arrow:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.92);
+}
+.st-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.st-arrow.prev {
+  left: var(--side);
+}
+.st-arrow.next {
+  right: var(--side);
+}
+.st-arrow svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* touch screens swipe; the arrows are for a mouse */
+@media (hover: none) {
+  .st-arrow {
+    display: none;
+  }
+}
+.st-name {
+  max-width: 640px;
+  padding: 0 var(--side);
+  text-align: center;
+}
+.st-eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.st-name h1 {
+  margin: 6px 0 10px;
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.st-spec,
+.st-life {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+/* two tones: what you have put together reads first, how long it lasts second */
+.st-spec {
+  font-weight: 500;
+  color: #5c5951;
+  color: color-mix(in srgb, var(--ink) 30%, var(--muted));
+}
+.st-dot {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--muted);
+}
+.st-life {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.st-spec > span {
+  display: block;
+}
+.st-spec > .st-sep {
+  display: none;
+}
+/* a wide screen puts the build and its materials on one line, and gives the picture room above it */
+@media (min-width: 701px) {
+  .st-name {
+    max-width: 920px;
+  }
+  .st-spec > span,
+  .st-spec > .st-sep {
+    display: inline;
+  }
+  .st-main > .st-stage {
+    margin-top: clamp(20px, 4.5svh, 56px);
+  }
+}
+/* the three choices */
+.st-tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 22px;
+}
+.st-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(31, 30, 27, 0.055);
+  font-size: 15px;
+  font-weight: 500;
+  transition:
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
+}
+.st-tabs button:hover {
+  background: rgba(31, 30, 27, 0.1);
+}
+.st-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white);
+}
+.st-tabs svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.st-tabs svg .f {
+  fill: currentColor;
+  stroke: none;
+}
+/* The three icons are one set, drawn the way the band's places are: solid blocks 11px tall with 1.5px corners,
+   in the button's own colour, marks cut in the button's ground. Modules is the build itself (its free places
+   only while the modules are open), Material one module in two tones, Band a strap bent into an arc. */
+.st-tabs .cf-places,
+.st-ico {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 11px;
+  padding: 0;
+  background: none;
+}
+.st-tabs .cf-places i,
+.st-ico i {
+  display: block;
+  width: 5px;
+  height: 11px;
+  border-radius: 1.5px;
+  background-color: currentColor;
+  --dot: rgba(251, 250, 248, 0.92);
+}
+.st-tabs button[aria-pressed="true"] .cf-places i,
+.st-tabs button[aria-pressed="true"] .st-ico i {
+  --dot: var(--ink);
+}
+.st-tabs .cf-places i.core,
+.st-tabs .cf-places i.hpro {
+  width: 12px;
+}
+/* the modules' marks, smaller than on the configurator's tray */
+.st-tabs .cf-places i.core {
+  background-image:
+    radial-gradient(circle at 25% 50%, var(--dot) 0.7px, transparent 1.1px),
+    radial-gradient(circle at 75% 50%, var(--dot) 0.7px, transparent 1.1px);
+}
+.st-tabs .cf-places i.rec {
+  background-image: radial-gradient(circle at 50% 50%, var(--dot) 0.7px, transparent 1.1px);
+}
+.st-tabs .cf-places i.free {
+  background: none;
+  border: 1px solid currentColor;
+  opacity: 0.4;
+}
+/* Material: one module, a dark half and a light half across its face */
+.st-ico.fin i {
+  width: 12px;
+  background: linear-gradient(135deg, currentColor 50%, color-mix(in srgb, currentColor 38%, transparent) 50%);
+}
+/* Band: a length of strap bent into an arc, as it lies over a wrist */
+.st-ico.band i {
+  width: 22px;
+  border-radius: 0;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 11'%3E%3Cpath d='M2 9Q11 0.2 20 9' fill='none' stroke='black' stroke-width='3.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 11'%3E%3Cpath d='M2 9Q11 0.2 20 9' fill='none' stroke='black' stroke-width='3.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.st-panels {
+  display: grid;
+  width: 100%;
+  margin-top: 18px;
+  padding: 0 var(--side);
+}
+.st-panel {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 14px;
+  width: 100%;
+}
+.st-panel[inert] {
+  visibility: hidden;
+}
+.st-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+.st-kinds button {
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-size: 15px;
+  color: var(--muted);
+  transition:
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
+}
+.st-kinds button:hover {
+  color: var(--ink);
+}
+.st-kinds button[aria-selected="true"] {
+  background: rgba(31, 30, 27, 0.07);
+  color: var(--ink);
+  font-weight: 500;
+}
+.st-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  max-width: 520px;
+}
+.st-swatches button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%);
+  box-shadow: inset 0 0 0 1px rgba(31, 30, 27, 0.14);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 0.2s ease-out;
+}
+.st-swatches.big button {
+  width: 40px;
+  height: 40px;
+}
+.st-swatches button:hover {
+  outline-color: rgba(31, 30, 27, 0.25);
+}
+.st-swatches button[aria-checked="true"] {
+  outline-color: var(--ink);
+}
+.st-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+.st-mods {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  container-type: inline-size;
+}
+.st-mods .cf-tiles {
+  width: 100%;
+  max-width: 560px;
+}
+.st-mods .cf-tiles + .cf-tiles {
+  margin-top: 0;
+}
+/* compact tiles: one row of four, so the whole studio still fits a phone screen */
+.st-mods .cf-tile,
+.st-mods .cf-battery .cf-tile {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 0;
+  padding: 13px 14px;
+  font-size: 15px;
+}
+@container (max-width: 420px) {
+  .st-mods .cf-tiles,
+  .st-mods .cf-tiles:not(.cf-battery) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .st-mods .cf-tile,
+  .st-mods .cf-battery .cf-tile {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 4px 9px;
+    border-radius: 12px;
+    font-size: 13px;
+    text-align: center;
+  }
+}
+.st-fine {
+  margin: 18px 0 0;
+  padding: 0 var(--side);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .st-eyebrow {
+    display: none;
+  }
+  .st-name h1 {
+    margin: 0 0 6px;
+    font-size: 23px;
+  }
+  .st-spec {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .st-life {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+  .st-tabs {
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .st-tabs button {
+    gap: 7px;
+    height: 40px;
+    padding: 0 12px;
+  }
+  .st-panels {
+    margin-top: 14px;
+  }
+  .st-panel {
+    gap: 10px;
+  }
+  .st-kinds {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .st-kinds button {
+    padding: 6px 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .st-swatches {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .st-swatches button {
+    flex: none;
+    width: 24px;
+    height: 24px;
+  }
+  .st-swatches.big button {
+    width: 36px;
+    height: 36px;
+  }
+  .st-note {
+    font-size: 13px;
+  }
+  .st-fine {
+    margin-top: 12px;
+    font-size: 11px;
+  }
+}
+/* a short screen keeps the picture and the choices, and lets the small print go */
+@media (max-height: 620px) {
+  .st-fine {
+    display: none;
+  }
+}
