@@ -4516,10 +4516,11 @@ body:has(.st-dark) {
 .st-dark .cf-tile:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.1);
 }
+/* chosen: a lighter tile in a fine light hairline (a heavy ring reads coarse on the dark) */
 .st-dark .cf-tile[aria-pressed="true"],
 .st-dark .cf-tile[aria-pressed="true"]:hover {
-  background: #262522;
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 0 0 1px rgba(242, 239, 233, 0.5);
 }
 .st-dark .cf-tile:disabled {
   background: rgba(255, 255, 255, 0.025);
@@ -4571,5 +4572,40 @@ img.st-lit {
   }
   24% {
     opacity: 0.08;
+  }
+}
+/* the phone menu on the dark Build page: the same one sheet with the bar, in the page's own near-black */
+@media (max-width: 860px) {
+  .st-dark .header.open,
+  .st-dark .header.open .nav {
+    background: #121110;
+  }
+  .st-dark .header.open .nav {
+    color: #f2efe9;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.08),
+      0 18px 30px -18px rgba(0, 0, 0, 0.7);
+  }
+  .st-dark .header.open .nav a {
+    border-top-color: rgba(255, 255, 255, 0.1);
+  }
+  .st-dark .header.open .nav a:hover {
+    color: #fff;
+  }
+  .st-dark .header.open .nav a.nav-cta {
+    background: #f2efe9;
+    color: #121110;
+  }
+  .st-dark .header.open .nav a.nav-cta:hover {
+    background: #fff;
+  }
+  .st-dark .header.open .language {
+    color: rgba(245, 242, 236, 0.78);
+  }
+  .st-dark .header.open .official-logo {
+    filter: invert(1) brightness(1.6);
+  }
+  .st-dark .header.open .menu span {
+    background: #f5f2ec;
   }
 }
