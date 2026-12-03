@@ -1340,15 +1340,18 @@ html[lang="zh-CN"] .lede {
 }
 
 /* ---------- 9 · Finishes ---------- */
-/* one composite picture edge to edge on the paper ground (the bands carry their own soft shadows). Wide screens: the section is exactly one screen tall and
-   the picture covers it, held at its top (its top tenth is empty, for the site header) and a little right of centre
+/* one composite picture edge to edge on the paper ground (the bands carry their own soft shadows). Wide screens: the section is one screen tall (or the
+   picture's own height, if more) and the picture covers it, held at its top (its top tenth is empty, for the site header) and a little right of centre
    across, so a narrower screen loses more of the empty left than of the bands on the right, and a wider one a
    little of the bottom. The words sit in its empty
    left side (from 17% down, about a third wide, as composed). Narrower screens: words above, then the tall
-   version of the picture, which keeps nothing against its top edge. */
+   version of the picture, which keeps nothing against its top edge. Both pictures end in whole bands on open
+   paper (none cut by the foot), so the pattern runs on into the questions below with no fade and no edge. */
 .sec.fin {
   position: relative;
-  height: 100svh;
+  /* a screen tall, or as tall as the picture at full width if that is more, so its foot (open paper under the
+     last whole bands) is never cropped */
+  height: max(100svh, 100vw * 1720 / 2400);
   min-height: 560px;
   padding: 0;
   overflow: hidden;
@@ -1365,17 +1368,13 @@ html[lang="zh-CN"] .lede {
   object-fit: cover;
   object-position: 60% 0;
 }
-/* where the frame cuts a band (the sides and the foot), it fades into the paper instead of stopping hard; the
-   mask follows the crop at every screen size */
+/* where the frame cuts a band at the sides, it fades into the paper instead of stopping hard; the foot runs
+   straight on to the section below, uncut by any fade. The mask follows the crop at every screen size */
 .fin-art {
   -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-    linear-gradient(to bottom, #000 88%, transparent);
-  -webkit-mask-composite: source-in;
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
   mask-image:
-    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-    linear-gradient(to bottom, #000 88%, transparent);
-  mask-composite: intersect;
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
 }
 .fin-copy {
   position: absolute;
@@ -1404,7 +1403,7 @@ html[lang="zh-CN"] .lede {
   }
   .fin-art img {
     height: auto;
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 2400 / 1720;
   }
   .fin-copy {
     position: static;
@@ -1416,22 +1415,37 @@ html[lang="zh-CN"] .lede {
 }
 @media (max-width: 960px), (max-aspect-ratio: 5/4) {
   .fin-art img {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 2 / 3;
   }
-  /* the tall picture is a pattern cut on every side, so it fades at the top too */
+  /* the tall picture is a pattern cut on every side, so it fades at the top too (the foot, as above, does not) */
   .fin-art {
     -webkit-mask-image:
       linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-      linear-gradient(to bottom, transparent, #000 12%, #000 80%, transparent);
+      linear-gradient(to bottom, transparent, #000 12%);
+    -webkit-mask-composite: source-in;
     mask-image:
       linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-      linear-gradient(to bottom, transparent, #000 12%, #000 80%, transparent);
+      linear-gradient(to bottom, transparent, #000 12%);
+    mask-composite: intersect;
   }
 }
 
 /* ---------- 10 · FAQ ---------- */
 .faq.split {
   align-items: start;
+  /* the paper ground eases into the white of the contact section below, with no seam between them */
+  background: linear-gradient(to bottom, var(--paper) 45%, var(--white));
+}
+/* after the bands, whose picture already ends in open paper, the questions start without a second gap */
+.sec.fin + .faq {
+  padding-top: clamp(24px, 3vw, 48px);
+}
+/* so a jump to the questions (FAQ in the header) still lands them clear of the header, with the room the other
+   sections keep in their padding; on phones the section is a screen of its own and needs none */
+@media (min-width: 701px) {
+  .sec.fin + .faq {
+    scroll-margin-top: clamp(72px, 9vw, 128px);
+  }
 }
 .faq-list {
   text-align: left;
@@ -2160,6 +2174,12 @@ details p {
 }
 .cf-controls .cf-hours {
   margin-top: 8px;
+}
+/* on to the Studio with this build */
+.cf-studio {
+  display: inline-block;
+  margin-top: 10px;
+  white-space: nowrap;
 }
 /* a little more room between what it does and battery life than between tiles */
 .cf-tiles + .cf-tiles {
@@ -3623,7 +3643,7 @@ details p {
     height: 100%;
     aspect-ratio: auto;
     object-fit: cover;
-    object-position: 50% 0;
+    object-position: 50% 100%;
   }
   /* Contact: the words, then the ring, in the middle of the screen */
   #contact {
@@ -3651,61 +3671,59 @@ details p {
   height: 100svh;
   background: var(--paper);
 }
-.st-bar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  flex: none;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  height: var(--hdr);
-  padding: 0 var(--side);
-  background: rgba(245, 243, 238, 0.82);
-  -webkit-backdrop-filter: saturate(1.6) blur(18px);
-  backdrop-filter: saturate(1.6) blur(18px);
-  box-shadow: 0 1px 0 rgba(31, 30, 27, 0.08);
+/* the site's header (fixed, as on the main page) sits over the top; on this page without the rule under it */
+.st {
+  padding-top: var(--hdr);
 }
-.st-home img {
-  display: block;
-  height: 21px;
-  width: auto;
+.header.plain {
+  border-bottom-color: transparent;
 }
-.st-title {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+/* Our Story (app/Story.tsx): not written yet, a short note on the paper ground under the plain header */
+.story {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--hdr) + clamp(48px, 12vh, 140px)) var(--side) 80px;
+  background: var(--paper);
 }
-.st-actions {
-  justify-self: end;
+.story-main {
+  max-width: 640px;
+}
+.story-main h1 {
+  margin: 14px 0 18px;
+}
+.story-main p {
+  max-width: 34em;
+  color: var(--muted, inherit);
+}
+.story-links {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 32px;
 }
-.st-lang {
-  padding: 6px 10px;
-  border: 0;
-  background: none;
-  font-size: 14px;
-  color: var(--muted);
-}
-.st-lang:hover {
-  color: var(--ink);
-}
+/* Share: the build as a link, a small frosted button in the picture's top corner */
 .st-share {
+  position: absolute;
+  top: 12px;
+  right: var(--side);
+  z-index: 3;
   height: 32px;
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--white);
+  background: rgba(245, 243, 238, 0.78);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  backdrop-filter: saturate(1.6) blur(14px);
+  box-shadow: inset 0 0 0 1px rgba(31, 30, 27, 0.1);
+  color: var(--ink);
   font-size: 14px;
   font-weight: 500;
 }
 .st-share:hover {
-  background: #3a3833;
+  background: rgba(245, 243, 238, 0.95);
 }
 .st-main {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -3764,6 +3782,53 @@ details p {
 }
 .st-car.over .st-fixed {
   z-index: 2;
+}
+/* Modules: a hovered choice previewed on the band. The module it adds, drops or swaps is cut out of the module
+   layer and drawn dashed, as on the main page; the shadows are the build's without that module's. */
+/* Studio labels: smaller than the main page's, one line each (a preview's note sits beside its name) */
+.st-label {
+  font-size: 13px;
+}
+.st-label small {
+  display: inline;
+  margin: 0 0 0 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.st-label:not(.right) small {
+  margin: 0 8px 0 0;
+}
+/* the picture's own box, for the labels beside it (their leaders start on the modules) */
+.st-pics {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  width: var(--w);
+  aspect-ratio: var(--ar);
+  pointer-events: none;
+}
+.st-ghost {
+  position: relative;
+  grid-area: 1 / 1;
+  width: var(--w);
+  aspect-ratio: var(--ar);
+  overflow: visible;
+  animation: st-in 0.2s ease-out;
+}
+.st-ghost path {
+  /* as the main page's dashed modules look on screen: a hairline, short dashes, mostly paper inside */
+  fill: rgba(245, 243, 238, 0.72);
+  stroke: #8d887e;
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.st-boot .st-main {
+  visibility: hidden;
+}
+.st-boot * {
+  transition: none !important;
 }
 /* the shadows fall only once the middle picture is fully in place, softly from that moment; the moment it
    moves they're gone (Studio.tsx sets data-shade as it slides) */
@@ -3954,10 +4019,48 @@ details p {
   }
 }
 /* the three choices */
+.st-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+}
 .st-tabs {
   display: flex;
   gap: 8px;
-  margin-top: 22px;
+}
+/* a step back, a step on: round, lighter than the choices (a ring, no fill); at either end the spent one fades */
+.st-step {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: inset 0 0 0 1px rgba(31, 30, 27, 0.16);
+  color: var(--ink);
+  transition:
+    background-color 0.2s ease-out,
+    opacity 0.2s ease-out;
+}
+.st-step:hover:not(:disabled) {
+  background: rgba(31, 30, 27, 0.055);
+}
+.st-step:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+.st-step svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .st-tabs button {
   display: inline-flex;
@@ -4191,14 +4294,21 @@ details p {
     margin-top: 2px;
     font-size: 13px;
   }
-  .st-tabs {
+  .st-steps {
     gap: 6px;
     margin-top: 14px;
+  }
+  .st-tabs {
+    gap: 6px;
   }
   .st-tabs button {
     gap: 7px;
     height: 40px;
     padding: 0 12px;
+  }
+  .st-step {
+    width: 40px;
+    height: 40px;
   }
   .st-panels {
     margin-top: 14px;
@@ -4239,6 +4349,23 @@ details p {
 /* a short screen keeps the picture and the choices, and lets the small print go */
 @media (max-height: 620px) {
   .st-fine {
+    display: none;
+  }
+}
+
+/* Studio on a narrow phone: the steps on either side take the room of the names, so only the open choice is named
+   (the others show their icon); on the narrowest there is no room for the steps at all. */
+@media (max-width: 480px) {
+  .st-tabs button[aria-pressed="false"] .st-tab-name {
+    display: none;
+  }
+  .st-tabs button[aria-pressed="false"] {
+    min-width: 44px;
+    justify-content: center;
+  }
+}
+@media (max-width: 359px) {
+  .st-step {
     display: none;
   }
 }

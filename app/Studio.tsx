@@ -1,9 +1,12 @@
 "use client";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { COPY, Cells, Icon, MAX_BAT, NAME, Places, ROOM, days, used, fitBat, fits, gpsHours, recHours, type Cfg } from "./Configurator";
+import { COPY, Cells, DESC, Icon, MAX_BAT, NAME, Places, ROOM, days, used, fitBat, fits, ghostAt, gpsHours, previewOf, recHours, typesOf, type Cfg } from "./Configurator";
+import OUTLINES from "./studio-outlines.json";
+import SiteHeader, { siteNav } from "./SiteHeader";
 
 /*
-  ORBIT Studio: a page of its own for putting a band together, the way a watch studio works.
+  The Build page (once called the Studio): a page of its own for putting a band together, the way a watch studio
+  works, and where buying one will start.
   One picture in the middle, always the whole build; under it the build's name and what it is made of; at the
   foot three choices, one open at a time: Modules (what it does), Material (what the modules are made of) and Band
   (the strap, by kind, then colour).
@@ -101,7 +104,48 @@ const shadowSrc = (c: Cfg, k: Kind) => `${BASE}/images/studio/s/${keyOf(c)}-${k 
 // the modules whole, off the band (nothing of them hidden by the strap): a material to either side of the middle
 const freeSrc = (c: Cfg, f: Fin, k: Kind) => `${BASE}/images/studio/f/${keyOf(c)}-${f}-${k === "nato" ? "n" : "t"}.webp`;
 
+// Each module's outline in the pictures' frame (1000 × 690), by build and strap family, then by its place on the band.
+// Traced from the 3D model with the Studio's camera (a flat colour per module).
+const OUT = OUTLINES as Record<string, Record<string, string>>;
+// A preview in Modules: the module a choice adds, drops or swaps is cut out of the module layer and drawn dashed.
+const ghostPaths = (c: Cfg, k: Kind, g: Parameters<typeof ghostAt>[1]) =>
+  ghostAt(keyOf(c), g).map((mm) => OUT[`${keyOf(c)}-${k === "nato" ? "n" : "t"}`]?.[mm]).filter(Boolean) as string[];
+// the shadows of a build with the previewed modules taken off (they are dashed, so they throw none)
+const ghostShadowSrc = (c: Cfg, k: Kind, g: string) => `${BASE}/images/studio/s/${keyOf(c)}-${g}-${k === "nato" ? "n" : "t"}.webp`;
+// a label's width in its own type (13px, the page's face), measured once per text
+const widths = new Map<string, number>();
+let pen: CanvasRenderingContext2D | null = null;
+const textW = (s: string, weight: number) => {
+  const k = weight + s;
+  if (!widths.has(k)) {
+    pen ??= document.createElement("canvas").getContext("2d");
+    if (!pen) return s.length * 7.5;
+    pen.font = `${weight} 13px ${getComputedStyle(document.body).fontFamily}`;
+    widths.set(k, pen.measureText(s).width);
+  }
+  return widths.get(k)!;
+};
+// the module layer with those modules cut out of it: the band shows through where they were
+const cutMask = (paths: string[]) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 690' preserveAspectRatio='none'><path fill-rule='evenodd' d='M0 0H1000V690H0Z${paths.join("")}'/></svg>`,
+  )}")`;
+
+// an outline's points, and the one furthest along a direction (top: [0, -1]; outer edge: [±1, 0])
+const ptsOf = (d: string) => {
+  const n = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
+  return Array.from({ length: n.length / 2 }, (_, i) => [n[2 * i], n[2 * i + 1]]);
+};
+const most = (d: string, dx: number, dy: number) =>
+  ptsOf(d).reduce((a, b) => (b[0] * dx + b[1] * dy > a[0] * dx + a[1] * dy ? b : a));
+const topOf = (d: string) => most(d, 0, -1);
+
 type Tab = "mod" | "fin" | "band";
+// the choices in the order they are made
+const TABS: Tab[] = ["mod", "fin", "band"];
+const TAB_NAME: Record<Tab, T2> = { mod: ["Modules", "模块"], fin: ["Material", "材质"], band: ["Band", "表带"] };
+// the main navigation, as on the main page; Build is this page
+const NAV = siteNav(`${BASE}/build/`, `${BASE}/`);
 const DEF = { cfg: { pro: false, bat: 2, rec: true, out: false } as Cfg, fin: "alu" as Fin, kind: "sil" as Kind, col: "sage" };
 
 // A row of pictures that scrolls sideways and snaps; the one that settles in the middle is chosen. Fixed
@@ -268,7 +312,10 @@ export default function Studio() {
   const [col, setCol] = useState(DEF.col);
   const [tab, setTab] = useState<Tab>("band");
   const [copied, setCopied] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [ready, setReady] = useState(false);
+  // the choice under the pointer (or focus) in Modules: the build it would make is previewed
+  const [look, setLook] = useState<Cfg | null>(null);
 
   // language as on the main page; the build from the link, if it carries one
   useEffect(() => {
@@ -278,13 +325,17 @@ export default function Studio() {
     if (c) setCfg(c);
     const f = q.get("f") as Fin;
     if (FINS.some((x) => x.id === f)) setFin(f);
+    // a link may open it on a choice (the main page opens it on Modules)
+    const tb = q.get("t") as Tab;
+    if (tb === "mod" || tb === "fin" || tb === "band") setTab(tb);
     const [k, cl] = (q.get("s") || "").split("-");
     const K = KINDS.find((x) => x.id === k);
     if (K) {
       setKind(K.id);
       setCol(K.cols.includes(cl) ? cl : K.cols[0]);
     }
-    setReady(true);
+    // a frame later, once the choices above have been drawn without transitions (no pill sliding to its tab)
+    requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)));
   }, []);
   useEffect(() => {
     document.documentElement.lang = zh ? "zh-CN" : "en";
@@ -305,15 +356,21 @@ export default function Studio() {
   const band = bandSrc(cfg, kind, col);
   const mods = modSrc(cfg, fin, kind);
   const shadow = shadowSrc(cfg, kind);
-  const copy = COPY[`${cfg.pro ? "p" : "h"}${cfg.rec ? "r" : ""}${cfg.out ? "o" : ""}`];
+  // In Modules a hovered choice is previewed: the pictures show the build with the change in place, the module
+  // it touches dashed; the name and lines follow the build it would make.
+  const prev = tab === "mod" && look ? previewOf(cfg, look) : null;
+  const shown = prev?.cfg ?? cfg;
+  const ghosts = prev?.ghost ? ghostPaths(shown, kind, prev.ghost) : [];
+  const seen = (tab === "mod" && look) || cfg;
+  const copy = COPY[`${seen.pro ? "p" : "h"}${seen.rec ? "r" : ""}${seen.out ? "o" : ""}`];
   const finName = pick(FINS.find((x) => x.id === fin)!.name);
   const colName = pick(COLS[col].name);
   const bandName = zh ? `${colName}${K.name[1]}表带` : `${colName} ${K.name[0].toLowerCase()} band`;
   const modList = [
-    cfg.pro ? "Health Pro" : "Health",
-    ...(cfg.rec ? [pick(NAME.rec)] : []),
-    ...(cfg.out ? [pick(NAME.out)] : []),
-    zh ? `${cfg.bat} 块电池` : `${cfg.bat} ${cfg.bat > 1 ? "batteries" : "battery"}`,
+    seen.pro ? "Health Pro" : "Health",
+    ...(seen.rec ? [pick(NAME.rec)] : []),
+    ...(seen.out ? [pick(NAME.out)] : []),
+    zh ? `${seen.bat} 块电池` : `${seen.bat} ${seen.bat > 1 ? "batteries" : "battery"}`,
   ];
 
   const pickKind = (k: Kind) => {
@@ -321,7 +378,6 @@ export default function Studio() {
     setKind(k);
     if (!n.cols.includes(col)) setCol(n.cols[0]);
   };
-  const setFn = (c: Cfg) => setCfg(fitBat(c));
 
   const bandItems = useMemo(
     () => K.cols.map((c) => ({ id: c, src: bandSrc(cfg, kind, c), name: pick(COLS[c].name) })),
@@ -343,29 +399,165 @@ export default function Studio() {
   }, []);
 
   const hours = [
-    ...(cfg.rec ? [t(`${recHours(cfg)} h recording`, `录音约 ${recHours(cfg)} 小时`)] : []),
-    ...(cfg.out ? [t(`${gpsHours(cfg)} h GPS`, `定位约 ${gpsHours(cfg)} 小时`)] : []),
+    ...(seen.rec ? [t(`${recHours(seen)} h recording`, `录音约 ${recHours(seen)} 小时`)] : []),
+    ...(seen.out ? [t(`${gpsHours(seen)} h GPS`, `定位约 ${gpsHours(seen)} 小时`)] : []),
   ];
+  // a choice in Modules previews on hover or focus and is made on click (a tap clears its own preview)
+  const lookAt = (next: Cfg) => ({
+    onMouseEnter: () => setLook(next),
+    onMouseLeave: () => setLook(null),
+    onFocus: () => setLook(next),
+    onBlur: () => setLook(null),
+  });
+  const choose = (next: Cfg) => {
+    setLook(null);
+    setCfg(next);
+  };
+  /*
+    Labels in Modules, as on the main page: one per kind of module on each side ("Battery ×2"), plus the previewed
+    module on its own, dashed and marked + or −. Leaders rise from the top of a module, then run out to a column
+    beside the picture; outer modules get the lower labels, so leaders never cross. Only where there is room
+    beside the picture for them (not on a phone, where the name lists what it does).
+  */
+  const pics = useRef<HTMLDivElement>(null);
+  const [geo, setGeo] = useState({ s: 0, l: 0, r: 0, up: 0 });
+  useLayoutEffect(() => {
+    const el = pics.current;
+    if (!el) return;
+    const measure = () => {
+      const a = el.getBoundingClientRect(), bar = document.querySelector(".header")?.getBoundingClientRect().bottom ?? 0;
+      // up: how far above the picture a label may sit (to just under the bar)
+      setGeo({ s: a.width / 1000, l: Math.round(a.left), r: Math.round(document.documentElement.clientWidth - a.right), up: Math.round(a.top - bar - 10) });
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener("resize", measure);
+    measure();
+    return () => (ro.disconnect(), window.removeEventListener("resize", measure));
+  }, [tab]);
+  const labels = useMemo(() => {
+    const { s, l, r } = geo;
+    if (tab !== "mod" || !s || l < 150 || r < 150) return [];
+    const key = keyOf(shown), lines = OUT[`${key}-${kind === "nato" ? "n" : "t"}`];
+    if (!lines) return [];
+    const gs = new Set(prev?.ghost ? ghostAt(key, prev.ghost) : []);
+    // the two sides split at the middle of the chain of modules
+    const xs = Object.values(lines).map((d) => topOf(d)[0]);
+    const CX = (Math.min(...xs) + Math.max(...xs)) / 2;
+    type G = { key: string; name: string; mms: string[]; ghost: boolean; right: boolean };
+    const groups: Record<string, G> = {};
+    for (const [mm, type] of Object.entries(typesOf(key))) {
+      if (!lines[mm]) continue;
+      const ghost = gs.has(Number(mm)), right = topOf(lines[mm])[0] > CX;
+      const k = ghost ? "ghost" : `${type}-${right}`;
+      if (!groups[k]) groups[k] = { key: k, name: pick(NAME[type]), mms: [], ghost, right };
+      groups[k].mms.push(mm);
+    }
+    const sign = prev?.mode === "add" ? "+ " : prev?.mode === "remove" ? "− " : "";
+    // what the previewed module brings (or takes away), under its name
+    const desc: string[] = [];
+    if (prev?.mode && gs.size) {
+      const type = typesOf(key)[[...gs][0]];
+      if (type === "bat") {
+        const n = prev.mode === "add" ? days(prev.cfg) - days(cfg) : days(cfg) - days({ ...cfg, bat: cfg.bat - gs.size });
+        desc.push(prev.mode === "add" ? t(`About ${n} more days.`, `多用约 ${n} 天。`) : t(`About ${n} fewer days.`, `少用约 ${n} 天。`));
+      } else if (prev.mode !== "remove" && DESC[type]) desc.push(pick(DESC[type]));
+      if (prev.trimmed) desc.push(t("One battery fewer, to make room.", "为腾出位置，少一块电池。"));
+    }
+    const placed = Object.values(groups).map((g) => {
+      // the group's outermost module
+      const mm = g.mms.reduce((a, b) => (Math.abs(topOf(lines[b])[0] - CX) > Math.abs(topOf(lines[a])[0] - CX) ? b : a));
+      return {
+        ...g,
+        text: (g.ghost ? sign : "") + g.name + (g.mms.length > 1 ? ` ×${g.mms.length}` : ""),
+        notes: g.ghost ? desc : [],
+        desc: "",
+        line: lines[mm],
+        dist: Math.abs(topOf(lines[mm])[0] - CX),
+      };
+    });
+    // a crowded side hands its innermost label to the other (its leader runs over the middle, above the rest)
+    for (;;) {
+      const R = placed.filter((p) => p.right), L = placed.filter((p) => !p.right);
+      const [from, to] = R.length - L.length >= 2 ? [R, L] : L.length - R.length >= 2 ? [L, R] : [null, null];
+      if (!from || !to?.length) break;
+      from.reduce((a, b) => (b.dist < a.dist ? b : a)).right = !from[0].right;
+    }
+    /*
+      The pictures leave little room above the modules, so: the outermost module on a side is labelled straight out
+      from its outer edge; the others rise from their tops to lanes above it, stacked upward, each lane clear of the
+      modules further out. Lanes close up a little (never under 15px apart) to stay under the bar.
+    */
+    const out: { key: string; text: string; desc: string; ghost: boolean; right: boolean; d: string; ty: number; col: number }[] = [];
+    for (const right of [false, true]) {
+      const side = placed.filter((p) => p.right === right).sort((a, b) => b.dist - a.dist);
+      if (!side.length) continue;
+      const W = 1000 * s, dir = right ? 1 : -1;
+      const edge = most(side[0].line, dir, 0);
+      const ex = edge[0] * s, ey = edge[1] * s;
+      // a column out past the outermost module, but never so far that the side's widest label leaves the screen
+      // (measured in the labels' own type); a preview's note goes if even that can't fit
+      const room = W + r;
+      const est = (p: (typeof side)[number]) => textW(p.text, 500) + (p.desc ? 8 + textW(p.desc, 400) : 0) + 4;
+      // clear of the screen's edge by a gutter
+      const fitsAt = (w: number) => (right ? ex + 24 + w <= room - 24 : ex - 24 - w >= 24 - l);
+      // both notes, else the last (a battery given up to make room matters more than what the module does), else none
+      for (const pickN of [(n: string[]) => n, (n: string[]) => n.slice(-1), () => []]) {
+        side.forEach((p) => (p.desc = pickN(p.notes).join(" ")));
+        if (side.every((p) => fitsAt(est(p)))) break;
+      }
+      const wide = Math.max(...side.map((p) => est(p)));
+      const col = right ? Math.max(Math.min(ex + 48, W + r - 24 - wide), ex + 16) : Math.min(Math.max(ex - 48, wide + 24 - l), ex - 16);
+      for (const gap of [21, 19, 17, 15]) {
+        const rows: typeof out = [];
+        let last = ey, clear = Infinity;
+        side.forEach((p, i) => {
+          const tp = topOf(p.line), tx = tp[0] * s, tyTop = tp[1] * s - 3;
+          if (i === 0) {
+            rows.push({ ...p, d: `M${ex + 3 * dir},${ey}H${col}`, ty: ey, col });
+          } else {
+            const ty = Math.min(tyTop - 9, last - gap, clear - 6);
+            rows.push({ ...p, d: `M${tx},${tyTop}V${ty}H${col}`, ty, col });
+            last = ty;
+          }
+          clear = Math.min(clear, tyTop);
+        });
+        if (Math.min(...rows.map((q) => q.ty)) >= -geo.up - 0.5 || gap === 15) {
+          out.push(...rows);
+          break;
+        }
+      }
+    }
+    return out;
+    // pick and t follow zh
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [geo, tab, shown, kind, prev?.ghost, prev?.mode, cfg, zh]);
+
+  // warm the pictures every choice in Modules can preview or lead to
+  useEffect(() => {
+    if (tab !== "mod") return;
+    const all = [fitBat({ ...cfg, pro: !cfg.pro }), fitBat({ ...cfg, rec: !cfg.rec }), fitBat({ ...cfg, out: !cfg.out })];
+    for (let b = 1; b <= MAX_BAT; b++) if (fits({ ...cfg, bat: b })) all.push({ ...cfg, bat: b });
+    for (const n of all) {
+      const p = previewOf(cfg, n);
+      for (const u of [bandSrc(n, kind, col), modSrc(n, fin, kind), shadowSrc(n, kind)]) new Image().src = u;
+      if (p?.ghost) for (const u of [bandSrc(p.cfg, kind, col), modSrc(p.cfg, fin, kind), ghostShadowSrc(p.cfg, kind, p.ghost)]) new Image().src = u;
+    }
+  }, [tab, cfg, fin, kind, col]);
 
   return (
-    <div className="st" style={{ "--ar": ASPECT } as React.CSSProperties}>
-      <header className="st-bar">
-        <a className="st-home" href={`${BASE}/`} aria-label={t("ORBIT home", "ORBIT 首页")}>
-          <img src={`${BASE}/brand/orbit-logo-header.svg`} alt="ORBIT" width="130" height="40" />
-        </a>
-        <span className="st-title">{t("Studio", "选配")}</span>
-        <div className="st-actions">
-          <button type="button" className="st-lang" onClick={toggleLang} aria-label={t("Switch to Chinese", "切换到英文")}>
-            {zh ? "EN" : "中文"}
-          </button>
-          <button type="button" className="st-share" onClick={share}>
-            {copied ? t("Link copied", "已复制链接") : t("Share", "分享")}
-          </button>
-        </div>
-      </header>
+    // until the link's choices are read, nothing of the defaults shows (no other build or tab flashing past)
+    <div className={"st" + (ready ? "" : " st-boot")} style={{ "--ar": ASPECT } as React.CSSProperties}>
+      {/* the site's own header, as on the main page (its links lead back there), without the rule under it */}
+      <SiteHeader zh={zh} onLang={toggleLang} nav={NAV} menu={menu} setMenu={setMenu} home={`${BASE}/`} contact={`${BASE}/#contact`}
+        current={`${BASE}/build/`} className="plain" />
 
       <main className="st-main">
         {/* the build, always whole; in Material and Band the part being chosen slides past the part that stays */}
+        {/* this build as a link to send: in the picture's corner, the header being the site's */}
+        <button type="button" className="st-share" onClick={share}>
+          {copied ? t("Link copied", "已复制链接") : t("Share", "分享")}
+        </button>
         <div className="st-stage" role="img" aria-label={`ORBIT · ${modList.join(", ")} · ${finName} · ${bandName}`}>
           {tab === "band" ? (
             <Carousel key="band" items={bandItems} sel={col} onSel={setCol} fixed={[mods]} fixedOver shade={shadow} label={t("Band colour", "表带颜色")} />
@@ -373,9 +565,46 @@ export default function Studio() {
             <Carousel key="fin" items={finItems} sel={fin} onSel={(f) => setFin(f as Fin)} fixed={[band]} fixedOver={false} shade={shadow} label={t("Module material", "模块材质")} />
           ) : (
             <div className="st-still">
-              <img key={band} src={band} alt="" />
-              <img key={shadow} className="st-shade" src={shadow} alt="" />
-              <img key={mods} src={mods} alt="" />
+              {/* a preview swaps the pictures in place (no fade), shadows included: those of the previewed module are left out,
+                  as it is only dashed, and come with it once it is chosen */}
+              <img src={bandSrc(shown, kind, col)} alt="" />
+              <img className="st-shade" src={prev?.ghost ? ghostShadowSrc(shown, kind, prev.ghost) : shadowSrc(shown, kind)} alt="" />
+              <img src={modSrc(shown, fin, kind)} alt="" style={ghosts.length ? { WebkitMaskImage: cutMask(ghosts), maskImage: cutMask(ghosts) } : undefined} />
+              <div className="st-pics" ref={pics}>
+                {labels.length > 0 && (
+                  <div className="cf-labels" aria-hidden="true">
+                    <svg>
+                      {labels.map((l) => (
+                        <path key={l.key} className={l.ghost ? "ghost" : ""} d={l.d} />
+                      ))}
+                    </svg>
+                    {labels.map((l) => (
+                      <span key={l.key} className={`cf-label st-label${l.right ? " right" : ""}${l.ghost ? " ghost" : ""}`}
+                        style={l.right ? { left: l.col + 8, top: l.ty } : { right: `calc(100% - ${l.col - 8}px)`, top: l.ty }}>
+                        {/* what the previewed module brings, on the same line: there is room beside, not above */}
+                        {l.right ? (
+                          <>
+                            {l.text}
+                            {l.desc && <small>{l.desc}</small>}
+                          </>
+                        ) : (
+                          <>
+                            {l.desc && <small>{l.desc}</small>}
+                            {l.text}
+                          </>
+                        )}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {ghosts.length > 0 && (
+                <svg className="st-ghost" key={`${keyOf(shown)}-${prev?.ghost}`} viewBox="0 0 1000 690" preserveAspectRatio="none" aria-hidden="true">
+                  {ghosts.map((d) => (
+                    <path key={d} d={d} />
+                  ))}
+                </svg>
+              )}
             </div>
           )}
         </div>
@@ -402,21 +631,28 @@ export default function Studio() {
           </p>
         </div>
 
-        <nav className="st-tabs" aria-label={t("Choose", "选择")}>
-          {(
-            [
-              ["mod", ["Modules", "模块"]],
-              ["fin", ["Material", "材质"]],
-              ["band", ["Band", "表带"]],
-            ] as [Tab, T2][]
-          ).map(([id, name]) => (
-            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>
-              {/* Modules carries the band's places, live, so how full it is stays in view under every choice */}
-              {id === "mod" ? <Places cfg={cfg} room={tab === "mod"} /> : <span className={`st-ico ${id}`} aria-hidden="true"><i /></span>}
-              {pick(name)}
-            </button>
-          ))}
-        </nav>
+        {/* the three choices in order, with a step back and a step on either side, so it reads as steps to take */}
+        <div className="st-steps">
+          <button type="button" className="st-step" disabled={TABS.indexOf(tab) === 0}
+            aria-label={TABS.indexOf(tab) > 0 ? t(`Back: ${TAB_NAME[TABS[TABS.indexOf(tab) - 1]][0]}`, `上一步：${TAB_NAME[TABS[TABS.indexOf(tab) - 1]][1]}`) : undefined}
+            onClick={() => TABS.indexOf(tab) > 0 && setTab(TABS[TABS.indexOf(tab) - 1])}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
+          </button>
+          <nav className="st-tabs" aria-label={t("Choose", "选择")}>
+            {TABS.map((id) => (
+              <button key={id} type="button" aria-pressed={tab === id} aria-label={pick(TAB_NAME[id])} onClick={() => setTab(id)}>
+                {/* Modules carries the band's places, live, so how full it is stays in view under every choice */}
+                {id === "mod" ? <Places cfg={cfg} room={tab === "mod"} /> : <span className={`st-ico ${id}`} aria-hidden="true"><i /></span>}
+                <span className="st-tab-name">{pick(TAB_NAME[id])}</span>
+              </button>
+            ))}
+          </nav>
+          <button type="button" className="st-step" disabled={TABS.indexOf(tab) === TABS.length - 1}
+            aria-label={TABS.indexOf(tab) < TABS.length - 1 ? t(`Next: ${TAB_NAME[TABS[TABS.indexOf(tab) + 1]][0]}`, `下一步：${TAB_NAME[TABS[TABS.indexOf(tab) + 1]][1]}`) : undefined}
+            onClick={() => TABS.indexOf(tab) < TABS.length - 1 && setTab(TABS[TABS.indexOf(tab) + 1])}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+          </button>
+        </div>
         {/* what the open choice offers */}
         {/* all three stay laid out in one cell, so the stage keeps its height whichever is open */}
         <div className="st-panels">
@@ -450,13 +686,13 @@ export default function Studio() {
             <div className="st-mods">
               <div className="cf-tiles" role="group" aria-label={t("What it does", "它能做什么")}>
                 {[false, true].map((pro) => (
-                  <button key={String(pro)} type="button" className="cf-tile" aria-pressed={cfg.pro === pro} onClick={() => setFn({ ...cfg, pro })}>
+                  <button key={String(pro)} type="button" className="cf-tile" aria-pressed={cfg.pro === pro} {...lookAt(fitBat({ ...cfg, pro }))} onClick={() => choose(fitBat({ ...cfg, pro }))}>
                     <Icon id={pro ? "hpro" : "health"} />
                     <span>{pro ? "Health Pro" : "Health"}</span>
                   </button>
                 ))}
                 {(["rec", "out"] as const).map((id) => (
-                  <button key={id} type="button" className="cf-tile" aria-pressed={cfg[id]} onClick={() => setFn({ ...cfg, [id]: !cfg[id] })}>
+                  <button key={id} type="button" className="cf-tile" aria-pressed={cfg[id]} {...lookAt(fitBat({ ...cfg, [id]: !cfg[id] }))} onClick={() => choose(fitBat({ ...cfg, [id]: !cfg[id] }))}>
                     <Icon id={id} />
                     <span>{pick(NAME[id])}</span>
                   </button>
@@ -468,7 +704,7 @@ export default function Studio() {
                   const ok = fits(next);
                   return (
                     <button key={bat} type="button" className="cf-tile" aria-pressed={cfg.bat === bat} disabled={!ok}
-                      title={ok ? undefined : t("No room left on the band", "表带上放不下了")} onClick={() => ok && setCfg(next)}>
+                      title={ok ? undefined : t("No room left on the band", "表带上放不下了")} {...(ok ? lookAt(next) : {})} onClick={() => ok && choose(next)}>
                       <Cells n={bat} />
                       <span>{t(`${days(next)} days`, `${days(next)} 天`)}</span>
                     </button>

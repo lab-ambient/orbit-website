@@ -38,8 +38,8 @@ type Data = {
 const D = DATA as unknown as Data;
 
 export type Cfg = { pro: boolean; bat: number; rec: boolean; out: boolean };
-type Ghost = "rec" | "out" | "bat" | "bat2" | "bat3" | "health";
-type Preview = { cfg: Cfg; ghost?: Ghost; mode?: "add" | "remove" | "swap"; trimmed?: boolean };
+export type Ghost = "rec" | "out" | "bat" | "bat2" | "bat3" | "health";
+export type Preview = { cfg: Cfg; ghost?: Ghost; mode?: "add" | "remove" | "swap"; trimmed?: boolean };
 // A build's name, [English, Chinese] (the "Your day" cards use it too, after their line).
 export const nameOf = (c: Cfg) => COPY[`${c.pro ? "p" : "h"}${c.rec ? "r" : ""}${c.out ? "o" : ""}`].head;
 // The corner mark a tile shows on hover: what choosing it does to the band.
@@ -65,6 +65,27 @@ const src = (k: string, g?: Ghost) =>
 const ghostMms = (g: Ghost | undefined, c: Data["configs"][string]) => {
   const mm = g && c.ghosts[g] ? c.ghosts[g].mm : [];
   return new Set(Array.isArray(mm) ? mm : [mm]);
+};
+// The module places a preview draws dashed, on a given build (the Studio draws them on its own pictures).
+export const ghostAt = (key: string, g?: Ghost) => [...ghostMms(g, D.configs[key])];
+// Which module sits in each place of a build, place by place.
+export const typesOf = (key: string) => D.configs[key].types;
+
+// What choosing `next` does to the build `cfg`, and its preview: added modules show dashed on the build they lead
+// to, removed ones on this one; Health and Health Pro swap in place.
+export const previewOf = (cfg: Cfg, next: Cfg): Preview | null => {
+  if (keyOf(next) === keyOf(cfg)) return null;
+  const trimmed = next.bat < cfg.bat && (next.pro !== cfg.pro || next.rec !== cfg.rec || next.out !== cfg.out);
+  if (next.pro !== cfg.pro) return { cfg: next, ghost: "health", mode: "swap", trimmed };
+  if (next.rec !== cfg.rec)
+    return next.rec ? { cfg: next, ghost: "rec", mode: "add", trimmed } : { cfg, ghost: "rec", mode: "remove" };
+  if (next.out !== cfg.out)
+    return next.out ? { cfg: next, ghost: "out", mode: "add", trimmed } : { cfg, ghost: "out", mode: "remove" };
+  const d = next.bat - cfg.bat;
+  const batGhost = (k: number) => (k === 1 ? "bat" : (`bat${k}` as Ghost));
+  if (d > 0) return { cfg: next, ghost: batGhost(d), mode: "add" };
+  if (d < 0) return { cfg, ghost: batGhost(-d), mode: "remove" };
+  return { cfg: next };
 };
 
 // The band holds 7 places. Core and Health Pro take two, every other module one.
@@ -99,7 +120,7 @@ export const NAME: Record<string, [string, string]> = {
 };
 
 // One line for the module being previewed, shown under its label.
-const DESC: Record<string, [string, string]> = {
+export const DESC: Record<string, [string, string]> = {
   health: ["Sleep, heart rate, blood oxygen.", "睡眠、心率、血氧。"],
   hpro: ["Adds ECG and stress.", "加入心电和压力。"],
   rec: ["Two mics. Hold Core to record.", "两颗麦克风，按住 Core 录音。"],
@@ -227,7 +248,11 @@ export const Cells = ({ n = MAX_BAT }: { n?: number }) => (
 
 // What the film shows once the build is folded away: its name, battery life in days and its modules' types in
 // band order ("core", "hpro", "health", "rec", "out", "bat").
-export type BuildSummary = { name: string; days: number; blocks: string[] };
+export type BuildSummary = { name: string; days: number; blocks: string[]; cfg: Cfg };
+// The Build page (app/Studio.tsx), opened on its Modules with a build: aluminium modules on the sand woven band, the look the main page
+// starts from, so a link from here lands on the same band.
+export const studioHref = (c: Cfg = { pro: false, bat: 1, rec: false, out: false }) =>
+  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/build/?b=${keyOf(c)}&f=alu&s=nato-sand&t=mod`;
 
 // preset: a build to start from (a "Your day" card's), applied each time its n changes.
 export default function Configurator({
@@ -314,21 +339,7 @@ export default function Configurator({
   }, [top.ready, layers.length]);
 
   // What each choice would do, and its preview.
-  const previewFor = (next: Cfg): Preview | null => {
-    if (keyOf(next) === keyOf(cfg)) return null;
-    const trimmed = next.bat < cfg.bat && (next.pro !== cfg.pro || next.rec !== cfg.rec || next.out !== cfg.out);
-    if (next.pro !== cfg.pro) return { cfg: next, ghost: "health", mode: "swap", trimmed };
-    if (next.rec !== cfg.rec)
-      return next.rec ? { cfg: next, ghost: "rec", mode: "add", trimmed } : { cfg, ghost: "rec", mode: "remove" };
-    if (next.out !== cfg.out)
-      return next.out ? { cfg: next, ghost: "out", mode: "add", trimmed } : { cfg, ghost: "out", mode: "remove" };
-    // Batteries added show dashed on the build they lead to; batteries removed, on this one.
-    const d = next.bat - cfg.bat;
-    const batGhost = (k: number) => (k === 1 ? "bat" : (`bat${k}` as Ghost));
-    if (d > 0) return { cfg: next, ghost: batGhost(d), mode: "add" };
-    if (d < 0) return { cfg, ghost: batGhost(-d), mode: "remove" };
-    return { cfg: next };
-  };
+  const previewFor = (next: Cfg): Preview | null => previewOf(cfg, next);
   const nextFor = useMemo(
     () => ({
       pro: (pro: boolean) => fitBat({ ...cfg, pro }),
@@ -469,7 +480,7 @@ export default function Configurator({
     const blocks = Object.entries(D.configs[keyOf(cfg)].types)
       .sort((a, b) => Number(a[0]) - Number(b[0]))
       .map(([, type]) => type);
-    onChange?.({ name: copyHead.replace(/[.。]$/, ""), days: days(cfg), blocks });
+    onChange?.({ name: copyHead.replace(/[.。]$/, ""), days: days(cfg), blocks, cfg });
   }, [cfg, copyHead, onChange]);
   // Hours of recording and GPS on a charge, shown under the battery tiers when those modules are on.
   const hours = [
@@ -652,6 +663,10 @@ export default function Configurator({
             .join(" · ")
             .replace(/^./, (c) => c.toUpperCase()) || "\u00a0"}
         </p>
+        {/* on to the Build page with this build, to choose its material and band */}
+        <a className="more cf-studio" href={studioHref(cfg)}>
+          {t("Pick its material and band", "挑选材质和表带")}
+        </a>
       </div>
 
       {/* the fine print: under the band on wide screens */}

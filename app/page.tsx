@@ -1,37 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Bridge from "./Bridge";
-import Configurator, { nameOf, type BuildSummary, type Cfg } from "./Configurator";
+import Configurator, { nameOf, studioHref, type BuildSummary, type Cfg } from "./Configurator";
 import Health from "./Health";
 import Agent from "./Agent";
+import SiteHeader, { Arrow, Logo, siteNav } from "./SiteHeader";
 const asset = (name: string) =>
   `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/${name}.webp`;
-function Arrow({ diagonal = false }: { diagonal?: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      width="19"
-      height="19"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-    >
-      <path d={diagonal ? "M5 19 19 5M5 5h14v14" : "M4 12h16m-6-6 6 6-6 6"} />
-    </svg>
-  );
-}
-function Logo({ header = false }: { header?: boolean }) {
-  return (
-    <img
-      className="official-logo"
-      src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/brand/${header ? "orbit-logo-header" : "orbit-logo"}.svg`}
-      alt="ORBIT"
-      width={header ? 130 : 136}
-      height="40"
-    />
-  );
-}
 // Text in phrases: each run up to a comma, enumeration mark or full stop is kept on one line where it fits,
 // so a narrow screen breaks lines at the punctuation rather than mid-phrase (see .phr).
 function Phrases({ text }: { text: string }) {
@@ -530,52 +505,24 @@ export default function Home() {
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
-  const nav: [string, string, string][] = [
-    ["#system", "Build", "组合"],
-    ["#health", "Health", "健康"],
-    ["#sensing", "Sensing", "传感"],
-    ["#app", "App", "App"],
-    ["#agent", "Agent", "智能体"],
-    ["#materials", "Materials", "材质"],
-  ];
+  // the main navigation: Build (opened on the build as it stands), our story, the questions further down
+  const nav = siteNav(studioHref(summary?.cfg), "");
   return (
     <>
       <a className="skip" href="#main">
         {t("Skip to content", "跳至正文")}
       </a>
-      <header
-        className={"header" + (menu ? " open" : "") + (hdr.top ? " on-hero" : "") + (hdr.dark && !hdr.top ? " on-dark" : "")}
+      <SiteHeader
+        zh={zh}
+        onLang={toggle}
+        nav={nav}
+        menu={menu}
+        setMenu={setMenu}
+        home="#"
+        contact="#contact"
+        className={(hdr.top ? "on-hero" : "") + (hdr.dark && !hdr.top ? " on-dark" : "")}
         style={{ "--hdr-bg": hdr.bg } as React.CSSProperties}
-      >
-        <a className="brand" href="#" aria-label="ORBIT home">
-          <Logo header />
-        </a>
-        <nav className="nav" aria-label={t("Main navigation", "主导航")}>
-          {nav.map(([href, en, cn]) => (
-            <a key={href} href={href} onClick={href === "#system" ? openBuild : () => setMenu(false)}>
-              {t(en, cn)}
-            </a>
-          ))}
-        </nav>
-        <div className="header-actions">
-          <button className="language" onClick={toggle} aria-label={t("Switch to Chinese", "切换到英文")}>
-            {zh ? "EN" : "中文"}
-          </button>
-          <a className="contact-small" href="#contact">
-            {t("Get in touch", "联系团队")}
-            <Arrow diagonal />
-          </a>
-          <button
-            className="menu"
-            aria-label={t("Toggle navigation", "切换导航")}
-            aria-expanded={menu}
-            onClick={() => setMenu(!menu)}
-          >
-            <span />
-            <span />
-          </button>
-        </div>
-      </header>
+      />
       <main id="main">
         {/* 1 · The promise: the heading at the left, the hand reaching in on the right */}
         <section className="hero" id="concept">
@@ -882,9 +829,9 @@ export default function Home() {
               {t("Make it look like yours.", "连样子，都是你的。")}
             </h2>
             <p className="fine">{t("More finishes are on the way. Concept materials, not final.", "更多外观还在路上。材料为概念，并非最终方案。")}</p>
-            {/* the Studio: a page of its own for trying every band and finish */}
-            <a className="more fin-more" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/studio/`}>
-              {t("Try them in the Studio", "到选配页试一试")}
+            {/* the Build page: every band and finish, tried on the build as it stands */}
+            <a className="more fin-more" href={studioHref(summary?.cfg)}>
+              {t("Try them on your build", "在你的组合上试试")}
             </a>
           </div>
           <picture className="fin-art">
@@ -892,8 +839,8 @@ export default function Home() {
             <img
               src={asset("finish/collage-wide")}
               alt={t(
-                "Twenty ORBIT bands laid out in rows, each in a different strap colour: silicone, woven, magnetic, ribbed and metal mesh straps with aluminium, titanium and ceramic modules.",
-                "二十只 ORBIT 一排排铺开，表带颜色各不相同：硅胶、编织、磁吸、波纹和金属网表带，配铝、钛和陶瓷模块。",
+                "ORBIT bands laid out in rows, each in a different strap colour: silicone, woven, magnetic, ribbed and metal mesh straps with aluminium, titanium and ceramic modules.",
+                "一只只 ORBIT 一排排铺开，表带颜色各不相同：硅胶、编织、磁吸、波纹和金属网表带，配铝、钛和陶瓷模块。",
               )}
             />
           </picture>
@@ -1018,8 +965,9 @@ export default function Home() {
                 [
                   t("Build", "组合"),
                   [
+                    [studioHref(summary?.cfg), t("Build your ORBIT", "选配你的 ORBIT")],
                     ["#days", t("Your day", "你的一天")],
-                    ["#system", t("Build yours", "组合你的 ORBIT")],
+                    ["#system", t("Modules", "模块组合")],
                     ["#materials", t("Materials", "材质")],
                   ],
                 ],
@@ -1035,6 +983,7 @@ export default function Home() {
                 [
                   t("ORBIT", "ORBIT"),
                   [
+                    [`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/story/`, t("Our story", "我们的故事")],
                     ["#faq", t("Questions", "常见问题")],
                     ["#contact", t("Join the orbit", "加入 ORBIT")],
                     ["mailto:yiliu.li@outlook.com", t("Talk to the team", "与团队交流")],
