@@ -119,12 +119,24 @@ export const NAME: Record<string, [string, string]> = {
   out: ["Outdoor", "Outdoor"],
 };
 
-// One line for the module being previewed, shown under its label.
+// One line for the module being previewed, shown under its label (and under any module's label while it or its
+// leader is hovered).
 export const DESC: Record<string, [string, string]> = {
+  core: ["Brain, haptics and two lights.", "大脑、振动和两颗灯。"],
   health: ["Sleep, heart rate, blood oxygen.", "睡眠、心率、血氧。"],
   hpro: ["Adds ECG and stress.", "加入心电和压力。"],
   rec: ["Two mics. Hold Core to record.", "两颗麦克风，按住 Core 录音。"],
   out: ["GPS, altitude and compass.", "定位、海拔和指南针。"],
+};
+
+// The line for a module already on the band, shown while its label or leader is hovered: what it does, or for
+// batteries what each one gives this build.
+export const aboutOf = (type: string, c: Cfg, zh: boolean) => {
+  if (type === "bat") {
+    const n = days(c) - days({ ...c, bat: Math.max(0, c.bat - 1) });
+    return zh ? `每块约 ${n} 天。` : `About ${n} days each.`;
+  }
+  return DESC[type]?.[zh ? 1 : 0] || "";
 };
 
 /*
@@ -276,6 +288,8 @@ export default function Configurator({
   const [notice, setNotice] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [hover, setHover] = useState<Cfg | null>(null);
+  // the label (or leader) under the pointer: its module's line shows under it
+  const [tip, setTip] = useState<string | null>(null);
   const shown = preview ? preview.cfg : cfg;
   const shownKey = keyOf(shown);
   const ghost = preview?.ghost;
@@ -386,16 +400,17 @@ export default function Configurator({
     to a column beyond the outermost module on that side; outer modules get the lower labels,
     so leaders never cross.
   */
-  const labels = useMemo(() => {
+  // laid out with the hovered label's own line under it (tipKey), the way a preview's line sits under its label
+  const lay = (tipKey: string | null) => {
     if (!scale) return [];
     const ghostSet = ghostMms(ghost, data);
-    type G = { key: string; name: string; mms: string[]; ghost: boolean; right: boolean };
+    type G = { key: string; type: string; name: string; mms: string[]; ghost: boolean; right: boolean };
     const groups: Record<string, G> = {};
     for (const [mm, type] of Object.entries(data.types)) {
       const isGhost = ghostSet.has(Number(mm));
       const right = data.anchors[mm][0] > CX;
       const key = isGhost ? "ghost" : `${type}-${right}`;
-      if (!groups[key]) groups[key] = { key, name: pick(NAME[type]), mms: [], ghost: isGhost, right };
+      if (!groups[key]) groups[key] = { key, type, name: pick(NAME[type]), mms: [], ghost: isGhost, right };
       groups[key].mms.push(mm);
     }
     const sign = preview?.mode === "add" ? "+ " : preview?.mode === "remove" ? "− " : "";
@@ -422,7 +437,7 @@ export default function Configurator({
       return {
         ...g,
         text: (g.ghost ? sign : "") + g.name + (g.mms.length > 1 ? ` ×${g.mms.length}` : ""),
-        desc: g.ghost ? desc : [],
+        desc: g.ghost ? desc : g.key === tipKey ? [aboutOf(g.type, cfg, zh)].filter(Boolean) : [],
         ax: (x - VB.x) * scale,
         ay: (y - VB.y) * scale - 6,
       };
@@ -450,9 +465,13 @@ export default function Configurator({
       }
     }
     return out;
-    // pick depends on zh only
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scale, room, ghost, preview, data, zh, cfg]);
+  };
+  // the labels as they stand (hovering is judged against these, so a label rising to make room for its line
+  // never slips out from under the pointer), and as shown, with the hovered one's line
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const base = useMemo(() => lay(null), [scale, room, ghost, preview, data, zh, cfg]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const labels = useMemo(() => (tip && !preview ? lay(tip) : base), [base, tip]);
 
   const [x0, y0, x1, y1] = D.crop;
   const path = (p: [number, number][], close: boolean) =>
@@ -561,6 +580,13 @@ export default function Configurator({
             {labels.map((l) => (
               <path key={l.key} className={l.ghost ? "ghost" : ""} d={`M${l.ax},${l.ay}V${l.ty}H${l.col}`} />
             ))}
+            {/* each leader where it stands, a wider unseen stroke to hover it by */}
+            {base.map((l) =>
+              l.ghost ? null : (
+                <path key={`hit-${l.key}`} className="cf-hit" d={`M${l.ax},${l.ay}V${l.ty}H${l.col}`}
+                  onMouseEnter={() => setTip(l.key)} onMouseLeave={() => setTip(null)} />
+              ),
+            )}
           </svg>
           {labels.map((l) => (
             <span
@@ -574,6 +600,20 @@ export default function Configurator({
               ))}
             </span>
           ))}
+          {/* and each label where it stands, unseen, to hover it by */}
+          {base.map((l) =>
+            l.ghost ? null : (
+              <span
+                key={`hit-${l.key}`}
+                className={`cf-label cf-hitlabel${l.right ? " right" : ""}`}
+                style={l.right ? { left: l.col + 8, top: l.ty } : { right: `calc(100% - ${l.col - 8}px)`, top: l.ty }}
+                onMouseEnter={() => setTip(l.key)}
+                onMouseLeave={() => setTip(null)}
+              >
+                {l.text}
+              </span>
+            ),
+          )}
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { COPY, Cells, DESC, Icon, MAX_BAT, NAME, Places, ROOM, days, used, fitBat, fits, ghostAt, gpsHours, previewOf, recHours, typesOf, type Cfg } from "./Configurator";
+import { COPY, Cells, DESC, Icon, aboutOf, MAX_BAT, NAME, Places, ROOM, days, used, fitBat, fits, ghostAt, gpsHours, previewOf, recHours, typesOf, type Cfg } from "./Configurator";
 import OUTLINES from "./studio-outlines.json";
 import SiteHeader, { siteNav } from "./SiteHeader";
 
@@ -320,6 +320,8 @@ export default function Studio() {
   const [ready, setReady] = useState(false);
   // the choice under the pointer (or focus) in Modules: the build it would make is previewed
   const [look, setLook] = useState<Cfg | null>(null);
+  // the label (or leader) under the pointer in Modules: its module's line shows under it
+  const [tip, setTip] = useState<string | null>(null);
 
   // language as on the main page; the build from the link, if it carries one
   useEffect(() => {
@@ -439,7 +441,8 @@ export default function Studio() {
     measure();
     return () => (ro.disconnect(), window.removeEventListener("resize", measure));
   }, [tab]);
-  const labels = useMemo(() => {
+  // laid out with the hovered label's own line beside it (tipKey), the way a preview's line sits beside its label
+  const lay = (tipKey: string | null) => {
     const { s, l, r } = geo;
     if (tab !== "mod" || !s || l < 150 || r < 150) return [];
     const key = keyOf(shown), lines = OUT[`${key}-${kind === "nato" ? "n" : "t"}`];
@@ -448,13 +451,13 @@ export default function Studio() {
     // the two sides split at the middle of the chain of modules
     const xs = Object.values(lines).map((d) => topOf(d)[0]);
     const CX = (Math.min(...xs) + Math.max(...xs)) / 2;
-    type G = { key: string; name: string; mms: string[]; ghost: boolean; right: boolean };
+    type G = { key: string; type: string; name: string; mms: string[]; ghost: boolean; right: boolean };
     const groups: Record<string, G> = {};
     for (const [mm, type] of Object.entries(typesOf(key))) {
       if (!lines[mm]) continue;
       const ghost = gs.has(Number(mm)), right = topOf(lines[mm])[0] > CX;
       const k = ghost ? "ghost" : `${type}-${right}`;
-      if (!groups[k]) groups[k] = { key: k, name: pick(NAME[type]), mms: [], ghost, right };
+      if (!groups[k]) groups[k] = { key: k, type, name: pick(NAME[type]), mms: [], ghost, right };
       groups[k].mms.push(mm);
     }
     const sign = prev?.mode === "add" ? "+ " : prev?.mode === "remove" ? "− " : "";
@@ -474,7 +477,7 @@ export default function Studio() {
       return {
         ...g,
         text: (g.ghost ? sign : "") + g.name + (g.mms.length > 1 ? ` ×${g.mms.length}` : ""),
-        notes: g.ghost ? desc : [],
+        notes: g.ghost ? desc : g.key === tipKey ? [aboutOf(g.type, cfg, zh)].filter(Boolean) : [],
         desc: "",
         line: lines[mm],
         dist: Math.abs(topOf(lines[mm])[0] - CX),
@@ -492,7 +495,7 @@ export default function Studio() {
       from its outer edge; the others rise from their tops to lanes above it, stacked upward, each lane clear of the
       modules further out. Lanes close up a little (never under 15px apart) to stay under the bar.
     */
-    const out: { key: string; text: string; desc: string; ghost: boolean; right: boolean; d: string; ty: number; col: number }[] = [];
+    const out: { key: string; type: string; text: string; desc: string; ghost: boolean; right: boolean; d: string; ty: number; col: number }[] = [];
     for (const right of [false, true]) {
       const side = placed.filter((p) => p.right === right).sort((a, b) => b.dist - a.dist);
       if (!side.length) continue;
@@ -533,9 +536,13 @@ export default function Studio() {
       }
     }
     return out;
-    // pick and t follow zh
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, tab, shown, kind, prev?.ghost, prev?.mode, cfg, zh]);
+  };
+  // the labels as they stand (hovering is judged against these, so a label shifting to make room for its line
+  // never slips out from under the pointer), and as shown, with the hovered one's line
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const base = useMemo(() => lay(null), [geo, tab, shown, kind, prev?.ghost, prev?.mode, cfg, zh]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const labels = useMemo(() => (tip && !prev ? lay(tip) : base), [base, tip]);
 
   // warm the pictures every choice in Modules can preview or lead to
   useEffect(() => {
@@ -581,6 +588,12 @@ export default function Studio() {
                       {labels.map((l) => (
                         <path key={l.key} className={l.ghost ? "ghost" : ""} d={l.d} />
                       ))}
+                      {/* each leader where it stands, a wider unseen stroke to hover it by */}
+                      {base.map((l) =>
+                        l.ghost ? null : (
+                          <path key={`hit-${l.key}`} className="cf-hit" d={l.d} onMouseEnter={() => setTip(l.key)} onMouseLeave={() => setTip(null)} />
+                        ),
+                      )}
                     </svg>
                     {labels.map((l) => (
                       <span key={l.key} className={`cf-label st-label${l.right ? " right" : ""}${l.ghost ? " ghost" : ""}`}
@@ -599,6 +612,16 @@ export default function Studio() {
                         )}
                       </span>
                     ))}
+                    {/* and each label where it stands, unseen, to hover it by */}
+                    {base.map((l) =>
+                      l.ghost ? null : (
+                        <span key={`hit-${l.key}`} className={`cf-label st-label cf-hitlabel${l.right ? " right" : ""}`}
+                          style={l.right ? { left: l.col + 8, top: l.ty } : { right: `calc(100% - ${l.col - 8}px)`, top: l.ty }}
+                          onMouseEnter={() => setTip(l.key)} onMouseLeave={() => setTip(null)}>
+                          {l.text}
+                        </span>
+                      ),
+                    )}
                   </div>
                 )}
               </div>
@@ -614,7 +637,8 @@ export default function Studio() {
         </div>
 
         <div className="st-name" aria-live="polite">
-          <p className="st-eyebrow">ORBIT</p>
+          {/* "concept" stands in for the small print: the pictures are renders and the hours estimates */}
+          <p className="st-eyebrow">{t("ORBIT · Concept", "ORBIT · 概念设计")}</p>
           <h1>{pick(copy.head)}</h1>
           {/* the build, then what it is made of: two lines on a phone, one on a wide screen */}
           <p className="st-spec">
@@ -722,7 +746,6 @@ export default function Studio() {
           </div>
         </div>
 
-        <p className="st-fine">{t("A concept. Renders from the 3D model; estimates for a first version.", "概念设计。图片由 3D 模型渲染，续航为第一版估算。")}</p>
       </main>
     </div>
   );
