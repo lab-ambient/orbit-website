@@ -213,7 +213,7 @@ html[lang="zh-CN"] .lede {
   align-items: center;
 }
 .brand .official-logo {
-  height: 21px;
+  height: 25px;
   width: auto;
   transition: filter 0.35s ease-out;
 }
@@ -4051,6 +4051,10 @@ img.st-shade {
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--accent);
+}
+/* the concept note beside it, quieter */
+.st-eyebrow span {
+  color: #aca79e;
 }
 .st-name h1 {
   margin: 6px 0 10px;

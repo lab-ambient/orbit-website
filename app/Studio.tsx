@@ -638,7 +638,9 @@ export default function Studio() {
 
         <div className="st-name" aria-live="polite">
           {/* "concept" stands in for the small print: the pictures are renders and the hours estimates */}
-          <p className="st-eyebrow">{t("ORBIT · Concept", "ORBIT · 概念设计")}</p>
+          <p className="st-eyebrow">
+            ORBIT <span>· {t("Concept", "概念设计")}</span>
+          </p>
           <h1>{pick(copy.head)}</h1>
           {/* the build, then what it is made of: two lines on a phone, one on a wide screen */}
           <p className="st-spec">
