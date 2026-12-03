@@ -103,6 +103,9 @@ const modSrc = (c: Cfg, f: Fin, k: Kind) => `${BASE}/images/studio/m/${keyOf(c)}
 const shadowSrc = (c: Cfg, k: Kind) => `${BASE}/images/studio/s/${keyOf(c)}-${k === "nato" ? "n" : "t"}.webp`;
 // the modules whole, off the band (nothing of them hidden by the strap): a material to either side of the middle
 const freeSrc = (c: Cfg, f: Fin, k: Kind) => `${BASE}/images/studio/f/${keyOf(c)}-${f}-${k === "nato" ? "n" : "t"}.webp`;
+// the modules again, Core's two lights on (warm orange, the light the model gives them): laid over the modules and faded in
+// and out now and then, so the band breathes
+const litSrc = (c: Cfg, f: Fin, k: Kind) => `${BASE}/images/studio/l/${keyOf(c)}-${f}-${k === "nato" ? "n" : "t"}.webp`;
 
 // Each module's outline in the pictures' frame (1000 × 690), by build and strap family, then by its place on the band.
 // Traced from the 3D model with the Studio's camera (a flat colour per module).
@@ -161,7 +164,7 @@ function Carousel({
   label,
 }: {
   // whole: what a picture becomes away from the middle, faded in over it as it leaves
-  items: { id: string; src: string; whole?: string; name: string }[];
+  items: { id: string; src: string; lit?: string; whole?: string; name: string }[];
   sel: string;
   onSel: (id: string) => void;
   fixed: string[];
@@ -276,7 +279,7 @@ function Carousel({
     <div className={"st-car" + (fixedOver ? " over" : " under")}>
       <div className="st-fixed" ref={still} aria-hidden="true">
         {(fixedOver ? [shade, ...fixed] : [...fixed, shade]).map((src) => (
-          <img key={src} className={src === shade ? "st-shade" : undefined} src={src} alt="" />
+          <img key={src} className={src === shade ? "st-shade" : src.includes("/studio/l/") ? "st-lit" : undefined} src={src} alt="" />
         ))}
       </div>
       <div className="st-track" ref={track} onScroll={onScroll} role="listbox" aria-label={label} tabIndex={0}
@@ -290,6 +293,9 @@ function Carousel({
           <div key={it.id} className="st-item" data-id={it.id} role="option" aria-selected={it.id === sel} aria-label={it.name}
             onClick={() => it.id !== sel && (last.current = it.id, centre(it.id, true), onSel(it.id))}>
             <img key={it.src} src={it.src} alt="" loading={Math.abs(j - i) <= 1 ? "eager" : "lazy"} decoding="async" draggable={false} />
+            {it.lit && (
+              <img key={it.lit} className="st-lit" src={it.lit} alt="" loading={Math.abs(j - i) <= 1 ? "eager" : "lazy"} decoding="async" draggable={false} />
+            )}
             {it.whole && (
               <img key={it.whole} className="st-whole" src={it.whole} alt="" loading={Math.abs(j - i) <= 1 ? "eager" : "lazy"} decoding="async" draggable={false} />
             )}
@@ -361,6 +367,7 @@ export default function Studio() {
   const K = KINDS.find((x) => x.id === kind)!;
   const band = bandSrc(cfg, kind, col);
   const mods = modSrc(cfg, fin, kind);
+  const lit = litSrc(cfg, fin, kind);
   const shadow = shadowSrc(cfg, kind);
   // In Modules a hovered choice is previewed: the pictures show the build with the change in place, the module
   // it touches dashed; the name and lines follow the build it would make.
@@ -391,7 +398,7 @@ export default function Studio() {
     [kind, cfg, zh],
   );
   const finItems = useMemo(
-    () => FINS.map((f) => ({ id: f.id, src: modSrc(cfg, f.id, kind), whole: freeSrc(cfg, f.id, kind), name: pick(f.name) })),
+    () => FINS.map((f) => ({ id: f.id, src: modSrc(cfg, f.id, kind), lit: litSrc(cfg, f.id, kind), whole: freeSrc(cfg, f.id, kind), name: pick(f.name) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [kind, cfg, zh],
   );
@@ -551,17 +558,29 @@ export default function Studio() {
     for (let b = 1; b <= MAX_BAT; b++) if (fits({ ...cfg, bat: b })) all.push({ ...cfg, bat: b });
     for (const n of all) {
       const p = previewOf(cfg, n);
-      for (const u of [bandSrc(n, kind, col), modSrc(n, fin, kind), shadowSrc(n, kind)]) new Image().src = u;
+      for (const u of [bandSrc(n, kind, col), modSrc(n, fin, kind), litSrc(n, fin, kind), shadowSrc(n, kind)]) new Image().src = u;
       if (p?.ghost) for (const u of [bandSrc(p.cfg, kind, col), modSrc(p.cfg, fin, kind), ghostShadowSrc(p.cfg, kind, p.ghost)]) new Image().src = u;
     }
   }, [tab, cfg, fin, kind, col]);
 
   return (
     // until the link's choices are read, nothing of the defaults shows (no other build or tab flashing past)
-    <div className={"st" + (ready ? "" : " st-boot")} style={{ "--ar": ASPECT } as React.CSSProperties}>
+    <div className={"st st-dark" + (ready ? "" : " st-boot")} style={{ "--ar": ASPECT } as React.CSSProperties}>
       {/* the site's own header, as on the main page (its links lead back there), without the rule under it */}
       <SiteHeader zh={zh} onLang={toggleLang} nav={NAV} menu={menu} setMenu={setMenu} home={`${BASE}/`} contact={`${BASE}/#contact`}
-        current={`${BASE}/build/`} className="plain" />
+        current={`${BASE}/build/`} className="plain on-dark" />
+      {/* the renders' tone on the dark ground: a curve, not a dimmer. The mid and dark tones sink (the light the
+          renders were lit with, bouncing off a paper ground) while the highlights stay where they are, so the
+          metal still catches the light */}
+      <svg className="st-tonedef" width="0" height="0" aria-hidden="true">
+        <filter id="st-tone" colorInterpolationFilters="sRGB">
+          <feComponentTransfer>
+            <feFuncR type="gamma" exponent="1.5" />
+            <feFuncG type="gamma" exponent="1.5" />
+            <feFuncB type="gamma" exponent="1.5" />
+          </feComponentTransfer>
+        </filter>
+      </svg>
 
       <main className="st-main">
         {/* the build, always whole; in Material and Band the part being chosen slides past the part that stays */}
@@ -571,7 +590,7 @@ export default function Studio() {
         </button>
         <div className="st-stage" role="img" aria-label={`ORBIT · ${modList.join(", ")} · ${finName} · ${bandName}`}>
           {tab === "band" ? (
-            <Carousel key="band" items={bandItems} sel={col} onSel={setCol} fixed={[mods]} fixedOver shade={shadow} label={t("Band colour", "表带颜色")} />
+            <Carousel key="band" items={bandItems} sel={col} onSel={setCol} fixed={[mods, lit]} fixedOver shade={shadow} label={t("Band colour", "表带颜色")} />
           ) : tab === "fin" ? (
             <Carousel key="fin" items={finItems} sel={fin} onSel={(f) => setFin(f as Fin)} fixed={[band]} fixedOver={false} shade={shadow} label={t("Module material", "模块材质")} />
           ) : (
@@ -581,6 +600,7 @@ export default function Studio() {
               <img src={bandSrc(shown, kind, col)} alt="" />
               <img className="st-shade" src={prev?.ghost ? ghostShadowSrc(shown, kind, prev.ghost) : shadowSrc(shown, kind)} alt="" />
               <img src={modSrc(shown, fin, kind)} alt="" style={ghosts.length ? { WebkitMaskImage: cutMask(ghosts), maskImage: cutMask(ghosts) } : undefined} />
+              <img className="st-lit" src={litSrc(shown, fin, kind)} alt="" style={ghosts.length ? { WebkitMaskImage: cutMask(ghosts), maskImage: cutMask(ghosts) } : undefined} />
               <div className="st-pics" ref={pics}>
                 {labels.length > 0 && (
                   <div className="cf-labels" aria-hidden="true">

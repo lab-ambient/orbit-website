@@ -3793,7 +3793,8 @@ details p {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 0 max(16px, env(safe-area-inset-bottom));
+  /* the choices end with room under them, about as much as the picture has above it */
+  padding: 0 0 max(clamp(20px, 5svh, 56px), env(safe-area-inset-bottom));
 }
 .st-main > * {
   flex: none;
@@ -4437,5 +4438,138 @@ img.st-shade {
 @media (max-width: 359px) {
   .st-step {
     display: none;
+  }
+}
+
+/* ---------- Build page on a dark ground (trial): .st-dark on .st ----------
+   The page's colours turned over: near-black ground, light ink. The header takes its over-a-dark-section look. */
+html:has(.st-dark),
+body:has(.st-dark) {
+  background: #121110;
+}
+.st.st-dark {
+  background: #121110;
+}
+.st-dark .header.plain {
+  --hdr-bg: rgba(18, 17, 16, 0.62);
+  border-bottom-color: transparent;
+}
+.st-dark .st-main {
+  --paper: #121110;
+  --ink: #f2efe9;
+  --white: #121110;
+  --muted: #8f8a80;
+  --accent: #d8935f;
+  color: var(--ink);
+}
+.st-dark .st-main button {
+  color: var(--ink);
+}
+.st-dark .st-eyebrow span {
+  color: #66625b;
+}
+.st-dark .st-share,
+.st-dark .st-arrow {
+  background: rgba(44, 42, 39, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+.st-dark .st-share:hover,
+.st-dark .st-arrow:hover:not(:disabled) {
+  background: rgba(64, 62, 58, 0.9);
+}
+.st-dark .st-step {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.st-dark .st-step:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+}
+.st-dark .st-tabs button {
+  background: rgba(255, 255, 255, 0.07);
+}
+.st-dark .st-tabs button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.st-dark .st-main .st-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #121110;
+}
+.st-dark .st-tabs .cf-places i,
+.st-dark .st-ico i {
+  --dot: #232220;
+}
+.st-dark .st-tabs button[aria-pressed="true"] .cf-places i,
+.st-dark .st-tabs button[aria-pressed="true"] .st-ico i {
+  --dot: var(--ink);
+}
+.st-dark .st-kinds button[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.09);
+}
+.st-dark .st-swatches button {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.st-dark .st-swatches button:hover {
+  outline-color: rgba(255, 255, 255, 0.3);
+}
+.st-dark .cf-tile {
+  background: rgba(255, 255, 255, 0.06);
+}
+.st-dark .cf-tile:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+.st-dark .cf-tile[aria-pressed="true"],
+.st-dark .cf-tile[aria-pressed="true"]:hover {
+  background: #262522;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.st-dark .cf-tile:disabled {
+  background: rgba(255, 255, 255, 0.025);
+  color: #57534d;
+}
+.st-dark .cf-tile:disabled span {
+  text-decoration-color: rgba(255, 255, 255, 0.2);
+}
+.st-dark .cf-act {
+  color: #121110;
+}
+.st-dark .cf-labels path.ghost {
+  stroke: #6f6a62;
+}
+.st-dark .st-ghost path {
+  fill: rgba(18, 17, 16, 0.72);
+  stroke: #7a756c;
+}
+/* the renders, lit for the paper ground, glare on the dark one: every picture of the band (not its shadow)
+   through one tone curve (Studio.tsx, #st-tone), so all bands, materials and colours stay in step */
+.st-tonedef {
+  position: absolute;
+}
+.st-dark .st-stage {
+  --render: url(#st-tone);
+}
+.st-dark .st-stage img:not(.st-shade) {
+  filter: var(--render);
+}
+/* Core's lights breathing now and then: the lit modules (Studio.tsx, litSrc) over the unlit ones, faded in and
+   out twice, slowly, as ORBIT does when it waits for a yes, then a long rest. Never when motion is unwelcome. */
+img.st-lit {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st-stage img.st-lit {
+    animation: st-breathe 11s ease-in-out 1.6s infinite;
+  }
+}
+@keyframes st-breathe {
+  0%,
+  48%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  36% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0.08;
   }
 }
