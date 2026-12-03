@@ -3439,21 +3439,23 @@ details p {
 
 /* ---------- Phones: every section one screen tall ----------
    On a phone each section below the film fills one screen (the header sits in its top padding), so a swipe
-   never lands between two halves. The tallest part of each section (its photo, stage or picture) takes whatever
-   height the words leave. On a short phone, where the content cannot fit, the section grows past the screen
-   rather than cut it. */
+   never lands between two halves. "One screen" is the window with the browser's bars tucked away (lvh), which
+   is how it looks while scrolling down; it never changes as the bars come and go, so nothing resizes under the
+   finger. The tallest part of each section (its photo, stage or picture) takes whatever height the words leave.
+   On a short phone, where the content cannot fit, the section grows past the screen rather than cut it. */
 @media (max-width: 700px) {
   :is(#days, #health, #sensing, #app, #agent, #materials, #faq, #contact) {
     box-sizing: border-box;
     min-height: 100svh;
-    padding-top: calc(var(--hdr) + 28px);
-    padding-bottom: 28px;
+    min-height: 100lvh;
+    padding-top: calc(var(--hdr) + 20px);
+    padding-bottom: 20px;
   }
   /* Your day: the words, then the cards taking the rest; each card's photo gives way first */
   #days {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 16px;
   }
   #days .split-text {
     flex: none;
@@ -3462,21 +3464,35 @@ details p {
     box-sizing: border-box;
     align-self: stretch;
     min-width: 0;
-    flex: 1 1 0;
-    min-height: 400px;
+    /* at least as tall as a card's content (so the row never scrolls up and down inside itself under a
+       finger), growing to take the rest of the screen */
+    flex: 1 0 auto;
     margin-top: 0;
     margin-bottom: 0;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    align-items: stretch;
   }
+  /* the cards stretch to the row's height (no percentage height: Safari can't resolve one against a section
+     that only has a min-height, and the card would fall back to its content's height) */
   #days .card.photo {
-    height: 100%;
+    height: auto;
+    align-self: stretch;
   }
   /* the parts that stretch keep a size that still reads, so on a short phone a section runs a little past the
      screen instead of cutting its content */
   #days .card.photo img {
     flex: 1 1 0;
-    min-height: 180px;
+    min-height: 150px;
     height: auto;
     object-fit: cover;
+  }
+  #days .card.photo figcaption {
+    gap: 10px;
+    padding: 16px 18px 18px;
+  }
+  #days .day-build {
+    margin-top: 2px;
   }
   /* Health: the stage takes what the words and the tabs leave */
   #health {
@@ -3488,29 +3504,106 @@ details p {
     display: flex;
     flex-direction: column;
   }
+  /* never shorter than the panel over the photo, so the panel's first line is never cut */
   #health .hl-stage {
     flex: 1 1 0;
-    min-height: 300px;
+    min-height: 318px;
     height: auto;
+  }
+  #health .hl-panel {
+    padding: 14px 16px 10px;
+  }
+  #health .hl-hyp {
+    margin-top: 12px;
+  }
+  #health .hl-rows {
+    margin-top: 10px;
+  }
+  #health .hl-rows > div {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  #health .hl-ill {
+    margin-top: 6px;
+  }
+  #health .hl-foot {
+    gap: 14px;
+  }
+  #health .hl-tabs button {
+    height: 56px;
   }
   /* Sensing and the FAQ: their content fits, so it sits in the middle of the screen */
   #sensing,
   #faq {
     align-content: center;
   }
-  /* App: the words at the top, the phone in hand at the foot, running off the bottom edge */
+  /* App: the words at the top, the phone in hand filling the rest, its hand cut by the bottom edge */
   #app {
     display: flex;
     flex-direction: column;
     padding-bottom: 0;
   }
   #app .app-photo {
-    margin-top: auto;
+    flex: 1 0 0;
+    min-height: 300px;
+    margin-top: 20px;
+    overflow: hidden;
   }
-  /* Agent: already stacked to fill the screen; held to exactly one */
+  /* Agent: the band lies across the stage above the card (upright it is taller than a phone has room for),
+     and the card keeps one height through the three steps, so the section never grows or shrinks as they play */
   #agent {
-    padding-top: calc(var(--hdr) + 20px);
+    padding-top: calc(var(--hdr) + 16px);
     padding-bottom: 12px;
+  }
+  #agent .hl-stage.ag-stage {
+    padding: 16px;
+  }
+  #agent .ag-band {
+    --slot: 22px;
+    display: flex;
+    align-items: start;
+    gap: 4px;
+    justify-self: stretch;
+  }
+  #agent .ag-band::before {
+    top: -8px;
+    bottom: auto;
+    left: -8px;
+    right: -8px;
+    width: auto;
+    height: 46px;
+    background: linear-gradient(to right, transparent, rgba(245, 242, 236, 0.09) 8%, rgba(245, 242, 236, 0.09) 92%, transparent);
+  }
+  #agent .ag-mod {
+    flex: var(--n) 1 0;
+    min-width: 0;
+    grid-template-columns: none;
+    justify-items: stretch;
+    gap: 8px;
+  }
+  #agent .ag-mod b {
+    height: 30px;
+    flex-direction: row;
+  }
+  #agent .ag-mod span {
+    text-align: center;
+  }
+  #agent .ag-mod strong {
+    font-size: min(11px, 2.7vw);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  #agent .ag-flow {
+    justify-self: center;
+    width: 24px;
+    margin: 20px 0 18px;
+  }
+  #agent .ag-card {
+    min-height: 228px;
+    gap: 12px;
+  }
+  #agent .hl-tabs button {
+    height: 56px;
   }
   /* Materials: the words, then the pattern down to the bottom edge */
   #materials {
