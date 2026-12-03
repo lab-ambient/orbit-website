@@ -44,7 +44,7 @@ const GROUPS: Group[] = [
     members: ["bat1", "bat2"],
     side: "below",
     name: ["Battery", "电池"],
-    line: ["Power. Add more for longer.", "电量。多加一块，用得更久。"],
+    line: ["Power. Add more for longer.", "供电。多加一块，续航更久。"],
   },
   {
     id: "health",
@@ -52,14 +52,14 @@ const GROUPS: Group[] = [
     side: "above",
     name: ["Health", "Health"],
     line: ["Heart rate, blood oxygen, temperature.", "心率、血氧、体温。"],
-    extra: ["Or Health Pro, for ECG and stress.", "或换成 Health Pro，加入心电和压力。"],
+    extra: ["Or Health Pro, for ECG and stress.", "或换成 Health Pro，加入心电和压力监测。"],
   },
   {
     id: "core",
     members: ["core1", "core2"],
     side: "below",
     name: ["Core", "Core"],
-    line: ["Brain, haptics and two lights.", "大脑、振动和两颗灯。"],
+    line: ["Brain, haptics and two lights.", "主控、振动和两颗指示灯。"],
   },
   {
     id: "out",
@@ -228,18 +228,18 @@ export default function ModuleStory({ zh }: { zh: boolean }) {
     <section className="module-story" id="system" ref={section}>
       <div className="ms-sticky">
         <div className="ms-copy">
-          <h2>{t("Made of possibilities.", "由可能性组成。")}</h2>
+          <h2>{t("Made of possibilities.", "每一块，都是一种可能。")}</h2>
           <div className="ms-beats">
             <p data-beat="1">
               {t(
                 "Each module adds one ability. Core, Health and Battery are where every ORBIT starts.",
-                "每块模块增加一种能力。每一条 ORBIT，都从 Core、Health 和电池开始。",
+                "每块模块带来一种能力。每一条 ORBIT 都以 Core、Health 和电池为基础。",
               )}
             </p>
             <p data-beat="2">
               {t(
                 "Add Health Pro, Recorder or Outdoor when you need them. Nothing you don’t.",
-                "需要时，再加 Health Pro、Recorder 或 Outdoor。用不上的，一块也不多。",
+                "需要时再加 Health Pro、Recorder 或 Outdoor；用不上的，一块也不必多加。",
               )}
             </p>
           </div>

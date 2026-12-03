@@ -122,9 +122,9 @@ export const NAME: Record<string, [string, string]> = {
 // One line for the module being previewed, shown under its label (and under any module's label while it or its
 // leader is hovered).
 export const DESC: Record<string, [string, string]> = {
-  core: ["Brain, haptics and two lights.", "大脑、振动和两颗灯。"],
+  core: ["Brain, haptics and two lights.", "主控、振动和两颗指示灯。"],
   health: ["Sleep, heart rate, blood oxygen.", "睡眠、心率、血氧。"],
-  hpro: ["Adds ECG and stress.", "加入心电和压力。"],
+  hpro: ["Adds ECG and stress.", "增加心电和压力监测。"],
   rec: ["Two mics. Hold Core to record.", "两颗麦克风，按住 Core 录音。"],
   out: ["GPS, altitude and compass.", "定位、海拔和指南针。"],
 };
@@ -134,7 +134,7 @@ export const DESC: Record<string, [string, string]> = {
 export const aboutOf = (type: string, c: Cfg, zh: boolean) => {
   if (type === "bat") {
     const n = days(c) - days({ ...c, bat: Math.max(0, c.bat - 1) });
-    return zh ? `每块约 ${n} 天。` : `About ${n} days each.`;
+    return zh ? `每块约可用 ${n} 天。` : `About ${n} days each.`;
   }
   return DESC[type]?.[zh ? 1 : 0] || "";
 };
@@ -148,18 +148,18 @@ export const aboutOf = (type: string, c: Cfg, zh: boolean) => {
 export const COPY: Record<string, { head: [string, string]; line: [string, string] }> = {
   h: {
     // Who it is for: a short badge and a line. [English, Chinese] pairs.
-    head: ["Knows you by heart.", "把你记在心上。"],
+    head: ["Knows you by heart.", "越戴越懂你。"],
     line: [
       "Sleep, heart rate, blood oxygen and temperature, learned night by night.",
-      "睡眠、心率、血氧和体温，一夜一夜，越来越懂你。",
+      "睡眠、心率、血氧和体温，每晚都在熟悉你的常态。",
     ],
   },
   p: {
-    head: ["Closer to the heart.", "更懂你的心。"],
-    line: ["Adds ECG and stress, so you see more of what's going on inside.", "加入心电和压力，看见身体里更多的变化。"],
+    head: ["Closer to the heart.", "离你的心，更近一步。"],
+    line: ["Adds ECG and stress, so you see more of what's going on inside.", "加入心电和压力监测，看到身体更多的变化。"],
   },
   hr: {
-    head: ["Never miss a word.", "一句也不漏。"],
+    head: ["Never miss a word.", "一字不落。"],
     line: ["Hold Core to keep a thought, a meeting, a promise.", "按住 Core，留下一个想法、一场会议、一句承诺。"],
   },
   ho: {
@@ -168,7 +168,7 @@ export const COPY: Record<string, { head: [string, string]; line: [string, strin
   },
   hro: {
     head: ["Out there. On the record.", "走出去，也记下来。"],
-    line: ["Your health, your voice and your route, from one band.", "你的健康、你的声音和你的路线，都在一条表带上。"],
+    line: ["Your health, your voice and your route, from one band.", "健康、声音和路线，一条表带全记下。"],
   },
   pr: {
     head: ["Head and heart.", "心中有数，言犹在耳。"],
@@ -180,7 +180,7 @@ export const COPY: Record<string, { head: [string, string]; line: [string, strin
   },
   pro: {
     head: ["Leave nothing out.", "一样都不落下。"],
-    line: ["Everything this band can sense, hear and find.", "它能感知、能听、能找路的一切，都在腕上。"],
+    line: ["Everything this band can sense, hear and find.", "能感知的、能听的、能找的，全都在腕上。"],
   },
 };
 
@@ -425,11 +425,11 @@ export default function Configurator({
             : days(cfg) - days({ ...cfg, bat: cfg.bat - ghostSet.size });
         desc.push(
           preview.mode === "add"
-            ? t(`About ${n} more days.`, `多用约 ${n} 天。`)
-            : t(`About ${n} fewer days.`, `少用约 ${n} 天。`),
+            ? t(`About ${n} more days.`, `续航多约 ${n} 天。`)
+            : t(`About ${n} fewer days.`, `续航少约 ${n} 天。`),
         );
       } else if (preview.mode !== "remove" && DESC[type]) desc.push(pick(DESC[type]));
-      if (preview.trimmed) desc.push(t("One battery fewer, to make room.", "为腾出位置，少一块电池。"));
+      if (preview.trimmed) desc.push(t("One battery fewer, to make room.", "需要腾出位置，会少一块电池。"));
     }
     const placed = Object.values(groups).map((g) => {
       const mm = g.mms.reduce((a, b) => (Math.abs(data.anchors[b][0] - CX) > Math.abs(data.anchors[a][0] - CX) ? b : a));
@@ -508,9 +508,9 @@ export default function Configurator({
   ];
 
   return (
-    <section className="cf" aria-label={t("Build your orbit", "组合你的 ORBIT")}>
+    <section className="cf" aria-label={t("Build your orbit", "选配你的 ORBIT")}>
       <div className="cf-head">
-        <h2>{t("Build your orbit", "组合你的 ORBIT")}</h2>
+        <h2>{t("Build your orbit", "选配你的 ORBIT")}</h2>
         {/* how full the band is, beside the fold button */}
         <div className="cf-room">
           <span className="cf-places" aria-hidden="true">
@@ -524,7 +524,7 @@ export default function Configurator({
               <i key={`r${i}`} className="free" />
             ))}
           </span>
-          <span>{free > 0 ? t(`Room for ${free} more`, `还能放 ${free} 格`) : t("Full", "已满")}</span>
+          <span>{free > 0 ? t(`Room for ${free} more`, `还剩 ${free} 格`) : t("Full", "已满")}</span>
         </div>
       </div>
 
@@ -699,7 +699,7 @@ export default function Configurator({
 
         {/* always there (empty when there is nothing to say), so the block keeps its height as choices change */}
         <p className="cf-hours">
-          {[...hours, ...(notice ? [t("one battery fewer, to make room", "为腾出位置，少了一块电池")] : [])]
+          {[...hours, ...(notice ? [t("one battery fewer, to make room", "需要腾出位置，会少一块电池")] : [])]
             .join(" · ")
             .replace(/^./, (c) => c.toUpperCase()) || "\u00a0"}
         </p>
@@ -711,7 +711,7 @@ export default function Configurator({
 
       {/* the fine print: under the band on wide screens */}
       <div className="cf-foot">
-        <p className="cf-note">{t("Estimates for a first version, not final.", "第一版的估算，并非最终规格。")}</p>
+        <p className="cf-note">{t("Estimates for a first version, not final.", "按第一版估算，并非最终规格。")}</p>
       </div>
     </section>
   );

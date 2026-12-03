@@ -90,7 +90,7 @@ export default function Health({ zh, children }: { zh: boolean; children?: React
     {
       id: "night",
       img: "ring/night-sleep",
-      tab: t("Night", "夜里"),
+      tab: t("Night", "夜间"),
       line: t(
         "Overnight it follows your pulse, blood oxygen and skin temperature, then shows how long and how deeply you slept.",
         "夜里它留意你的脉搏、血氧和皮肤温度，早上告诉你睡了多久、睡得多深。",
@@ -102,7 +102,7 @@ export default function Health({ zh, children }: { zh: boolean; children?: React
       tab: t("Day", "白天"),
       line: t(
         "Through the day it keeps track of your heart rate and how much you move, without you having to ask.",
-        "白天，它记着你的心率和活动量，不用你开口。",
+        "白天，它自动记录你的心率和活动量，无需你操作。",
       ),
     },
     {
@@ -111,7 +111,7 @@ export default function Health({ zh, children }: { zh: boolean; children?: React
       tab: t("Your normal", "你的常态"),
       line: t(
         "After a few weeks it knows your usual range. When a night falls outside it, you see it: measured against you, not an average.",
-        "戴上几周，它就知道你平常的范围。哪一晚偏出去了，你会看到。和你自己比，而不是和平均值比。",
+        "戴上几周，它就了解你的正常范围。哪一晚超出了，你会看到——比较的对象是你自己，而不是平均值。",
       ),
     },
   ] as const;
@@ -250,7 +250,7 @@ export default function Health({ zh, children }: { zh: boolean; children?: React
                   </svg>
                   <p className="hl-note">
                     <b>{t("Higher than usual", "比平常高")}</b>
-                    {t(" · night 23, 5 bpm above your range", " · 第 23 晚，比你的范围高 5 bpm")}
+                    {t(" · night 23, 5 bpm above your range", " · 第 23 晚，高出你的正常范围 5 bpm")}
                   </p>
                 </>
               )}
@@ -269,7 +269,7 @@ export default function Health({ zh, children }: { zh: boolean; children?: React
             </p>
           ))}
         </div>
-        <div className="hl-tabs" role="tablist" aria-label={t("Health, through a day and a month", "Health 的一天和一个月")}>
+        <div className="hl-tabs" role="tablist" aria-label={t("Health, through a day and a month", "Health：一天与一个月")}>
           {scenes.map((s, k) => (
             <button
               key={s.id}

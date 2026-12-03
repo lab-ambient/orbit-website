@@ -65,7 +65,7 @@ export default function Agent({ zh, children }: { zh: boolean; children?: React.
     },
     {
       id: "ask",
-      tab: t("It asks", "问你"),
+      tab: t("It asks", "询问"),
       line: t("Core lights up. One press is a yes.", "Core 亮起，按一下就是同意。"),
     },
   ] as const;
@@ -101,7 +101,7 @@ export default function Agent({ zh, children }: { zh: boolean; children?: React.
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <circle cx="8" cy="8" r="5.6" />
               </svg>
-              {t("Your agent", "你的 agent")}
+              {t("Your agent", "你的智能体")}
             </p>
             {i === 0 ? (
               <div className="ag-wait">
@@ -110,7 +110,7 @@ export default function Agent({ zh, children }: { zh: boolean; children?: React.
                   <i />
                   <i />
                 </span>
-                {t("Listening", "在听")}
+                {t("Listening", "聆听中")}
               </div>
             ) : (
               <p className="ag-say">
@@ -148,7 +148,7 @@ export default function Agent({ zh, children }: { zh: boolean; children?: React.
             </p>
           ))}
         </div>
-        <div className="hl-tabs" role="tablist" aria-label={t("ORBIT and your agent, in three steps", "ORBIT 和你的 agent，三步")}>
+        <div className="hl-tabs" role="tablist" aria-label={t("ORBIT and your agent, in three steps", "ORBIT 与你的智能体：三个步骤")}>
           {steps.map((s, k) => (
             <button
               key={s.id}

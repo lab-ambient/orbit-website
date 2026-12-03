@@ -244,9 +244,9 @@ const MOD = {
 type Mod = keyof typeof MOD;
 // Three people, three days, three builds (photos from public/images/ring).
 const DAYS: { img: string; line: [string, string]; mods: Mod[] }[] = [
-  { img: "ring/desk-notes", line: ["Back-to-back meetings.", "会一个接一个。"], mods: ["core", "health", "rec", "bat"] },
-  { img: "ring/meadow-hike", line: ["Weekends on the trail.", "周末在山路上。"], mods: ["core", "health", "out", "bat"] },
-  { img: "ring/morning-sleep", line: ["Nights that tell you more.", "想更懂自己的每一夜。"], mods: ["core", "hpro", "bat"] },
+  { img: "ring/desk-notes", line: ["Back-to-back meetings.", "会议一个接一个。"], mods: ["core", "health", "rec", "bat"] },
+  { img: "ring/meadow-hike", line: ["Weekends on the trail.", "周末总在山里。"], mods: ["core", "health", "out", "bat"] },
+  { img: "ring/morning-sleep", line: ["Nights that tell you more.", "想看懂自己的每一晚。"], mods: ["core", "hpro", "bat"] },
 ];
 // Sensing: the same band seen from outside and from the skin side. Each module whose sensors show from that side
 // is pointed out as in the configurator: a leader from x, y (% of the picture, projected from the 3D model the
@@ -271,7 +271,7 @@ const SIDES: { key: string; name: [string, string]; open: Mod; marks: Mark[] }[]
     open: "core",
     marks: [
       { mod: "out", x: 19.3, y: 54.4, ly: 42, parts: ["Dual-band GPS · barometer · compass", "双频定位 · 气压计 · 指南针"] },
-      { mod: "core", x: 34, y: 37.5, ly: 22, parts: ["A press to say yes · motion · a gentle tap", "按一下表示同意 · 运动 · 轻轻震动"] },
+      { mod: "core", x: 34, y: 37.5, ly: 22, parts: ["A press to say yes · motion · a gentle tap", "按一下即同意 · 运动感应 · 轻触提醒"] },
       { mod: "rec", x: 83, y: 16.5, ly: 1, parts: ["Two microphones · storage", "两个麦克风 · 存储"] },
     ],
   },
@@ -286,7 +286,7 @@ const SIDES: { key: string; name: [string, string]; open: Mod; marks: Mark[] }[]
         y: 25.9,
         ly: 50,
         parts: ["Green, red and infrared light · skin temperature · motion", "绿光、红光和红外光 · 皮肤温度 · 运动"],
-        link: { to: "hpro", text: ["Health Pro adds ECG and EDA →", "Health Pro 多了 ECG 和 EDA →"] },
+        link: { to: "hpro", text: ["Health Pro adds ECG and EDA →", "Health Pro 加入 ECG 和 EDA →"] },
       },
       {
         mod: "hpro",
@@ -317,11 +317,13 @@ export default function Home() {
     [subscribed, setSubscribed] = useState(false),
     [hdr, setHdr] = useState({ top: true, bg: "", dark: false });
   // At the very top the header has no ground of its own, so it and the hero read as one picture. As soon as
-  // the page moves it frosts over, tinted with the ground of whatever section is passing under it, and its
+  // the page moves it frosts over, tinted with the ground of whatever section meets its lower edge, and its
   // words and logo turn light over a dark section.
   useEffect(() => {
     const read = () => {
-      const y = 26;
+      // the section just under the header's lower edge: the header takes on a section's ground the moment the
+      // section reaches it, not once it has slid on up behind it
+      const y = (document.querySelector(".header")?.getBoundingClientRect().bottom ?? 52) + 1;
       const under = [...document.querySelectorAll<HTMLElement>("#main > *, .foot")].find((el) => {
         const r = el.getBoundingClientRect();
         return r.top <= y && r.bottom > y;
@@ -533,7 +535,7 @@ export default function Home() {
               fetchPriority="high"
               alt={t(
                 "A slender backlit hand reaches in from the right, wearing the ORBIT concept band on its wrist",
-                "一只纤细的逆光手臂从右侧伸入画面，手腕上戴着 ORBIT 概念手环",
+                "逆光下，一只纤细的手从右侧伸入画面，腕上戴着 ORBIT 概念手环",
               )}
             />
             {/* phones: softened copies at both edges, each blurrier and narrower than the last, so the
@@ -546,15 +548,15 @@ export default function Home() {
             <h1 className="t-hero">
               {t("Intelligence,", "智能，")}
               <br />
-              {t("in a new form.", "以新的形态。")}
+              {t("in a new form.", "有了新的形态。")}
             </h1>
-            <p className="lede"><Phrases text={t("A wearable you build from modules, around your own day.", "一件由模块组成、按你的日子来搭配的穿戴设备。")} /></p>
+            <p className="lede"><Phrases text={t("A wearable you build from modules, around your own day.", "由模块拼成的穿戴设备，按你的生活来搭配。")} /></p>
             <div className="btns hero-btns-wide">
               <a className="btn solid" href="#days">
                 {t("Learn more", "了解更多")}
               </a>
               <a className="more" href="#system" onClick={openBuild}>
-                {t("Build yours", "组合你的")}
+                {t("Build yours", "开始选配")}
               </a>
             </div>
           </div>
@@ -564,23 +566,23 @@ export default function Home() {
               {t("Learn more", "了解更多")}
             </a>
             <a className="more" href="#system" onClick={openBuild}>
-              {t("Build yours", "组合你的")}
+              {t("Build yours", "开始选配")}
             </a>
           </div>
-          <span className="hero-note">{t("A concept in progress · Concept visualization", "概念研究进行中 · 概念视觉呈现")}</span>
+          <span className="hero-note">{t("A concept in progress · Concept visualization", "概念研发中 · 图片为概念效果")}</span>
         </section>
 
         {/* 2 · Why build your own */}
         <section className="sec split stack" id="days" aria-labelledby="days-title">
           <div className="split-text" data-reveal>
-            <p className="eyebrow">{t("Made for your day", "为你的日子而做")}</p>
+            <p className="eyebrow">{t("Made for your day", "因你而定")}</p>
             <h2 className="t-xl" id="days-title">
               {t("Your day isn’t anyone else’s.", "你的一天，和别人不一样。")}
             </h2>
             <p className="lede">
               <Phrases text={t(
                 "One person wants every meeting remembered. Another wants every trail on the map. ORBIT is built from modules, so each band fits the day of the person wearing it.",
-                "有人想记住每一场会议，有人想把每条山路留在地图上。ORBIT 由模块组成，所以每一条，都贴合戴它的那个人的日子。",
+                "有人想记住每一场会议，有人想把走过的每条山路都留在地图上。ORBIT 由模块拼成，每一条都按佩戴者的日常来配。",
               )} />
             </p>
           </div>
@@ -614,7 +616,7 @@ export default function Home() {
                       openBuild(e);
                     }}
                   >
-                    {t("Start with this", "从这一套开始")}
+                    {t("Start with this", "从这套开始")}
                     <span className="bridge-ic" aria-hidden="true">
                       <svg viewBox="0 0 12 12">
                         <path d="M6 1.5v9M1.5 6h9" />
@@ -651,12 +653,12 @@ export default function Home() {
             <div className="split-text" data-reveal>
               <p className="eyebrow">{t("Health", "健康")}</p>
               <h2 className="t-xl" id="health-title">
-                {t("It learns your normal.", "它会学会你的常态。")}
+                {t("It learns your normal.", "它会摸清你的常态。")}
               </h2>
               <p className="lede">
                 <Phrases text={t(
                   "Health comes on every ORBIT. Night by night it learns your sleep, heart rate, blood oxygen and temperature, and shows how today compares with your usual.",
-                  "每一条 ORBIT 都带着 Health。它一夜一夜地学你的睡眠、心率、血氧和体温，再告诉你今天和平常比怎么样。",
+                  "每一条 ORBIT 都标配 Health。日复一日，它熟悉你的睡眠、心率、血氧和体温，再告诉你今天和往常相比怎么样。",
                 )} />
               </p>
             </div>
@@ -670,13 +672,13 @@ export default function Home() {
           <div className="sense-head" data-reveal>
             <p className="eyebrow">{t("Sensing", "传感")}</p>
             <h2 className="t-xl" id="sensing-title">
-              {t("What you wear is what it knows.", "你戴上什么，它就懂什么。")}
+              {t("What you wear is what it knows.", "戴上什么，它就懂什么。")}
             </h2>
           </div>
           <p className="lede sense-lede" data-reveal>
             <Phrases text={t(
               "Each module adds its own sensors, and something new your agent can understand.",
-              "每块模块都带着自己的传感器，也让你的 agent 多懂一样东西。",
+              "每块模块都有自己的传感器，也让你的智能体多了解一件事。",
             )} />
           </p>
           <p className="fine sense-fine">
@@ -724,7 +726,7 @@ export default function Home() {
                         className={`sense-dot${k === shownMark ? " on" : ""}`}
                         style={{ left: `${k.x}%`, top: `${k.y}%` }}
                         aria-pressed={inside === k.mod}
-                        aria-label={t(`${m(k.mod)}: see inside`, `${m(k.mod)}：看看里面`)}
+                        aria-label={t(`${m(k.mod)}: see inside`, `${m(k.mod)}：查看内部`)}
                         {...pick}
                       />
                       {/* the label works like its dot for the mouse; the keyboard has the dot and the link */}
@@ -788,12 +790,12 @@ export default function Home() {
           <div className="split-text" data-reveal>
             <p className="eyebrow">{t("ORBIT app", "ORBIT App")}</p>
             <h2 className="t-xl" id="app-title">
-              {t("All in one place.", "都在一个地方。")}
+              {t("All in one place.", "尽在一处。")}
             </h2>
             <p className="lede">
               <Phrases text={t(
                 "Health trends, your recordings and the moments you marked, what your agent wants to ask, and the battery of every module.",
-                "健康趋势、录音和你记下的时刻、agent 想问你的事，还有每块模块的电量。",
+                "健康趋势、录音和你标记的时刻、智能体想问你的事，以及每块模块的电量。",
               )} />
             </p>
           </div>
@@ -802,7 +804,7 @@ export default function Home() {
               src={asset("app/health-hand")}
               alt={t(
                 "A hand holding a phone open to ORBIT Health: last night's sleep, heart rate, blood oxygen, temperature, steps and your usual range.",
-                "一只手拿着手机，打开的是 ORBIT Health：昨晚的睡眠、心率、血氧、体温、步数和你的常态范围。",
+                "手机上打开着 ORBIT Health：昨晚的睡眠、心率、血氧、体温、步数和你的常态范围。",
               )}
             />
           </div>
@@ -814,9 +816,9 @@ export default function Home() {
             <div className="split-text" data-reveal>
               <p className="eyebrow">{t("Agent", "智能体")}</p>
               <h2 className="t-xl" id="agent-title">
-                {t("Built for the agent that comes next.", "为将来的 agent 而做。")}
+                {t("Built for the agent that comes next.", "为下一代智能体而设计。")}
               </h2>
-              <p className="fine">{t("A direction we are exploring, not a feature yet.", "探索中的方向，尚非现有功能。")}</p>
+              <p className="fine">{t("A direction we are exploring, not a feature yet.", "这是我们正在探索的方向，还不是现有功能。")}</p>
             </div>
           </Agent>
         </section>
@@ -826,12 +828,12 @@ export default function Home() {
         <section className="sec fin" id="materials" aria-labelledby="materials-title">
           <div className="fin-copy" data-reveal>
             <h2 className="t-xl" id="materials-title">
-              {t("Make it look like yours.", "连样子，都是你的。")}
+              {t("Make it look like yours.", "外观，也由你决定。")}
             </h2>
-            <p className="fine">{t("More finishes are on the way. Concept materials, not final.", "更多外观还在路上。材料为概念，并非最终方案。")}</p>
+            <p className="fine">{t("More finishes are on the way. Concept materials, not final.", "更多款式即将推出。材质为概念设计，并非最终方案。")}</p>
             {/* the Build page: every band and finish, tried on the build as it stands */}
             <a className="more fin-more" href={studioHref(summary?.cfg)}>
-              {t("Try them on your build", "在你的组合上试试")}
+              {t("Try them on your build", "在你的 ORBIT 上试试")}
             </a>
           </div>
           <picture className="fin-art">
@@ -839,7 +841,7 @@ export default function Home() {
               src={asset("finish/collage-wide")}
               alt={t(
                 "ORBIT bands laid out in rows, each in a different strap colour: silicone, woven, magnetic, ribbed and metal mesh straps with aluminium, titanium and ceramic modules.",
-                "一只只 ORBIT 一排排铺开，表带颜色各不相同：硅胶、编织、磁吸、波纹和金属网表带，配铝、钛和陶瓷模块。",
+                "一排排 ORBIT 平铺开来，表带颜色各异：硅胶、编织、磁吸、波纹和金属网表带，配铝、钛和陶瓷模块。",
               )}
             />
           </picture>
@@ -849,7 +851,7 @@ export default function Home() {
         <section className="sec split faq" id="faq" aria-labelledby="faq-title">
           <div className="split-text" data-reveal>
             <h2 className="t-xl" id="faq-title">
-              {t("Questions you might have.", "你可能想了解的事。")}
+              {t("Questions you might have.", "你可能想问的。")}
             </h2>
           </div>
           <div className="split-visual faq-list">
@@ -865,28 +867,28 @@ export default function Home() {
                 t("Does it replace my watch?", "它会取代我的手表吗？"),
                 t(
                   "It doesn’t have to. ORBIT can be your only band, or sit on the other wrist and look after your health while you keep the watch you love.",
-                  "不一定。ORBIT 可以是你唯一的手环，也可以戴在另一只手上专心照看健康，你喜欢的表照戴。",
+                  "不必。ORBIT 可以是你唯一的腕上设备；也可以戴在另一只手腕上专门负责健康，你心爱的手表照常戴。",
                 ),
               ],
               [
                 t("Can I change the modules myself?", "我可以自己换模块吗？"),
                 t(
                   "Modules are fitted at the factory. To add or replace one later, you take ORBIT to a store. Changing the strap needs no tools.",
-                  "模块出厂时装好。以后想加或换，送去门店完成。换表带不需要工具。",
+                  "模块在出厂时装好。之后如需增加或更换，可到门店办理。更换表带无需工具。",
                 ),
               ],
               [
                 t("Is this a medical device?", "这是医疗设备吗？"),
                 t(
                   "No medical capabilities are claimed. Sensing concepts require engineering validation and are not intended for diagnosis or treatment.",
-                  "我们不宣称任何医疗能力。感知功能构想仍需工程验证，不用于诊断或治疗。",
+                  "我们不宣称任何医疗能力。各项传感构想仍需工程验证，不用于诊断或治疗。",
                 ),
               ],
               [
                 t("How can we collaborate?", "如何参与合作？"),
                 t(
                   "We welcome conversations with potential users and partners in hardware, materials, sensing and personal AI. Get in touch with the team below.",
-                  "欢迎潜在用户，以及硬件、材料、传感与个人 AI 领域的合作伙伴交流。通过下方邮箱联系团队。",
+                  "欢迎潜在用户，以及硬件、材料、传感和个人 AI 领域的伙伴与我们交流。可通过下方方式联系团队。",
                 ),
               ],
             ].map(([q, a]) => (
@@ -905,7 +907,7 @@ export default function Home() {
           <div className="connect-top">
             <div className="connect-head" data-reveal>
               <span className="eyebrow">{t("Join the orbit", "加入 ORBIT")}</span>
-              <h2 className="t-xl">{t("Let’s shape what comes next.", "一起塑造下一种可能。")}</h2>
+              <h2 className="t-xl">{t("Let’s shape what comes next.", "和我们一起，塑造接下来的 ORBIT。")}</h2>
             </div>
             <div className="connect-actions">
             <form
@@ -931,7 +933,7 @@ export default function Home() {
             <div className="connect-meta">
               {/* Empty until someone submits: the form is visual only, so it says nothing was sent. */}
               <p className="subscribe-note" aria-live="polite">
-                {subscribed && t("Not open yet, so nothing was sent.", "订阅尚未开放，内容没有被发送。")}
+                {subscribed && t("Not open yet, so nothing was sent.", "订阅还未开放，这次没有提交任何信息。")}
               </p>
             </div>
               <a className="connect-mail" href="mailto:yiliu.li@outlook.com" title="yiliu.li@outlook.com">
@@ -950,7 +952,7 @@ export default function Home() {
             <a className="brand" href="#" aria-label="ORBIT home">
               <Logo />
             </a>
-            <p className="foot-line">{t("Intelligence, in a new form.", "智能，以新的形态。")}</p>
+            <p className="foot-line">{t("Intelligence, in a new form.", "智能，有了新的形态。")}</p>
             <p className="foot-fine">
               {t(
                 "ORBIT is a concept in development. Images are renders; modules, features and specifications may change before release. Health features are for general wellness, not medical use.",
@@ -966,12 +968,12 @@ export default function Home() {
                   [
                     [studioHref(summary?.cfg), t("Build your ORBIT", "选配你的 ORBIT")],
                     ["#days", t("Your day", "你的一天")],
-                    ["#system", t("Modules", "模块组合")],
+                    ["#system", t("Modules", "模块")],
                     ["#materials", t("Materials", "材质")],
                   ],
                 ],
                 [
-                  t("Inside", "里面"),
+                  t("Inside", "深入了解"),
                   [
                     ["#health", t("Health", "健康")],
                     ["#sensing", t("Sensing", "传感")],

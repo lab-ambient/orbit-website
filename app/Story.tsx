@@ -30,7 +30,7 @@ export default function Story() {
         current={`${BASE}/story/`} className="plain" />
       <main className="story-main">
         <span className="eyebrow">{t("Our story", "我们的故事")}</span>
-        <h1 className="t-xl">{t("Still being written.", "还在写。")}</h1>
+        <h1 className="t-xl">{t("Still being written.", "还在撰写中。")}</h1>
         <p>
           {t(
             "Who we are, why ORBIT is made of modules, and how it came to be: it is on its way here.",

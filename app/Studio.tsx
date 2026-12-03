@@ -34,13 +34,13 @@ const KINDS: { id: Kind; name: T2; line: T2; cols: string[] }[] = [
   {
     id: "nato",
     name: ["Woven", "编织"],
-    line: ["Woven fabric with a hook-and-loop close.", "编织面料，魔术贴闭合。"],
+    line: ["Woven fabric with a hook-and-loop close.", "编织面料，魔术贴固定。"],
     cols: ["sand", "taupe", "navy", "olive", "ochre", "teal", "stone", "plum"],
   },
   {
     id: "mag",
     name: ["Magnetic", "磁吸"],
-    line: ["Two halves held together by magnets inside.", "两段之间靠内嵌的磁铁吸合。"],
+    line: ["Two halves held together by magnets inside.", "两段靠内置磁铁吸合。"],
     cols: ["ink", "stone", "olive", "sky", "clay", "plum"],
   },
   {
@@ -52,7 +52,7 @@ const KINDS: { id: Kind; name: T2; line: T2; cols: string[] }[] = [
   {
     id: "mesh",
     name: ["Mesh", "金属网"],
-    line: ["Fine metal mesh with a quick clasp.", "细密金属网，快扣对接。"],
+    line: ["Fine metal mesh with a quick clasp.", "细密金属网，配快扣。"],
     cols: ["silver", "graphite", "gold", "bronze"],
   },
 ];
@@ -73,8 +73,8 @@ const COLS: Record<string, { name: T2; sw: string[] }> = {
   olive: { name: ["Olive", "橄榄绿"], sw: ["#5a5c38"] },
   ochre: { name: ["Ochre", "赭黄"], sw: ["#c08a3e", "#e2703a"] },
   teal: { name: ["Teal", "青绿"], sw: ["#2d6466"] },
-  stone: { name: ["Stone", "石灰"], sw: ["#b7afa1"] },
-  plum: { name: ["Plum", "梅子红"], sw: ["#5a1f2e"] },
+  stone: { name: ["Stone", "岩灰"], sw: ["#b7afa1"] },
+  plum: { name: ["Plum", "梅紫"], sw: ["#5a1f2e"] },
   silver: { name: ["Silver", "银色"], sw: ["#c9c6c0"] },
   graphite: { name: ["Graphite", "石墨色"], sw: ["#55585d"] },
   gold: { name: ["Gold", "金色"], sw: ["#b59a68"] },
@@ -467,9 +467,9 @@ export default function Studio() {
       const type = typesOf(key)[[...gs][0]];
       if (type === "bat") {
         const n = prev.mode === "add" ? days(prev.cfg) - days(cfg) : days(cfg) - days({ ...cfg, bat: cfg.bat - gs.size });
-        desc.push(prev.mode === "add" ? t(`About ${n} more days.`, `多用约 ${n} 天。`) : t(`About ${n} fewer days.`, `少用约 ${n} 天。`));
+        desc.push(prev.mode === "add" ? t(`About ${n} more days.`, `续航多约 ${n} 天。`) : t(`About ${n} fewer days.`, `续航少约 ${n} 天。`));
       } else if (prev.mode !== "remove" && DESC[type]) desc.push(pick(DESC[type]));
-      if (prev.trimmed) desc.push(t("One battery fewer, to make room.", "为腾出位置，少一块电池。"));
+      if (prev.trimmed) desc.push(t("One battery fewer, to make room.", "需要腾出位置，会少一块电池。"));
     }
     const placed = Object.values(groups).map((g) => {
       // the group's outermost module
@@ -710,7 +710,7 @@ export default function Studio() {
                     onClick={() => setFin(f.id)} style={{ "--a": f.sw, "--b": f.sw } as React.CSSProperties} />
                 ))}
               </div>
-              <p className="st-note">{t("Every module in one material.", "所有模块，同一种材质。")}</p>
+              <p className="st-note">{t("Every module in one material.", "所有模块统一材质。")}</p>
           </div>
           <div className="st-panel" inert={tab !== "mod"}>
             <div className="st-mods">
@@ -743,7 +743,7 @@ export default function Studio() {
               </div>
             </div>
             <p className="st-note" aria-live="polite">
-              {ROOM - used(cfg) > 0 ? t(`Room for ${ROOM - used(cfg)} more on the band.`, `表带上还能放 ${ROOM - used(cfg)} 格。`) : t("The band is full.", "表带已经放满了。")}
+              {ROOM - used(cfg) > 0 ? t(`Room for ${ROOM - used(cfg)} more on the band.`, `表带上还剩 ${ROOM - used(cfg)} 格。`) : t("The band is full.", "表带已经放满了。")}
             </p>
           </div>
         </div>
