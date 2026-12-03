@@ -317,33 +317,33 @@ html[lang="zh-CN"] .lede {
   .header {
     grid-template-columns: 1fr auto;
   }
-  /* in the menu, Build your ORBIT is one more line, set apart only by its colour */
-  .nav a.nav-cta {
-    height: auto;
-    padding: 8px 0;
-    border-radius: 0;
-    background: none;
-    color: var(--accent, var(--ink));
-    font-size: inherit;
-    font-weight: inherit;
-    letter-spacing: inherit;
-  }
-  .nav a.nav-cta:hover {
-    background: none;
-    color: var(--ink);
+  /* The menu, opened: one sheet with the bar above it, the same paper, no rule between them. Its links run down
+     from the logo's edge, a hairline between each, and Build your ORBIT closes it as the same filled button as on
+     wide screens */
+  .header.open {
+    background: var(--paper);
+    border-bottom-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .nav {
     position: absolute;
-    top: var(--hdr);
+    /* tucked a pixel up under the bar, so no seam of the page shows between them on any screen's rounding */
+    top: calc(var(--hdr) - 1px);
     left: 0;
     right: 0;
     flex-direction: column;
+    align-items: stretch;
     gap: 0;
-    padding: 12px var(--side) 28px;
-    background: rgba(245, 243, 238, 0.97);
-    font-size: 24px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    padding: 5px var(--side) 24px;
+    background: var(--paper);
+    box-shadow:
+      0 1px 0 rgba(31, 30, 27, 0.08),
+      0 18px 30px -18px rgba(31, 30, 27, 0.18);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-align: left;
     color: var(--ink);
     visibility: hidden;
     opacity: 0;
@@ -354,7 +354,16 @@ html[lang="zh-CN"] .lede {
       visibility 0s 0.2s;
   }
   .nav a {
-    padding: 8px 0;
+    padding: 15px 0;
+    border-top: 1px solid rgba(31, 30, 27, 0.08);
+  }
+  .nav a.nav-cta {
+    justify-content: center;
+    height: 48px;
+    margin-top: 20px;
+    padding: 0 20px;
+    border-top: 0;
+    font-size: 16px;
   }
   .header.open .nav {
     visibility: visible;
@@ -1389,9 +1398,9 @@ html[lang="zh-CN"] .lede {
    picture's own height, if more) and the picture covers it, held at its top (its top tenth is empty, for the site header) and a little right of centre
    across, so a narrower screen loses more of the empty left than of the bands on the right, and a wider one a
    little of the bottom. The words sit in its empty
-   left side (from 17% down, about a third wide, as composed). Narrower screens: words above, then the tall
-   version of the picture, which keeps nothing against its top edge. Both pictures end in whole bands on open
-   paper (none cut by the foot), so the pattern runs on into the questions below with no fade and no edge. */
+   left side (from 17% down, about a third wide, as composed). Narrower screens: words above, then the same
+   picture cut upright. It begins and ends in whole bands on open paper (none cut at the top or the foot), so
+   the pattern runs on into the questions below with no fade and no edge. */
 .sec.fin {
   position: relative;
   /* a screen tall, or as tall as the picture at full width if that is more, so its foot (open paper under the
@@ -1458,20 +1467,12 @@ html[lang="zh-CN"] .lede {
     margin-bottom: clamp(16px, 4vw, 40px);
   }
 }
+/* narrower and upright screens: the same picture, cut to an upright frame from its right-hand part (where the
+   bands are). Only its sides are ever cut, where they fade; its top and foot, whole bands on open paper, stay */
 @media (max-width: 960px), (max-aspect-ratio: 5/4) {
   .fin-art img {
-    aspect-ratio: 2 / 3;
-  }
-  /* the tall picture is a pattern cut on every side, so it fades at the top too (the foot, as above, does not) */
-  .fin-art {
-    -webkit-mask-image:
-      linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-      linear-gradient(to bottom, transparent, #000 12%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
-      linear-gradient(to bottom, transparent, #000 12%);
-    mask-composite: intersect;
+    aspect-ratio: 4 / 5;
+    object-position: 80% 50%;
   }
 }
 
@@ -3706,7 +3707,7 @@ details p {
     height: 100%;
     aspect-ratio: auto;
     object-fit: cover;
-    object-position: 50% 100%;
+    object-position: 80% 50%;
   }
   /* Contact: the words, then the ring, in the middle of the screen */
   #contact {

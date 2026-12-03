@@ -835,7 +835,6 @@ export default function Home() {
             </a>
           </div>
           <picture className="fin-art">
-            <source media="(max-width: 960px), (max-aspect-ratio: 5/4)" srcSet={asset("finish/collage-tall")} />
             <img
               src={asset("finish/collage-wide")}
               alt={t(
