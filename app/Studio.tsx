@@ -180,8 +180,10 @@ function Carousel({
     const el = track.current;
     if (!el) return;
     const mid = el.scrollLeft + el.clientWidth / 2;
-    let near = Infinity;
+    let near = Infinity,
+      w = 0;
     for (const it of Array.from(el.children) as HTMLElement[]) {
+      w = it.offsetWidth;
       const off = (it.offsetLeft + it.offsetWidth / 2 - mid) / it.offsetWidth;
       const d = Math.min(1, Math.abs(off)), e = d * d * (3 - 2 * d); // smoothstep: halfway, both are half way
       it.style.setProperty("--o", off < 0 ? "100% 50%" : "0% 50%");
@@ -189,8 +191,10 @@ function Carousel({
       it.style.setProperty("--away", String(e));
       near = Math.min(near, Math.abs(it.offsetLeft + it.offsetWidth / 2 - mid));
     }
-    // the shadows: only once a picture is fully in place (then they fall softly); the moment it moves they're gone
-    if (still.current) still.current.dataset.shade = near < 1.5 ? "on" : "off";
+    // the shadows: a picture's shadow starts to settle in (blurred, faint, sharpening) once it is within a
+    // sixteenth of its width of its place, about a tenth of a second before a glide stops, so it lands into a
+    // shadow already forming; the moment it moves further away it's gone
+    if (still.current) still.current.dataset.shade = near < Math.max(1.5, w / 16) ? "on" : "off";
   }, []);
   // slide to a picture: an eased glide of our own (the browser's smooth scroll is abrupt and differs between
   // browsers); snapping waits until it lands. A touch or a wheel takes over at once.
