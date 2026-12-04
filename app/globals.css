@@ -15,8 +15,8 @@
   --card: #ecE9e2;
   --dark: #161513;
   --hdr: 52px;
-  --radius: clamp(18px, 2vw, 28px);
-  --side: clamp(20px, 4vw, 64px);
+  --radius: clamp(18px, calc(2vw / var(--fv, 1)), 28px);
+  --side: clamp(20px, calc(4vw / var(--fv, 1)), 64px);
 }
 * {
   box-sizing: border-box;
@@ -110,26 +110,26 @@ p {
 
 /* ---------- Type ---------- */
 .t-hero {
-  font-size: clamp(44px, 6vw, 96px);
+  font-size: clamp(44px, calc(6vw / var(--fv, 1)), 96px);
   font-weight: 600;
   line-height: 1.02;
   letter-spacing: -0.035em;
 }
 .t-xl {
-  font-size: clamp(36px, 4.6vw, 72px);
+  font-size: clamp(36px, calc(4.6vw / var(--fv, 1)), 72px);
   font-weight: 600;
   line-height: 1.06;
   letter-spacing: -0.03em;
 }
 .t-card {
-  font-size: clamp(21px, 1.8vw, 28px);
+  font-size: clamp(21px, calc(1.8vw / var(--fv, 1)), 28px);
   font-weight: 600;
   line-height: 1.16;
   letter-spacing: -0.02em;
 }
 .eyebrow {
   margin-bottom: 14px;
-  font-size: clamp(16px, 1.35vw, 21px);
+  font-size: clamp(16px, calc(1.35vw / var(--fv, 1)), 21px);
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--accent);
@@ -137,7 +137,7 @@ p {
 .lede {
   max-width: 680px;
   margin: 22px auto 0;
-  font-size: clamp(17px, 1.45vw, 22px);
+  font-size: clamp(17px, calc(1.45vw / var(--fv, 1)), 22px);
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: -0.012em;
@@ -220,7 +220,7 @@ html[lang="zh-CN"] .lede {
 .nav {
   display: flex;
   align-items: center;
-  gap: clamp(22px, 2.8vw, 44px);
+  gap: clamp(22px, calc(2.8vw / var(--fv, 1)), 44px);
   font-size: 14px;
   letter-spacing: -0.005em;
   color: rgba(31, 30, 27, 0.8);
@@ -260,7 +260,7 @@ html[lang="zh-CN"] .lede {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: clamp(18px, 2vw, 30px);
+  gap: clamp(18px, calc(2vw / var(--fv, 1)), 30px);
 }
 .language {
   border: 0;
@@ -449,7 +449,7 @@ html[lang="zh-CN"] .lede {
 
 /* ---------- Sections ---------- */
 .sec {
-  padding: clamp(96px, 11vw, 168px) 0;
+  padding: clamp(96px, calc(11vw / var(--fv, 1)), 168px) 0;
   background: var(--paper);
   text-align: center;
 }
@@ -474,7 +474,7 @@ html[lang="zh-CN"] .lede {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: center;
-  gap: clamp(40px, 6vw, 112px);
+  gap: clamp(40px, calc(6vw / var(--fv, 1)), 112px);
   padding-left: max(var(--side), (100% - 1440px) / 2);
   padding-right: max(var(--side), (100% - 1440px) / 2);
   text-align: left;
@@ -503,7 +503,7 @@ html[lang="zh-CN"] .lede {
   .split,
   .split.rev {
     grid-template-columns: 1fr;
-    gap: clamp(40px, 6vw, 64px);
+    gap: clamp(40px, calc(6vw / var(--fv, 1)), 64px);
   }
   .split.rev .split-text {
     order: 0;
@@ -514,7 +514,7 @@ html[lang="zh-CN"] .lede {
 .split.stack {
   grid-template-columns: 1fr;
   align-items: start;
-  gap: clamp(32px, 3vw, 48px);
+  gap: clamp(32px, calc(3vw / var(--fv, 1)), 48px);
 }
 @media (min-width: 961px) and (min-aspect-ratio: 5/4) {
   .split.stack h2 {
@@ -529,9 +529,9 @@ html[lang="zh-CN"] .lede {
      glance whatever the window. The photos never go below 160px; a window too short for that scrolls. */
   .split.stack {
     box-sizing: border-box;
-    height: clamp(620px, 100svh, 1100px);
-    padding-top: calc(var(--hdr) + clamp(24px, 5svh, 64px));
-    padding-bottom: clamp(32px, 6svh, 80px);
+    height: clamp(620px, calc(100svh / var(--fv, 1)), 1100px);
+    padding-top: calc(var(--hdr) + clamp(24px, calc(5svh / var(--fv, 1)), 64px));
+    padding-bottom: clamp(32px, calc(6svh / var(--fv, 1)), 80px);
     grid-template-rows: auto minmax(0, 1fr);
     align-items: stretch;
   }
@@ -566,9 +566,9 @@ html[lang="zh-CN"] .lede {
 .grid-2,
 .tiles-4 {
   display: grid;
-  gap: clamp(12px, 1.4vw, 20px);
+  gap: clamp(12px, calc(1.4vw / var(--fv, 1)), 20px);
   width: min(1200px, calc(100% - 2 * var(--side)));
-  margin: clamp(48px, 6vw, 80px) auto 0;
+  margin: clamp(48px, calc(6vw / var(--fv, 1)), 80px) auto 0;
   text-align: left;
 }
 .grid-3 {
@@ -603,7 +603,7 @@ html[lang="zh-CN"] .lede {
 /* ---------- 1 · Hero: the heading at the left, the hand reaching in on the right ---------- */
 .hero {
   position: relative;
-  height: 100svh;
+  height: calc(100svh / var(--fv, 1));
   min-height: 560px;
   overflow: hidden;
   background: #fdf9f5;
@@ -655,12 +655,12 @@ html[lang="zh-CN"] .lede {
 /* level with the hand, which sits a little under the middle at every width: the copy hangs from the line
    just above the fingertips, so the heading always clears them and the lede and buttons sit left of them */
 .hero {
-  --hero-fs: clamp(42px, 4.5vw, 78px);
+  --hero-fs: clamp(42px, calc(4.5vw / var(--fv, 1)), 78px);
 }
 .hero-copy {
   position: absolute;
   top: 51.5%;
-  left: max(var(--side), 4.5vw);
+  left: max(var(--side), calc(4.5vw / var(--fv, 1)));
   z-index: 2;
   width: min(560px, 42%);
   transform: translateY(calc(-2.04 * var(--hero-fs)));
@@ -687,7 +687,7 @@ html[lang="zh-CN"] .lede {
 }
 .hero-note {
   position: absolute;
-  left: max(var(--side), 4.5vw);
+  left: max(var(--side), calc(4.5vw / var(--fv, 1)));
   bottom: 22px;
   z-index: 2;
   font-size: 11px;
@@ -710,7 +710,7 @@ html[lang="zh-CN"] .lede {
     width: auto;
     transform: none;
     order: -1;
-    padding: clamp(24px, 4svh, 40px) var(--side) 0;
+    padding: clamp(24px, calc(4svh / var(--fv, 1)), 40px) var(--side) 0;
   }
   .hero-copy[data-reveal]:not(.in) {
     transform: translateY(28px);
@@ -731,8 +731,8 @@ html[lang="zh-CN"] .lede {
   /* a larger heading, the picture, then the buttons (the primary one, the link under it) under the hand,
      so words and actions weigh evenly above and below the band */
   .hero {
-    --hero-fs: clamp(48px, 14.5vw, 72px);
-    --hero-ih: min(58svh, 150vw);
+    --hero-fs: clamp(48px, calc(14.5vw / var(--fv, 1)), 72px);
+    --hero-ih: min(calc(58svh / var(--fv, 1)), calc(150vw / var(--fv, 1)));
   }
   .hero-btns-wide {
     display: none;
@@ -804,7 +804,7 @@ html[lang="zh-CN"] .lede {
 
 @media (max-width: 960px) and (max-height: 700px) {
   .hero {
-    --hero-ih: 52svh;
+    --hero-ih: calc(52svh / var(--fv, 1));
   }
 }
 
@@ -835,7 +835,7 @@ html[lang="zh-CN"] .lede {
   background: rgba(31, 30, 27, 0.07);
 }
 .card.photo .t-card {
-  font-size: clamp(18px, 1.45vw, 23px);
+  font-size: clamp(18px, calc(1.45vw / var(--fv, 1)), 23px);
   text-wrap: balance;
 }
 .day-name {
@@ -959,12 +959,12 @@ html[lang="zh-CN"] .lede {
    reads as part of the film (opened out of it) rather than a section of its own. Open, the card and its
    margins fill the screen under the header. */
 .build {
-  --inset: clamp(10px, 1.6vw, 24px);
+  --inset: clamp(10px, calc(1.6vw / var(--fv, 1)), 24px);
 }
 .build-card {
   position: relative;
   margin: var(--inset);
-  border-radius: clamp(22px, 2.4vw, 34px);
+  border-radius: clamp(22px, calc(2.4vw / var(--fv, 1)), 34px);
   background: var(--white);
   box-shadow:
     0 0 0 1px rgba(31, 30, 27, 0.05),
@@ -973,8 +973,8 @@ html[lang="zh-CN"] .lede {
 }
 .build-close {
   position: absolute;
-  top: clamp(16px, 2vw, 24px);
-  right: clamp(16px, 2vw, 24px);
+  top: clamp(16px, calc(2vw / var(--fv, 1)), 24px);
+  right: clamp(16px, calc(2vw / var(--fv, 1)), 24px);
   z-index: 3;
   padding: 0;
   border: 0;
@@ -1019,14 +1019,14 @@ html[lang="zh-CN"] .lede {
 /* ---------- 6 · Agent: three statements, one above the other ---------- */
 .stack {
   display: grid;
-  gap: clamp(12px, 1.4vw, 20px);
+  gap: clamp(12px, calc(1.4vw / var(--fv, 1)), 20px);
 }
 .card.know {
   display: grid;
   grid-template-columns: minmax(130px, 0.5fr) 1fr;
   align-items: baseline;
   gap: 24px;
-  padding: clamp(28px, 3vw, 44px) clamp(24px, 3vw, 40px);
+  padding: clamp(28px, calc(3vw / var(--fv, 1)), 44px) clamp(24px, calc(3vw / var(--fv, 1)), 40px);
 }
 .card.know span {
   font-size: 15px;
@@ -1072,7 +1072,7 @@ html[lang="zh-CN"] .lede {
   grid-area: view;
   justify-self: end;
   display: grid;
-  width: min(100%, calc((100svh - 260px) * 1.05 + var(--gut)), 820px);
+  width: min(100%, calc((calc(100svh / var(--fv, 1)) - 260px) * 1.05 + var(--gut)), 820px);
 }
 /* the gutter on the left holds the labels; the picture fills the rest */
 .sense-stage {
@@ -1321,7 +1321,7 @@ html[lang="zh-CN"] .lede {
     --gut: 84px;
     justify-self: stretch;
     width: 100%;
-    margin-top: clamp(24px, 5vw, 40px);
+    margin-top: clamp(24px, calc(5vw / var(--fv, 1)), 40px);
   }
   .sense-call {
     font-size: 13px;
@@ -1405,7 +1405,7 @@ html[lang="zh-CN"] .lede {
   position: relative;
   /* a screen tall, or as tall as the picture at full width if that is more, so its foot (open paper under the
      last whole bands) is never cropped */
-  height: max(100svh, 100vw * 1720 / 2400);
+  height: max(calc(100svh / var(--fv, 1)), calc(100vw / var(--fv, 1)) * 1720 / 2400);
   min-height: 560px;
   padding: 0;
   overflow: hidden;
@@ -1439,7 +1439,7 @@ html[lang="zh-CN"] .lede {
   max-width: 560px;
 }
 .fin-copy .t-xl {
-  font-size: clamp(40px, 4.4vw, 76px);
+  font-size: clamp(40px, calc(4.4vw / var(--fv, 1)), 76px);
 }
 .fin-copy .fine {
   margin: 16px 0 0;
@@ -1450,7 +1450,7 @@ html[lang="zh-CN"] .lede {
   .sec.fin {
     height: auto;
     min-height: 0;
-    padding-top: clamp(80px, 11vw, 120px);
+    padding-top: clamp(80px, calc(11vw / var(--fv, 1)), 120px);
   }
   .fin-art {
     position: static;
@@ -1464,7 +1464,7 @@ html[lang="zh-CN"] .lede {
     width: auto;
     max-width: 640px;
     padding: 0 var(--side);
-    margin-bottom: clamp(16px, 4vw, 40px);
+    margin-bottom: clamp(16px, calc(4vw / var(--fv, 1)), 40px);
   }
 }
 /* narrower and upright screens: the same picture, cut to an upright frame from its right-hand part (where the
@@ -1484,13 +1484,13 @@ html[lang="zh-CN"] .lede {
 }
 /* after the bands, whose picture already ends in open paper, the questions start without a second gap */
 .sec.fin + .faq {
-  padding-top: clamp(24px, 3vw, 48px);
+  padding-top: clamp(24px, calc(3vw / var(--fv, 1)), 48px);
 }
 /* so a jump to the questions (FAQ in the header) still lands them clear of the header, with the room the other
    sections keep in their padding; on phones the section is a screen of its own and needs none */
 @media (min-width: 701px) {
   .sec.fin + .faq {
-    scroll-margin-top: clamp(72px, 9vw, 128px);
+    scroll-margin-top: clamp(72px, calc(9vw / var(--fv, 1)), 128px);
   }
 }
 .faq-list {
@@ -1509,7 +1509,7 @@ summary {
   align-items: center;
   padding: 24px 0;
   cursor: pointer;
-  font-size: clamp(17px, 1.4vw, 21px);
+  font-size: clamp(17px, calc(1.4vw / var(--fv, 1)), 21px);
   font-weight: 600;
   letter-spacing: -0.015em;
   gap: 25px;
@@ -1547,7 +1547,7 @@ details p {
 
 /* ---------- Contact: heading, band-shaped image ring, subscribe ---------- */
 .contact.connect {
-  padding: clamp(96px, 11vw, 160px) 0 clamp(96px, 10vw, 150px);
+  padding: clamp(96px, calc(11vw / var(--fv, 1)), 160px) 0 clamp(96px, calc(10vw / var(--fv, 1)), 150px);
   background: var(--white);
   text-align: center;
   overflow: hidden;
@@ -1557,10 +1557,10 @@ details p {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
   align-items: end;
-  gap: 40px clamp(40px, 6vw, 112px);
+  gap: 40px clamp(40px, calc(6vw / var(--fv, 1)), 112px);
   padding-left: max(var(--side), (100% - 1440px) / 2);
   padding-right: max(var(--side), (100% - 1440px) / 2);
-  margin-bottom: clamp(24px, 4vw, 56px);
+  margin-bottom: clamp(24px, calc(4vw / var(--fv, 1)), 56px);
   text-align: left;
 }
 @media (max-width: 960px), (max-aspect-ratio: 5/4) {
@@ -1575,9 +1575,9 @@ details p {
    onto it from thin slices, so its edges arc. Low eye level and a slight roll, like a wide shot. */
 .orbit-wall {
   --n: 20;
-  --w: clamp(190px, 26vw, 380px);
+  --w: clamp(190px, calc(26vw / var(--fv, 1)), 380px);
   --h: calc(var(--w) * 0.98);
-  --gap: clamp(10px, 1.1vw, 16px);
+  --gap: clamp(10px, calc(1.1vw / var(--fv, 1)), 16px);
   --r: calc(var(--n) * var(--w) * 1.08 / 6.2832);
   position: relative;
   height: calc(var(--h) + 140px);
@@ -1591,13 +1591,13 @@ details p {
 }
 @media (min-width: 701px) {
   .orbit-wall {
-    --w: clamp(190px, 26vw, 720px);
+    --w: clamp(190px, calc(26vw / var(--fv, 1)), 720px);
     height: calc(var(--h) + max(140px, var(--w) * 0.26));
   }
 }
 @media (max-width: 700px) {
   .orbit-wall {
-    --w: 48vw;
+    --w: calc(48vw / var(--fv, 1));
     --gap: 0px;
     height: calc(var(--h) + 100px);
     margin: 7px 0;
@@ -1700,7 +1700,7 @@ details p {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  margin-top: clamp(32px, 4vw, 52px);
+  margin-top: clamp(32px, calc(4vw / var(--fv, 1)), 52px);
   padding-bottom: 6px;
   border-bottom: 1px solid currentColor;
   font-size: 14px;
@@ -1718,7 +1718,7 @@ details p {
 
 /* ---------- Footer ---------- */
 .foot {
-  padding: clamp(56px, 6vw, 88px) max(var(--side), (100% - 1440px) / 2) 28px;
+  padding: clamp(56px, calc(6vw / var(--fv, 1)), 88px) max(var(--side), (100% - 1440px) / 2) 28px;
   border-top: 1px solid var(--line);
   background: var(--paper);
   font-size: 13px;
@@ -1727,8 +1727,8 @@ details p {
 .foot-top {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(40px, 6vw, 112px);
-  padding-bottom: clamp(40px, 5vw, 64px);
+  gap: clamp(40px, calc(6vw / var(--fv, 1)), 112px);
+  padding-bottom: clamp(40px, calc(5vw / var(--fv, 1)), 64px);
 }
 .foot .brand .official-logo {
   height: 22px;
@@ -2013,8 +2013,8 @@ details p {
    The band on a very light hand, each kind of module named by a thin leader; beside it (under it on
    phones and tall screens) the build's name, its choices and battery life. */
 .cf {
-  padding: 64px clamp(16px, 4vw, 48px) 56px;
-  padding-top: calc(clamp(16px, 2vw, 24px) + 46px);
+  padding: 64px clamp(16px, calc(4vw / var(--fv, 1)), 48px) 56px;
+  padding-top: calc(clamp(16px, calc(2vw / var(--fv, 1)), 24px) + 46px);
   overflow-x: clip;
   text-align: center;
 }
@@ -2022,9 +2022,9 @@ details p {
    at the top left on every screen. */
 .cf-head {
   position: absolute;
-  top: clamp(16px, 2vw, 24px);
-  left: calc(clamp(16px, 2vw, 24px) + 6px);
-  right: calc(clamp(16px, 2vw, 24px) + 46px);
+  top: clamp(16px, calc(2vw / var(--fv, 1)), 24px);
+  left: calc(clamp(16px, calc(2vw / var(--fv, 1)), 24px) + 6px);
+  right: calc(clamp(16px, calc(2vw / var(--fv, 1)), 24px) + 46px);
   z-index: 2;
   display: flex;
   align-items: center;
@@ -2036,7 +2036,7 @@ details p {
 /* the module's title, kept quiet: small, grey, medium weight */
 .cf-head h2 {
   margin: 0;
-  font-size: clamp(16px, 1.15vw, 18px);
+  font-size: clamp(16px, calc(1.15vw / var(--fv, 1)), 18px);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -2082,7 +2082,7 @@ details p {
 .cf-stage {
   position: relative;
   /* As large as the window allows while the choices still fit under it. */
-  --cf-w: min(100%, clamp(460px, calc((100svh - 300px) * 1.273), 1000px));
+  --cf-w: min(100%, clamp(460px, calc((calc(100svh / var(--fv, 1)) - 300px) * 1.273), 1000px));
   width: var(--cf-w);
   aspect-ratio: 2400 / 2021;
   margin: 12px auto 0;
@@ -2205,7 +2205,7 @@ details p {
    ledes, choices at body size, the small print at 14px and the fine print at 12px, as elsewhere. */
 .cf-summary h3 {
   margin: 0;
-  font-size: clamp(30px, 3vw, 48px);
+  font-size: clamp(30px, calc(3vw / var(--fv, 1)), 48px);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -2213,7 +2213,7 @@ details p {
 .cf-summary p {
   max-width: 520px;
   margin: 12px auto 0;
-  font-size: clamp(17px, 1.3vw, 20px);
+  font-size: clamp(17px, calc(1.3vw / var(--fv, 1)), 20px);
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: -0.012em;
@@ -2524,10 +2524,10 @@ details p {
       "stage summary"
       "stage controls"
       "stage .";
-    --cf-pad: clamp(28px, 4vw, 64px);
-    --cf-gap: clamp(32px, 4vw, 72px);
+    --cf-pad: clamp(28px, calc(4vw / var(--fv, 1)), 64px);
+    --cf-gap: clamp(32px, calc(4vw / var(--fv, 1)), 72px);
     column-gap: var(--cf-gap);
-    min-height: calc(100svh - var(--hdr) - 2 * var(--inset, 0px));
+    min-height: calc(calc(100svh / var(--fv, 1)) - var(--hdr) - 2 * var(--inset, 0px));
     padding: 32px var(--cf-pad);
     text-align: left;
   }
@@ -2537,7 +2537,7 @@ details p {
   /* the title starts where the fine print at the bottom left does, at the padding */
   .cf-head {
     left: var(--cf-pad);
-    --cf-card: calc(100% + var(--cf-pad) + clamp(16px, 2vw, 24px) + 46px);
+    --cf-card: calc(100% + var(--cf-pad) + clamp(16px, calc(2vw / var(--fv, 1)), 24px) + 46px);
   }
   .cf-room {
     position: absolute;
@@ -2549,11 +2549,11 @@ details p {
   }
   /* a notch smaller than the narrow layouts, so both columns keep room around them */
   .cf-summary h3 {
-    font-size: clamp(28px, 2.5vw, 40px);
+    font-size: clamp(28px, calc(2.5vw / var(--fv, 1)), 40px);
   }
   .cf-summary p {
     max-width: 440px;
-    font-size: clamp(16px, 1.15vw, 18px);
+    font-size: clamp(16px, calc(1.15vw / var(--fv, 1)), 18px);
   }
   .cf-tiles {
     width: min(100%, 460px);
@@ -2567,7 +2567,7 @@ details p {
     grid-area: stage;
     align-self: center;
     justify-self: center;
-    --cf-w: min(92%, calc((100svh - var(--hdr) - 2 * var(--inset, 0px) - 64px) * 1.08));
+    --cf-w: min(92%, calc((calc(100svh / var(--fv, 1)) - var(--hdr) - 2 * var(--inset, 0px) - 64px) * 1.08));
     margin: 0;
   }
   .cf-summary {
@@ -2584,8 +2584,8 @@ details p {
   /* under the band, at the card's bottom left */
   .cf-foot {
     position: absolute;
-    left: clamp(28px, 4vw, 64px);
-    bottom: clamp(24px, 2.6vw, 36px);
+    left: clamp(28px, calc(4vw / var(--fv, 1)), 64px);
+    bottom: clamp(24px, calc(2.6vw / var(--fv, 1)), 36px);
     z-index: 2;
     margin: 0;
   }
@@ -2608,11 +2608,11 @@ details p {
    a thin bar counting down to the next scene while they advance on their own). */
 .hl {
   display: grid;
-  gap: clamp(16px, 1.6vw, 24px);
+  gap: clamp(16px, calc(1.6vw / var(--fv, 1)), 24px);
 }
 .hl-stage {
   position: relative;
-  height: clamp(380px, calc(100svh - 430px), 560px);
+  height: clamp(380px, calc(calc(100svh / var(--fv, 1)) - 430px), 560px);
   border-radius: var(--radius);
   overflow: hidden;
   background: #3b3833;
@@ -2658,7 +2658,7 @@ details p {
 .hl-panel {
   position: absolute;
   top: 50%;
-  right: clamp(24px, 4vw, 64px);
+  right: clamp(24px, calc(4vw / var(--fv, 1)), 64px);
   width: min(400px, 40%);
   padding: 22px 24px 18px;
   border-radius: 22px;
@@ -2683,7 +2683,7 @@ details p {
   align-items: baseline;
   gap: 0 4px;
   margin-top: 4px !important;
-  font-size: clamp(34px, 3vw, 46px);
+  font-size: clamp(34px, calc(3vw / var(--fv, 1)), 46px);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -2866,12 +2866,12 @@ details p {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: start;
-  gap: clamp(24px, 4vw, 72px);
+  gap: clamp(24px, calc(4vw / var(--fv, 1)), 72px);
 }
 .hl-line {
   max-width: 520px;
   margin: 0;
-  font-size: clamp(16px, 1.2vw, 18px);
+  font-size: clamp(16px, calc(1.2vw / var(--fv, 1)), 18px);
   font-weight: 500;
   line-height: 1.45;
   color: var(--muted);
@@ -2973,7 +2973,7 @@ details p {
 /* Narrow screens: the photo on top fading down into its blur, the panel under it, the tabs above the line. */
 @media (max-width: 960px), (max-aspect-ratio: 5/4) {
   .hl-stage {
-    height: min(168vw, 760px);
+    height: min(calc(168vw / var(--fv, 1)), 760px);
   }
   .hl-photo {
     width: 100%;
@@ -3019,14 +3019,14 @@ details p {
   padding-left: max(var(--side), (100% - 1440px) / 2);
   padding-right: max(var(--side), (100% - 1440px) / 2);
   text-align: left;
-  --hl-pad: clamp(96px, 11vw, 168px);
+  --hl-pad: clamp(96px, calc(11vw / var(--fv, 1)), 168px);
 }
 .hl-sec .hl {
   grid-template-areas: "text" "stage" "foot";
 }
 .hl-sec .split-text {
   grid-area: text;
-  margin-bottom: clamp(16px, 2vw, 24px);
+  margin-bottom: clamp(16px, calc(2vw / var(--fv, 1)), 24px);
 }
 .hl-sec .lede {
   margin-left: 0;
@@ -3040,7 +3040,7 @@ details p {
 }
 @media (min-width: 961px) and (min-aspect-ratio: 5/4) {
   .sec.hl-sec {
-    --hl-pad: clamp(56px, 9svh, 112px);
+    --hl-pad: clamp(56px, calc(9svh / var(--fv, 1)), 112px);
     padding-top: var(--hl-pad);
     padding-bottom: var(--hl-pad);
   }
@@ -3048,14 +3048,14 @@ details p {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-rows: auto 1fr;
     grid-template-areas: "text stage" "foot stage";
-    column-gap: clamp(40px, 5vw, 96px);
+    column-gap: clamp(40px, calc(5vw / var(--fv, 1)), 96px);
     row-gap: 32px;
   }
   .hl-sec .split-text {
     margin: 0;
   }
   .hl-sec .hl-stage {
-    height: clamp(460px, calc(100svh - 2 * var(--hl-pad)), 760px);
+    height: clamp(460px, calc(calc(100svh / var(--fv, 1)) - 2 * var(--hl-pad)), 760px);
   }
   .hl-sec .hl-foot {
     align-self: end;
@@ -3113,7 +3113,7 @@ details p {
 .hl-stage.ag-stage {
   display: grid;
   align-items: center;
-  padding: clamp(24px, 3.4vw, 48px);
+  padding: clamp(24px, calc(3.4vw / var(--fv, 1)), 48px);
   background: radial-gradient(120% 90% at 12% 50%, #2a2825, #1d1c1a 70%);
   container-type: inline-size;
 }
@@ -3121,7 +3121,7 @@ details p {
   display: grid;
   grid-template-columns: auto minmax(32px, 1fr) minmax(0, 290px);
   align-items: center;
-  gap: 0 clamp(14px, 2vw, 24px);
+  gap: 0 clamp(14px, calc(2vw / var(--fv, 1)), 24px);
 }
 /* the band, upright, a soft strap behind its blocks */
 .ag-band {
@@ -3432,9 +3432,9 @@ details p {
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    min-height: 100svh;
-    padding-top: calc(var(--hdr) + clamp(16px, 4svh, 64px));
-    padding-bottom: clamp(20px, 4svh, 72px);
+    min-height: calc(100svh / var(--fv, 1));
+    padding-top: calc(var(--hdr) + clamp(16px, calc(4svh / var(--fv, 1)), 64px));
+    padding-bottom: clamp(20px, calc(4svh / var(--fv, 1)), 72px);
   }
   .ag-sec .hl {
     flex: 1;
@@ -3483,7 +3483,7 @@ details p {
 }
 .app-photo {
   position: relative;
-  margin-top: clamp(24px, 6vw, 48px);
+  margin-top: clamp(24px, calc(6vw / var(--fv, 1)), 48px);
 }
 .app-photo img {
   display: block;
@@ -3493,7 +3493,7 @@ details p {
 }
 @media (min-width: 961px) and (min-aspect-ratio: 5/4) {
   .sec.app-stage {
-    height: clamp(620px, 100svh, 1100px);
+    height: clamp(620px, calc(100svh / var(--fv, 1)), 1100px);
     padding: 0;
     display: flex;
     align-items: center;
@@ -3530,8 +3530,8 @@ details p {
 @media (max-width: 700px) {
   :is(#days, #health, #sensing, #app, #agent, #materials, #faq, #contact) {
     box-sizing: border-box;
-    min-height: 100svh;
-    min-height: 100lvh;
+    min-height: calc(100svh / var(--fv, 1));
+    min-height: calc(100lvh / var(--fv, 1));
     padding-top: calc(var(--hdr) + 20px);
     padding-bottom: 20px;
   }
@@ -3673,7 +3673,7 @@ details p {
     text-align: center;
   }
   #agent .ag-mod strong {
-    font-size: min(11px, 2.7vw);
+    font-size: min(11px, calc(2.7vw / var(--fv, 1)));
     font-weight: 500;
     white-space: nowrap;
   }
@@ -3729,10 +3729,12 @@ details p {
    sideways past the part that stays, the way a watch studio does it. */
 /* the whole studio is one screen tall: the stage takes what the name and choices leave */
 .st {
+  /* the largest the band is ever drawn, however big the window */
+  --wmax: 660px;
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  height: 100svh;
+  height: calc(100vh / var(--fv, 1));
+  height: calc(100svh / var(--fv, 1));
   background: var(--paper);
 }
 /* the site's header (fixed, as on the main page) sits over the top; on this page without the rule under it */
@@ -3744,9 +3746,9 @@ details p {
 }
 /* Our Story (app/Story.tsx): not written yet, a short note on the paper ground under the plain header */
 .story {
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: calc(var(--hdr) + clamp(48px, 12vh, 140px)) var(--side) 80px;
+  min-height: calc(100vh / var(--fv, 1));
+  min-height: calc(100svh / var(--fv, 1));
+  padding: calc(var(--hdr) + clamp(48px, calc(12vh / var(--fv, 1)), 140px)) var(--side) 80px;
   background: var(--paper);
 }
 .story-main {
@@ -3793,8 +3795,9 @@ details p {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   /* the choices end with room under them, about as much as the picture has above it */
-  padding: 0 0 max(clamp(20px, 5svh, 56px), env(safe-area-inset-bottom));
+  padding: 0 0 max(clamp(20px, calc(5svh / var(--fv, 1)), 56px), env(safe-area-inset-bottom));
 }
 .st-main > * {
   flex: none;
@@ -3802,13 +3805,16 @@ details p {
 /* the stage: every picture in it is --w wide, as large as the stage allows */
 .st-main > .st-stage {
   flex: 1 1 0;
+  /* no taller than the largest picture needs: on a big screen the band stays its size and the whole build
+     (picture, name, choices) sits together in the middle instead of the picture swelling to fill it */
+  max-height: calc(var(--wmax) / var(--ar));
 }
 .st-stage {
   position: relative;
   width: 100%;
   min-height: 140px;
   container-type: size;
-  --w: min(100cqw - 2 * var(--side), 100cqh * var(--ar), 980px);
+  --w: min(100cqw - 2 * var(--side), 100cqh * var(--ar), var(--wmax));
 }
 .st-still,
 .st-car {
@@ -4060,7 +4066,7 @@ img.st-shade {
 }
 .st-name h1 {
   margin: 6px 0 10px;
-  font-size: clamp(26px, 3.2vw, 36px);
+  font-size: clamp(26px, calc(3.2vw / var(--fv, 1)), 36px);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.025em;
@@ -4103,7 +4109,7 @@ img.st-shade {
     display: inline;
   }
   .st-main > .st-stage {
-    margin-top: clamp(20px, 4.5svh, 56px);
+    margin-top: clamp(20px, calc(4.5svh / var(--fv, 1)), 56px);
   }
 }
 /* the three choices */
@@ -4607,5 +4613,31 @@ img.st-lit {
   }
   .st-dark .header.open .menu span {
     background: #f5f2ec;
+  }
+}
+/* The film (Bridge.tsx) is drawn at its own size whatever the page's zoom (layout.tsx): its canvas is sized
+   in CSS px and must stay sharp, and its maths measures the screen; inside it, viewport units need no correction */
+.bridge {
+  zoom: calc(1 / var(--f, 1));
+  --fv: 1;
+}
+/* The header on wide screens, a step up from the first cut: a little taller, its words a size larger, the logo
+   and Build your ORBIT with them, so it holds its own beside the large type below (phones keep theirs) */
+@media (min-width: 861px) {
+  :root {
+    --hdr: 56px;
+  }
+  .brand .official-logo {
+    height: 27px;
+  }
+  .nav,
+  .language,
+  .contact-small {
+    font-size: 15px;
+  }
+  .nav a.nav-cta {
+    height: 36px;
+    padding: 0 18px;
+    font-size: 15px;
   }
 }

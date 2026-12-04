@@ -439,8 +439,10 @@ export default function Studio() {
     if (!el) return;
     const measure = () => {
       const a = el.getBoundingClientRect(), bar = document.querySelector(".header")?.getBoundingClientRect().bottom ?? 0;
+      // the site is drawn larger on a big screen (zoom on the page): what is measured on screen, back in its own px
+      const z = a.width / (el.offsetWidth || a.width) || 1;
       // up: how far above the picture a label may sit (to just under the bar)
-      setGeo({ s: a.width / 1000, l: Math.round(a.left), r: Math.round(document.documentElement.clientWidth - a.right), up: Math.round(a.top - bar - 10) });
+      setGeo({ s: el.offsetWidth / 1000, l: Math.round(a.left / z), r: Math.round((document.documentElement.clientWidth - a.right) / z), up: Math.round((a.top - bar) / z - 10) });
     };
     const ro = new ResizeObserver(measure);
     ro.observe(el);

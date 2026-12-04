@@ -308,8 +308,10 @@ export default function Configurator({
     const measure = () => {
       setScale(el.clientWidth / VB.w);
       const a = el.getBoundingClientRect(),
-        b = sec.getBoundingClientRect();
-      setRoom({ l: Math.round(a.left - b.left), r: Math.round(b.right - a.right) });
+        b = sec.getBoundingClientRect(),
+        // the site is drawn larger on a big screen (zoom on the page): measured on screen, back in its own px
+        z = a.width / (el.clientWidth || a.width) || 1;
+      setRoom({ l: Math.round((a.left - b.left) / z), r: Math.round((b.right - a.right) / z) });
     };
     const ro = new ResizeObserver(measure);
     ro.observe(el);
