@@ -4,6 +4,9 @@
    eyebrow, a large tight heading, a short grey lede. Pictures sit in large rounded cards. Headings and cards
    rise into place as they come into view (page.tsx, [data-reveal]). */
 :root {
+  /* body text in Geist; large headlines in Zodiak, with Songti for Chinese */
+  --sans: var(--font-geist), -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft Yahei", sans-serif;
+  --serif: var(--font-zodiak), "Songti SC", "Noto Serif SC", "STSong", serif;
   --paper: #f5f3ee;
   --white: #fbfaf8;
   --ink: #1f1e1b;
@@ -31,8 +34,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Manrope, "PingFang SC",
-    "Microsoft Yahei", sans-serif;
+  font-family: var(--sans);
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
 }
@@ -110,16 +112,18 @@ p {
 
 /* ---------- Type ---------- */
 .t-hero {
+  font-family: var(--serif);
   font-size: clamp(44px, calc(6vw / var(--fv, 1)), 96px);
-  font-weight: 600;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
 }
 .t-xl {
-  font-size: clamp(36px, calc(4.6vw / var(--fv, 1)), 72px);
-  font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
+  font-family: var(--serif);
+  font-size: clamp(34px, calc(4.3vw / var(--fv, 1)), 68px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
 .t-card {
   font-size: clamp(21px, calc(1.8vw / var(--fv, 1)), 28px);
@@ -129,16 +133,16 @@ p {
 }
 .eyebrow {
   margin-bottom: 14px;
-  font-size: clamp(16px, calc(1.35vw / var(--fv, 1)), 21px);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--accent);
+  font-size: clamp(15px, calc(1.15vw / var(--fv, 1)), 18px);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  color: var(--muted);
 }
 .lede {
   max-width: 680px;
   margin: 22px auto 0;
-  font-size: clamp(17px, calc(1.45vw / var(--fv, 1)), 22px);
-  font-weight: 500;
+  font-size: clamp(16px, calc(1.3vw / var(--fv, 1)), 20px);
+  font-weight: 400;
   line-height: 1.4;
   letter-spacing: -0.012em;
   color: var(--muted);
@@ -151,10 +155,16 @@ p {
   color: var(--muted);
   text-align: center;
 }
+/* Chinese needs more room between lines than the tight Latin setting */
+html[lang="zh-CN"] .t-hero,
+html[lang="zh-CN"] .t-xl {
+  line-height: 1.16;
+}
 html[lang="zh-CN"] .t-hero,
 html[lang="zh-CN"] .t-xl,
 html[lang="zh-CN"] .t-card,
-html[lang="zh-CN"] .lede {
+html[lang="zh-CN"] .lede,
+html[lang="zh-CN"] .st-name h1 {
   letter-spacing: 0;
 }
 
@@ -652,24 +662,32 @@ html[lang="zh-CN"] .lede {
   mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, #000 18%, transparent 31%, transparent 92%, #000 100%);
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%), linear-gradient(to right, #000 18%, transparent 31%, transparent 92%, #000 100%);
 }
-/* level with the hand, which sits a little under the middle at every width: the copy hangs from the line
-   just above the fingertips, so the heading always clears them and the lede and buttons sit left of them */
+/* level with the hand, which sits a little under the middle at every width: the heading ends above the
+   top of the hand, which it reaches over, and the lede and buttons sit left of the fingertips */
 .hero {
-  --hero-fs: clamp(42px, calc(4.5vw / var(--fv, 1)), 78px);
+  --hero-fs: clamp(44px, calc(5.6vw / var(--fv, 1)), 100px);
+  /* the heading's line height, and the width of its longer line, in ems of the heading */
+  --hero-lh: 0.96;
+  --hero-em: 6.5;
+}
+html[lang="zh-CN"] .hero {
+  --hero-lh: 1.16;
+  --hero-em: 7.3;
 }
 .hero-copy {
   position: absolute;
-  top: 51.5%;
+  top: 45%;
   left: max(var(--side), calc(4.5vw / var(--fv, 1)));
   z-index: 2;
-  width: min(560px, 42%);
-  transform: translateY(calc(-2.04 * var(--hero-fs)));
+  /* wide enough for "in a new form." on one line at any heading size */
+  width: max(min(560px, 42%), calc(var(--hero-em) * var(--hero-fs)));
+  transform: translateY(calc(-2 * var(--hero-lh) * var(--hero-fs)));
 }
 .hero-copy[data-reveal] {
-  transform: translateY(calc(-2.04 * var(--hero-fs) + 28px));
+  transform: translateY(calc(-2 * var(--hero-lh) * var(--hero-fs) + 28px));
 }
 .hero-copy[data-reveal].in {
-  transform: translateY(calc(-2.04 * var(--hero-fs)));
+  transform: translateY(calc(-2 * var(--hero-lh) * var(--hero-fs)));
 }
 .hero .t-hero {
   margin: 0;
@@ -731,7 +749,7 @@ html[lang="zh-CN"] .lede {
   /* a larger heading, the picture, then the buttons (the primary one, the link under it) under the hand,
      so words and actions weigh evenly above and below the band */
   .hero {
-    --hero-fs: clamp(48px, calc(14.5vw / var(--fv, 1)), 72px);
+    --hero-fs: clamp(44px, calc(13.6vw / var(--fv, 1)), 72px);
     --hero-ih: min(calc(58svh / var(--fv, 1)), calc(150vw / var(--fv, 1)));
   }
   .hero-btns-wide {
@@ -835,8 +853,25 @@ html[lang="zh-CN"] .lede {
   background: rgba(31, 30, 27, 0.07);
 }
 .card.photo .t-card {
-  font-size: clamp(18px, calc(1.45vw / var(--fv, 1)), 23px);
+  font-family: var(--serif);
+  font-size: clamp(24px, calc(2.1vw / var(--fv, 1)), 34px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   text-wrap: balance;
+}
+html[lang="zh-CN"] .card.photo .t-card {
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+/* the build's name under the serif line, small and in the body face */
+.card.photo .t-card .day-name {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--sans);
+  font-size: clamp(14px, calc(1.05vw / var(--fv, 1)), 16px);
+  line-height: 1.35;
+  letter-spacing: -0.005em;
 }
 .day-name {
   color: var(--muted);
@@ -4066,10 +4101,11 @@ img.st-shade {
 }
 .st-name h1 {
   margin: 6px 0 10px;
+  font-family: var(--serif);
   font-size: clamp(26px, calc(3.2vw / var(--fv, 1)), 36px);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.015em;
 }
 .st-spec,
 .st-life {
