@@ -1,6 +1,6 @@
 "use client";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { COPY, Cells, DESC, Icon, aboutOf, MAX_BAT, NAME, Places, ROOM, days, used, fitBat, fits, ghostAt, gpsHours, previewOf, recHours, typesOf, type Cfg } from "./Configurator";
+import { COPY, Cells, DESC, Icon, aboutOf, MAX_BAT, NAME, ROOM, days, used, fitBat, fits, ghostAt, gpsHours, previewOf, recHours, typesOf, type Cfg } from "./Configurator";
 import OUTLINES from "./studio-outlines.json";
 import SiteHeader, { siteNav } from "./SiteHeader";
 
@@ -8,8 +8,9 @@ import SiteHeader, { siteNav } from "./SiteHeader";
   The Build page (once called the Studio): a page of its own for putting a band together, the way a watch studio
   works, and where buying one will start.
   One picture in the middle, always the whole build; under it the build's name and what it is made of; at the
-  foot three choices, one open at a time: Modules (what it does), Material (what the modules are made of) and Band
-  (the strap, by kind, then colour).
+  foot five steps, one open at a time, taken in order: Health, Extras and Battery fill the band's seven places
+  (a bar of the seven shows what each choice takes and what is left), then Material (what the modules are made
+  of) and Band (the strap, by kind, then colour).
 
   Material and Band work like a carousel: the part being chosen slides sideways under (or over) the part that stays,
   and whichever lands in the middle is chosen. Every picture is a render from the ORBIT 3D model with one camera,
@@ -143,10 +144,60 @@ const most = (d: string, dx: number, dy: number) =>
   ptsOf(d).reduce((a, b) => (b[0] * dx + b[1] * dy > a[0] * dx + a[1] * dy ? b : a));
 const topOf = (d: string) => most(d, 0, -1);
 
-type Tab = "mod" | "fin" | "band";
-// the choices in the order they are made
-const TABS: Tab[] = ["mod", "fin", "band"];
-const TAB_NAME: Record<Tab, T2> = { mod: ["Modules", "模块"], fin: ["Material", "材质"], band: ["Band", "表带"] };
+type Tab = "hp" | "add" | "bat" | "fin" | "band";
+// the steps in the order they are taken; the first three put modules on the band
+const TABS: Tab[] = ["hp", "add", "bat", "fin", "band"];
+const MOD_TABS: Tab[] = ["hp", "add", "bat"];
+const TAB_NAME: Record<Tab, T2> = {
+  hp: ["Health", "健康"],
+  add: ["Extras", "附加功能"],
+  bat: ["Battery", "电池"],
+  fin: ["Material", "材质"],
+  band: ["Band", "表带"],
+};
+
+/*
+  The band's seven places, in the order the steps fill them: Core (always on, two places), the health module,
+  the extras, the batteries, then what is free. A module the hovered choice would add is drawn dashed; the
+  places the open step is about are lit, the rest stay quiet.
+*/
+function Slots({ cfg, shown, tab, zh }: { cfg: Cfg; shown: Cfg; tab: Tab; zh: boolean }) {
+  const pick = (p: T2) => (zh ? p[1] : p[0]);
+  const list = (c: Cfg) => [
+    { type: "core", w: 2 },
+    { type: c.pro ? "hpro" : "health", w: c.pro ? 2 : 1 },
+    ...(c.rec ? [{ type: "rec", w: 1 }] : []),
+    ...(c.out ? [{ type: "out", w: 1 }] : []),
+    ...Array.from({ length: c.bat }, () => ({ type: "bat", w: 1 })),
+  ];
+  const now = list(shown);
+  const had = list(cfg).map((b) => b.type);
+  // a block is new when the shown build has more of its type than the build as it stands
+  const seen: Record<string, number> = {};
+  const blocks = now.map((b) => {
+    seen[b.type] = (seen[b.type] || 0) + 1;
+    return { ...b, fresh: seen[b.type] > had.filter((x) => x === b.type).length };
+  });
+  const free = ROOM - used(shown);
+  const about = (type: string) =>
+    (tab === "hp" && (type === "health" || type === "hpro")) || (tab === "add" && (type === "rec" || type === "out")) || (tab === "bat" && type === "bat");
+  const short: Record<string, T2> = { ...NAME, hpro: ["Health Pro", "Health Pro"] };
+  return (
+    <div className="st-slots" aria-hidden="true">
+      <div className="st-slot-row">
+        {blocks.map((b, i) => (
+          <span key={i} className={`st-slot ${b.type}${about(b.type) ? " on" : ""}${b.fresh ? " fresh" : ""}`} style={{ gridColumn: `span ${b.w}` }}>
+            {b.type === "bat" ? <Cells n={1} /> : <Icon id={b.type} />}
+            <em>{pick(short[b.type])}</em>
+          </span>
+        ))}
+        {Array.from({ length: free }, (_, i) => (
+          <span key={`f${i}`} className="st-slot free" />
+        ))}
+      </div>
+    </div>
+  );
+}
 // the main navigation, as on the main page; Build is this page
 const NAV = siteNav(`${BASE}/build/`, `${BASE}/`);
 const DEF = { cfg: { pro: false, bat: 2, rec: true, out: false } as Cfg, fin: "alu" as Fin, kind: "sil" as Kind, col: "sage" };
@@ -320,7 +371,7 @@ export default function Studio() {
   const [fin, setFin] = useState<Fin>(DEF.fin);
   const [kind, setKind] = useState<Kind>(DEF.kind);
   const [col, setCol] = useState(DEF.col);
-  const [tab, setTab] = useState<Tab>("band");
+  const [tab, setTab] = useState<Tab>("hp");
   const [copied, setCopied] = useState(false);
   const [menu, setMenu] = useState(false);
   const [ready, setReady] = useState(false);
@@ -337,9 +388,10 @@ export default function Studio() {
     if (c) setCfg(c);
     const f = q.get("f") as Fin;
     if (FINS.some((x) => x.id === f)) setFin(f);
-    // a link may open it on a choice (the main page opens it on Modules)
-    const tb = q.get("t") as Tab;
-    if (tb === "mod" || tb === "fin" || tb === "band") setTab(tb);
+    // a link may open it on a step ("mod", from older links, is the first)
+    const tb = q.get("t");
+    if (tb === "mod") setTab("hp");
+    else if (TABS.includes(tb as Tab)) setTab(tb as Tab);
     const [k, cl] = (q.get("s") || "").split("-");
     const K = KINDS.find((x) => x.id === k);
     if (K) {
@@ -371,10 +423,11 @@ export default function Studio() {
   const shadow = shadowSrc(cfg, kind);
   // In Modules a hovered choice is previewed: the pictures show the build with the change in place, the module
   // it touches dashed; the name and lines follow the build it would make.
-  const prev = tab === "mod" && look ? previewOf(cfg, look) : null;
+  const isMod = MOD_TABS.includes(tab);
+  const prev = isMod && look ? previewOf(cfg, look) : null;
   const shown = prev?.cfg ?? cfg;
   const ghosts = prev?.ghost ? ghostPaths(shown, kind, prev.ghost) : [];
-  const seen = (tab === "mod" && look) || cfg;
+  const seen = (isMod && look) || cfg;
   const copy = COPY[`${seen.pro ? "p" : "h"}${seen.rec ? "r" : ""}${seen.out ? "o" : ""}`];
   const finName = pick(FINS.find((x) => x.id === fin)!.name);
   const colName = pick(COLS[col].name);
@@ -453,7 +506,7 @@ export default function Studio() {
   // laid out with the hovered label's own line beside it (tipKey), the way a preview's line sits beside its label
   const lay = (tipKey: string | null) => {
     const { s, l, r } = geo;
-    if (tab !== "mod" || !s || l < 150 || r < 150) return [];
+    if (!isMod || !s || l < 150 || r < 150) return [];
     const key = keyOf(shown), lines = OUT[`${key}-${kind === "nato" ? "n" : "t"}`];
     if (!lines) return [];
     const gs = new Set(prev?.ghost ? ghostAt(key, prev.ghost) : []);
@@ -549,13 +602,13 @@ export default function Studio() {
   // the labels as they stand (hovering is judged against these, so a label shifting to make room for its line
   // never slips out from under the pointer), and as shown, with the hovered one's line
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const base = useMemo(() => lay(null), [geo, tab, shown, kind, prev?.ghost, prev?.mode, cfg, zh]);
+  const base = useMemo(() => lay(null), [geo, isMod, shown, kind, prev?.ghost, prev?.mode, cfg, zh]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const labels = useMemo(() => (tip && !prev ? lay(tip) : base), [base, tip]);
 
   // warm the pictures every choice in Modules can preview or lead to
   useEffect(() => {
-    if (tab !== "mod") return;
+    if (!isMod) return;
     const all = [fitBat({ ...cfg, pro: !cfg.pro }), fitBat({ ...cfg, rec: !cfg.rec }), fitBat({ ...cfg, out: !cfg.out })];
     for (let b = 1; b <= MAX_BAT; b++) if (fits({ ...cfg, bat: b })) all.push({ ...cfg, bat: b });
     for (const n of all) {
@@ -563,7 +616,7 @@ export default function Studio() {
       for (const u of [bandSrc(n, kind, col), modSrc(n, fin, kind), litSrc(n, fin, kind), shadowSrc(n, kind)]) new Image().src = u;
       if (p?.ghost) for (const u of [bandSrc(p.cfg, kind, col), modSrc(p.cfg, fin, kind), ghostShadowSrc(p.cfg, kind, p.ghost)]) new Image().src = u;
     }
-  }, [tab, cfg, fin, kind, col]);
+  }, [isMod, cfg, fin, kind, col]);
 
   return (
     // until the link's choices are read, nothing of the defaults shows (no other build or tab flashing past)
@@ -683,7 +736,7 @@ export default function Studio() {
           </p>
         </div>
 
-        {/* the three choices in order, with a step back and a step on either side, so it reads as steps to take */}
+        {/* the five steps in order, numbered, with a step back and a step on either side */}
         <div className="st-steps">
           <button type="button" className="st-step" disabled={TABS.indexOf(tab) === 0}
             aria-label={TABS.indexOf(tab) > 0 ? t(`Back: ${TAB_NAME[TABS[TABS.indexOf(tab) - 1]][0]}`, `上一步：${TAB_NAME[TABS[TABS.indexOf(tab) - 1]][1]}`) : undefined}
@@ -691,10 +744,10 @@ export default function Studio() {
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
           </button>
           <nav className="st-tabs" aria-label={t("Choose", "选择")}>
-            {TABS.map((id) => (
-              <button key={id} type="button" aria-pressed={tab === id} aria-label={pick(TAB_NAME[id])} onClick={() => setTab(id)}>
-                {/* Modules carries the band's places, live, so how full it is stays in view under every choice */}
-                {id === "mod" ? <Places cfg={cfg} room={tab === "mod"} /> : <span className={`st-ico ${id}`} aria-hidden="true"><i /></span>}
+            {TABS.map((id, i) => (
+              <button key={id} type="button" aria-pressed={tab === id} aria-label={`${i + 1}. ${pick(TAB_NAME[id])}`} onClick={() => setTab(id)}
+                className={TABS.indexOf(tab) > i ? "done" : undefined}>
+                <span className="st-num" aria-hidden="true">{i + 1}</span>
                 <span className="st-tab-name">{pick(TAB_NAME[id])}</span>
               </button>
             ))}
@@ -734,38 +787,72 @@ export default function Studio() {
               </div>
               <p className="st-note">{t("Every module in one material.", "所有模块统一材质。")}</p>
           </div>
-          <div className="st-panel" inert={tab !== "mod"}>
-            <div className="st-mods">
-              <div className="cf-tiles" role="group" aria-label={t("What it does", "它能做什么")}>
-                {[false, true].map((pro) => (
-                  <button key={String(pro)} type="button" className="cf-tile" aria-pressed={cfg.pro === pro} {...lookAt(fitBat({ ...cfg, pro }))} onClick={() => choose(fitBat({ ...cfg, pro }))}>
+          {/* 1 · Health: Core is always on; every build has one health module */}
+          <div className="st-panel" inert={tab !== "hp"}>
+            <Slots cfg={cfg} shown={shown} tab={tab} zh={zh} />
+            <div className="st-opts two" role="radiogroup" aria-label={t("Health module", "健康模块")}>
+              {[false, true].map((pro) => {
+                const next = fitBat({ ...cfg, pro });
+                return (
+                  <button key={String(pro)} type="button" role="radio" className="cf-tile" aria-checked={cfg.pro === pro} aria-pressed={cfg.pro === pro}
+                    {...lookAt(next)} onClick={() => choose(next)}>
                     <Icon id={pro ? "hpro" : "health"} />
-                    <span>{pro ? "Health Pro" : "Health"}</span>
+                    <span>
+                      {pro ? "Health Pro" : "Health"}
+                      <small>{pro ? t("2 places · adds ECG and stress", "占 2 格 · 增加心电和压力") : t("1 place · sleep, heart rate, SpO₂", "占 1 格 · 睡眠、心率、血氧")}</small>
+                    </span>
                   </button>
-                ))}
-                {(["rec", "out"] as const).map((id) => (
-                  <button key={id} type="button" className="cf-tile" aria-pressed={cfg[id]} {...lookAt(fitBat({ ...cfg, [id]: !cfg[id] }))} onClick={() => choose(fitBat({ ...cfg, [id]: !cfg[id] }))}>
+                );
+              })}
+            </div>
+            <p className="st-note">{t("The band has seven places. Core is always on and takes two.", "表带一共 7 格。Core 固定在上面，占 2 格。")}</p>
+          </div>
+          {/* 2 · Extras: none, one or both, a place each */}
+          <div className="st-panel" inert={tab !== "add"}>
+            <Slots cfg={cfg} shown={shown} tab={tab} zh={zh} />
+            <div className="st-opts two" role="group" aria-label={t("Extras", "附加功能")}>
+              {(["rec", "out"] as const).map((id) => {
+                const next = fitBat({ ...cfg, [id]: !cfg[id] });
+                return (
+                  <button key={id} type="button" className="cf-tile" aria-pressed={cfg[id]} {...lookAt(next)} onClick={() => choose(next)}>
                     <Icon id={id} />
-                    <span>{pick(NAME[id])}</span>
+                    <span>
+                      {pick(NAME[id])}
+                      <small>{id === "rec" ? t("1 place · two mics", "占 1 格 · 两颗麦克风") : t("1 place · GPS, altitude, compass", "占 1 格 · 定位、海拔、指南针")}</small>
+                    </span>
                   </button>
-                ))}
-              </div>
-              <div className="cf-tiles cf-battery" role="group" aria-label={t("Battery life", "续航")}>
-                {Array.from({ length: MAX_BAT }, (_, i) => i + 1).map((bat) => {
-                  const next = { ...cfg, bat };
-                  const ok = fits(next);
-                  return (
-                    <button key={bat} type="button" className="cf-tile" aria-pressed={cfg.bat === bat} disabled={!ok}
-                      title={ok ? undefined : t("No room left on the band", "表带上放不下了")} {...(ok ? lookAt(next) : {})} onClick={() => ok && choose(next)}>
-                      <Cells n={bat} />
-                      <span>{t(`${days(next)} days`, `${days(next)} 天`)}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                );
+              })}
             </div>
             <p className="st-note" aria-live="polite">
-              {ROOM - used(cfg) > 0 ? t(`Room for ${ROOM - used(cfg)} more on the band.`, `表带上还剩 ${ROOM - used(cfg)} 格。`) : t("The band is full.", "表带已经放满了。")}
+              {prev?.trimmed
+                ? t("Adding it takes a battery off, to make room.", "加上它会拿掉一块电池，腾出位置。")
+                : t("Optional. Each takes one place.", "可选，每个占 1 格。")}
+            </p>
+          </div>
+          {/* 3 · Battery: the places left, filled with batteries */}
+          <div className="st-panel" inert={tab !== "bat"}>
+            <Slots cfg={cfg} shown={shown} tab={tab} zh={zh} />
+            <div className="st-opts four" role="radiogroup" aria-label={t("Batteries", "电池")}>
+              {Array.from({ length: MAX_BAT }, (_, i) => i + 1).map((bat) => {
+                const next = { ...cfg, bat };
+                const ok = fits(next);
+                return (
+                  <button key={bat} type="button" role="radio" className="cf-tile" aria-checked={cfg.bat === bat} aria-pressed={cfg.bat === bat} disabled={!ok}
+                    {...(ok ? lookAt(next) : {})} onClick={() => ok && choose(next)}>
+                    <Cells n={bat} />
+                    <span>
+                      {t(`${bat} ${bat > 1 ? "batteries" : "battery"}`, `${bat} 块电池`)}
+                      <small>{ok ? t(`about ${days(next)} days`, `约 ${days(next)} 天`) : t("no room", "放不下")}</small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="st-note" aria-live="polite">
+              {ROOM - used(cfg) > 0
+                ? t(`Batteries fill the places left: ${ROOM - used(cfg)} still free.`, `电池装在剩下的格子里，还空 ${ROOM - used(cfg)} 格。`)
+                : t("The band is full.", "表带已经装满了。")}
             </p>
           </div>
         </div>

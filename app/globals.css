@@ -4466,6 +4466,161 @@ img.st-shade {
   }
 }
 
+/* The steps, numbered; those already passed keep a filled number */
+.st-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.st-tabs button.done .st-num {
+  box-shadow: none;
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+/* The band's seven places: Core, health, extras, batteries, then the free ones (dashed). The places the open
+   step is about are lit; one the hovered choice would add is drawn dashed in ink. */
+.st-slots {
+  width: 100%;
+  max-width: 560px;
+}
+.st-slot-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.st-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 38px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease-out,
+    color 0.2s ease-out,
+    border-color 0.2s ease-out;
+}
+.st-slot em {
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+}
+/* every place by its mark; where the open step is, its name instead (a battery always by its mark) */
+.st-slot:not(.on) em,
+.st-slot.bat em,
+.st-slot.on:not(.bat) .cf-ico {
+  display: none;
+}
+.st-slot .cf-ico {
+  width: 14px;
+  height: 14px;
+}
+.st-slot .cf-cells {
+  flex: none;
+  width: 20px;
+  height: 11px;
+}
+.st-slot.on {
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+  color: var(--ink);
+}
+.st-slot.free {
+  background: none;
+  border: 1px dashed color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.st-slot.fresh {
+  background: none;
+  border: 1px dashed var(--ink);
+  color: var(--ink);
+}
+/* a step's choices: a name and, under it, what it takes and what it does */
+.st-opts {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+}
+.st-opts.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.st-opts.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.st-opts .cf-tile {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 14px;
+  font-size: 15px;
+}
+.st-opts .cf-tile > span {
+  display: grid;
+  gap: 3px;
+}
+/* four across: the mark above the words */
+.st-opts.four .cf-tile {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.st-opts .cf-tile small {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.st-opts .cf-tile:disabled span {
+  text-decoration: none;
+}
+@media (max-width: 700px) {
+  .st-slot {
+    height: 32px;
+    padding: 0 2px;
+  }
+  /* on a phone every place by its mark */
+  .st-slot em {
+    display: none;
+  }
+  .st-slot.on:not(.bat) .cf-ico {
+    display: block;
+  }
+  .st-opts .cf-tile {
+    gap: 10px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  .st-opts.four {
+    gap: 6px;
+  }
+  .st-opts.four .cf-tile {
+    align-items: center;
+    gap: 6px;
+    padding: 10px 4px;
+    text-align: center;
+  }
+  .st-opts .cf-tile small {
+    font-size: 12px;
+  }
+}
+
 /* Studio on a narrow phone: the steps on either side take the room of the names, so only the open choice is named
    (the others show their icon); on the narrowest there is no room for the steps at all. */
 @media (max-width: 480px) {
@@ -4477,7 +4632,8 @@ img.st-shade {
     justify-content: center;
   }
 }
-@media (max-width: 359px) {
+/* five numbered steps and the two arrows do not fit a phone: the numbers are the way through there */
+@media (max-width: 480px) {
   .st-step {
     display: none;
   }

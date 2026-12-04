@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Bridge from "./Bridge";
-import Configurator, { nameOf, studioHref, type BuildSummary, type Cfg } from "./Configurator";
+import { nameOf, studioHref, type Cfg } from "./Configurator";
 import Health from "./Health";
 import Agent from "./Agent";
 import SiteHeader, { Arrow, Logo, siteNav } from "./SiteHeader";
@@ -219,7 +219,7 @@ function OrbitWall() {
 }
 /*
   One story, section by section: your day is not anyone else's → so ORBIT is made of modules (the film)
-  → build yours (the configurator, folded in under the film) → every build starts with health → the
+  → build yours (the Build page, a step at a time) → every build starts with health → the
   app → what you wear is what your agent knows (each module, its sensors) → it changes with you → it looks
   like yours → questions, contact. Each section is a centred head and its picture in a rounded card;
   cards marked "placeholder" wait for imagery (renders from the 3D model, app screens).
@@ -313,7 +313,6 @@ const cfgOf = (mods: readonly Mod[]): Cfg => ({
 export default function Home() {
   const [zh, setZh] = useState(false),
     [menu, setMenu] = useState(false),
-    [build, setBuild] = useState(false),
     [subscribed, setSubscribed] = useState(false),
     [hdr, setHdr] = useState({ top: true, bg: "", dark: false });
   // At the very top the header has no ground of its own, so it and the hero read as one picture. As soon as
@@ -368,20 +367,6 @@ export default function Home() {
       localStorage.setItem("orbit-language", v ? "en" : "zh");
       return !v;
     });
-  // The configurator lives folded under the film. Opening it (from the film's end, the hero, the header or
-  // the footer) brings it into view and unfolds it; closing it first returns to the end of the film, so the
-  // page does not jump as it folds away. From close by (the film's own button) it unfolds and the page
-  // glides to it. From further off the page glides down to where it will open, past everything between
-  // (so it is clear there is more above), with the film held at its end (hold) rather than racing through
-  // its steps, and it unfolds as the page comes to rest.
-  const filmEnd = useRef<HTMLDivElement>(null);
-  const [hold, setHold] = useState(false);
-  // The build as it stands, and whether the configurator has been opened: once it has, folding it away
-  // leaves the build at the end of the film as a small band (Bridge), kept for the next unfold.
-  const [summary, setSummary] = useState<BuildSummary | null>(null);
-  const [built, setBuilt] = useState(false);
-  // A "Your day" card's build, handed to the configurator as it opens.
-  const [preset, setPreset] = useState<{ cfg: Cfg; n: number } | null>(null);
   // "What you wear is what it knows": which side of the band shows, the module seen through (there is always
   // one, Core to begin with), and the one under the pointer (previewed while hovered).
   const [side, setSide] = useState(0);
@@ -424,74 +409,10 @@ export default function Home() {
     setPeek(null);
     setInside(to);
   };
+  // Building happens on the Build page; old links to the configurator that lived here go there.
   useEffect(() => {
-    if (build) setBuilt(true);
-  }, [build]);
-  const openBuild = useCallback((e?: React.MouseEvent) => {
-    e?.preventDefault();
-    setMenu(false);
-    const el = document.getElementById("system");
-    if (!el) return;
-    // Every way in lands the same: the configurator's top just under the header. Measured afresh each time it
-    // is used, as the header (its menu closing on phones) and the page above (images loading) can change on
-    // the way.
-    const target = () =>
-      el.getBoundingClientRect().top + scrollY - (document.querySelector<HTMLElement>(".header")?.offsetHeight ?? 0);
-    const far = Math.abs(el.getBoundingClientRect().top) > 1.5 * innerHeight;
-    if (!far) {
-      setBuild(true);
-      requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: target(), behavior: "smooth" })));
-      return;
-    }
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches,
-      from = scrollY;
-    if (still) {
-      scrollTo({ top: target(), behavior: "instant" });
-      setBuild(true);
-      return;
-    }
-    // One even glide (slow out, fast through the middle, slow in), its length growing gently with the
-    // distance; the configurator starts unfolding over the last stretch, so arriving and opening are one
-    // movement. Any wheel, touch or key from the reader ends the glide where it is.
-    setHold(true);
-    const dur = Math.min(1100, 650 + Math.abs(target() - from) * 0.06),
-      ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
-      t0 = performance.now();
-    let opened = false,
-      live = true;
-    const open = () => {
-      if (!opened) setBuild(true);
-      opened = true;
-    };
-    const stop = () => {
-      live = false;
-      open();
-      removeEventListener("wheel", stop);
-      removeEventListener("touchstart", stop);
-      removeEventListener("keydown", stop);
-      setTimeout(() => setHold(false), 700);
-    };
-    addEventListener("wheel", stop, { passive: true });
-    addEventListener("touchstart", stop, { passive: true });
-    addEventListener("keydown", stop);
-    const step = (now: number) => {
-      if (!live) return;
-      const x = Math.min(1, (now - t0) / dur);
-      scrollTo({ top: from + (target() - from) * ease(x), behavior: "instant" });
-      if (x > 0.72) open();
-      if (x < 1) requestAnimationFrame(step);
-      else stop();
-    };
-    requestAnimationFrame(step);
+    if (location.hash === "#system") location.replace(studioHref());
   }, []);
-  const closeBuild = useCallback(() => {
-    const end = filmEnd.current;
-    if (end) scrollTo({ top: end.getBoundingClientRect().top + scrollY - innerHeight, behavior: "instant" });
-    setBuild(false);
-  }, []);
-  useEffect(() => {
-    if (location.hash === "#system") openBuild();
-  }, [openBuild]);
   // Headings and cards rise into place the first time they come into view.
   useEffect(() => {
     const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -507,8 +428,8 @@ export default function Home() {
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
-  // the main navigation: Build (opened on the build as it stands), our story, the questions further down
-  const nav = siteNav(studioHref(summary?.cfg), "");
+  // the main navigation: Build, our story, the questions further down
+  const nav = siteNav(studioHref(), "");
   return (
     <>
       <a className="skip" href="#main">
@@ -555,7 +476,7 @@ export default function Home() {
               <a className="btn solid" href="#days">
                 {t("Learn more", "了解更多")}
               </a>
-              <a className="more" href="#system" onClick={openBuild}>
+              <a className="more" href={studioHref()}>
                 {t("Build yours", "开始选配")}
               </a>
             </div>
@@ -565,7 +486,7 @@ export default function Home() {
             <a className="btn solid" href="#days">
               {t("Learn more", "了解更多")}
             </a>
-            <a className="more" href="#system" onClick={openBuild}>
+            <a className="more" href={studioHref()}>
               {t("Build yours", "开始选配")}
             </a>
           </div>
@@ -607,15 +528,8 @@ export default function Home() {
                       <i key={k}>{m(k)}</i>
                     ))}
                   </span>
-                  {/* opens the configurator with this card's build, to start from */}
-                  <a
-                    className="day-build"
-                    href="#system"
-                    onClick={(e) => {
-                      setPreset((p) => ({ cfg: cfgOf(d.mods), n: (p?.n ?? 0) + 1 }));
-                      openBuild(e);
-                    }}
-                  >
+                  {/* opens the Build page on this card's build, to start from */}
+                  <a className="day-build" href={studioHref(cfgOf(d.mods))}>
                     {t("Start with this", "从这套开始")}
                     <span className="bridge-ic" aria-hidden="true">
                       <svg viewBox="0 0 12 12">
@@ -630,22 +544,8 @@ export default function Home() {
         </section>
 
         {/* 3 · How: modules. The film, with the configurator folded in under it. */}
-        <Bridge zh={zh} onBuild={openBuild} open={build} hold={hold} saved={built ? summary : null} />
-        <div ref={filmEnd} aria-hidden="true" />
-        <div className={build ? "build open" : "build"} id="system">
-          <div className="build-inner" inert={!build}>
-            {/* a card set into the film's ground: it unfolds out of the film, rather than starting a new section */}
-            <div className="build-card">
-              {/* folds the build back into the film: the "−" to the film button's "+" */}
-              <button className="build-close" type="button" onClick={closeBuild} aria-label={t("Fold away", "收起")}>
-                <svg viewBox="0 0 12 12" aria-hidden="true">
-                  <path d="M1.5 6h9" />
-                </svg>
-              </button>
-              <Configurator zh={zh} onChange={setSummary} preset={preset} />
-            </div>
-          </div>
-        </div>
+        {/* the film's own "Build yours" opens the Build page */}
+        <Bridge zh={zh} onBuild={() => location.assign(studioHref())} open={false} />
 
         {/* 4 · Health, on every build: what it learns over a night, a day and a month (app/Health.tsx) */}
         <section className="sec white hl-sec" id="health" aria-labelledby="health-title">
@@ -831,8 +731,8 @@ export default function Home() {
               {t("Make it look like yours.", "外观，也由你决定。")}
             </h2>
             <p className="fine">{t("More finishes are on the way. Concept materials, not final.", "更多款式即将推出。材质为概念设计，并非最终方案。")}</p>
-            {/* the Build page: every band and finish, tried on the build as it stands */}
-            <a className="more fin-more" href={studioHref(summary?.cfg)}>
+            {/* the Build page: every band and finish, tried on a build */}
+            <a className="more fin-more" href={studioHref()}>
               {t("Try them on your build", "在你的 ORBIT 上试试")}
             </a>
           </div>
@@ -966,7 +866,7 @@ export default function Home() {
                 [
                   t("Build", "组合"),
                   [
-                    [studioHref(summary?.cfg), t("Build your ORBIT", "选配你的 ORBIT")],
+                    [studioHref(), t("Build your ORBIT", "选配你的 ORBIT")],
                     ["#days", t("Your day", "你的一天")],
                     ["#system", t("Modules", "模块")],
                     ["#materials", t("Materials", "材质")],
@@ -997,7 +897,7 @@ export default function Home() {
                 <ul>
                   {links.map(([href, label]) => (
                     <li key={href}>
-                      <a href={href} onClick={href === "#system" ? openBuild : undefined}>
+                      <a href={href}>
                         {label}
                       </a>
                     </li>

@@ -193,6 +193,11 @@ const CX = 1200;
 
 // Small line icons for the choices, drawn on a 16-unit grid in the text colour.
 const ICON: Record<string, React.ReactNode> = {
+  // Core is the one every ORBIT has: the ORBIT mark (the logo's six arcs, from app/icon.svg, scaled to 16).
+  core: (
+    <path transform="scale(0.02)" strokeWidth={80}
+      d="M589.057 193.463C633.214 233.883 661.45 285.198 673.417 339.533M484.357 667.039C429.687 684.253 370.608 684.385 315.635 667.058M210.943 606.537C166.786 566.117 138.55 514.802 126.583 460.467M315.643 132.961C370.314 115.747 429.392 115.615 484.365 132.942M126.561 339.524C138.883 283.564 168.751 232.148 210.936 193.447M673.439 460.476C661.117 516.436 631.249 567.851 589.064 606.553" />
+  ),
   // A bed: Health's everyday job is sleep and recovery, like a smart ring.
   health: (
     <>
@@ -261,10 +266,10 @@ export const Cells = ({ n = MAX_BAT }: { n?: number }) => (
 // What the film shows once the build is folded away: its name, battery life in days and its modules' types in
 // band order ("core", "hpro", "health", "rec", "out", "bat").
 export type BuildSummary = { name: string; days: number; blocks: string[]; cfg: Cfg };
-// The Build page (app/Studio.tsx), opened on its Modules with a build: aluminium modules on the sand woven band, the look the main page
-// starts from, so a link from here lands on the same band.
+// The Build page (app/Studio.tsx), opened on its first step with a build: aluminium modules on the sand woven band,
+// the look the main page starts from, so a link from here lands on the same band.
 export const studioHref = (c: Cfg = { pro: false, bat: 1, rec: false, out: false }) =>
-  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/build/?b=${keyOf(c)}&f=alu&s=nato-sand&t=mod`;
+  `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/build/?b=${keyOf(c)}&f=alu&s=nato-sand`;
 
 // preset: a build to start from (a "Your day" card's), applied each time its n changes.
 export default function Configurator({
