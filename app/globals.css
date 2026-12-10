@@ -436,6 +436,19 @@ html[lang="zh-CN"] .st-name h1 {
 .btn.solid:hover {
   background: #3a3833;
 }
+/* the one beside a filled button, still a button: a soft tint of ink */
+.btn.soft {
+  background: rgba(31, 30, 27, 0.08);
+  color: var(--ink);
+}
+.btn.soft:hover {
+  background: rgba(31, 30, 27, 0.13);
+}
+.btn svg {
+  width: 16px;
+  height: 16px;
+  margin-right: -4px;
+}
 .more {
   font-size: 17px;
   font-weight: 500;
@@ -549,7 +562,7 @@ html[lang="zh-CN"] .st-name h1 {
   .split.stack .card.photo {
     min-height: 0;
   }
-  .split.stack .card.photo img {
+  .split.stack .card.photo img:not(.day-band) {
     aspect-ratio: auto;
     flex: 1 1 0;
     min-height: 160px;
@@ -699,6 +712,7 @@ html[lang="zh-CN"] .hero {
 }
 .hero .btns {
   justify-content: flex-start;
+  gap: 12px;
 }
 .hero-btns-stack {
   display: none;
@@ -746,7 +760,7 @@ html[lang="zh-CN"] .hero {
   .hero .lede {
     margin: 16px auto 0;
   }
-  /* a larger heading, the picture, then the buttons (the primary one, the link under it) under the hand,
+  /* a larger heading, the picture, then the buttons (the primary one, the softer one under it) under the hand,
      so words and actions weigh evenly above and below the band */
   .hero {
     --hero-fs: clamp(44px, calc(13.6vw / var(--fv, 1)), 72px);
@@ -761,11 +775,11 @@ html[lang="zh-CN"] .hero {
     z-index: 2;
     order: 1;
     flex-direction: column;
-    gap: 18px;
+    gap: 12px;
     margin-top: 0;
     padding: 0 var(--side);
   }
-  .hero .btn.solid {
+  .hero .btn {
     min-width: 200px;
     justify-content: center;
   }
@@ -827,7 +841,7 @@ html[lang="zh-CN"] .hero {
 }
 
 /* ---------- 2 · Your day: three photo cards ---------- */
-.card.photo img {
+.card.photo img:not(.day-band) {
   flex: none;
   width: 100%;
   aspect-ratio: 4 / 4.2;
@@ -948,6 +962,24 @@ html[lang="zh-CN"] .card.photo .t-card {
   background: rgba(251, 250, 248, 0.16);
   color: var(--white);
 }
+/* the build's modules: a small line saying so, then each module as a tile, square-cornered and lit from
+   above like the modules themselves, not a pill */
+.card.photo .day-mods b {
+  flex-basis: 100%;
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(251, 250, 248, 0.62);
+}
+.card.photo .day-mods i {
+  border-radius: 7px;
+  border: 1px solid rgba(251, 250, 248, 0.16);
+  background: linear-gradient(rgba(251, 250, 248, 0.22), rgba(251, 250, 248, 0.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(0, 0, 0, 0.18);
+}
 .card.photo .day-build {
   background: var(--white);
   color: var(--ink);
@@ -957,6 +989,186 @@ html[lang="zh-CN"] .card.photo .t-card {
 }
 .card.photo .day-build .bridge-ic {
   background: rgba(31, 30, 27, 0.08);
+}
+/* Each card's build, rendered from the 3D model, breaks out of the card. It waits small and soft inside the
+   photo; pointing at the card (or tabbing to its button) brings it forward, past the card's lower right corner
+   and over the page, sharpening, its shadow deepening as it lifts. Touch screens have no pointing, so there it
+   comes forward a moment after the card rises into view. To let it out, the card no longer clips: its photo and
+   the caption's blurred backdrop round their own corners. */
+.card.photo {
+  overflow: visible;
+}
+.card.photo:hover,
+.card.photo:focus-within {
+  z-index: 2;
+}
+/* The card answers first, so the band never comes from nowhere: it lifts a little on a deeper shadow, the photo
+   and the caption's backdrop dim a shade, and the module tiles light up one after another, left to right, as
+   if switching on. Then the band comes. (`translate`, not `transform`, keeps clear of the rise-in.) */
+.card.photo {
+  transition:
+    opacity 0.9s ease-out,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.5s ease-out;
+}
+.card.photo > img:not(.day-band),
+.card.photo figcaption::before {
+  transition: filter 0.5s ease-out;
+}
+.card.photo .day-mods i {
+  transition:
+    background-color 0.3s ease-out,
+    border-color 0.3s ease-out,
+    box-shadow 0.3s ease-out,
+    color 0.3s ease-out;
+}
+@media (hover: hover) {
+  .card.photo:hover {
+    translate: 0 -6px;
+    box-shadow: 0 30px 50px -24px rgba(31, 30, 27, 0.45);
+  }
+  .card.photo:hover > img:not(.day-band) {
+    filter: brightness(0.9);
+  }
+  .card.photo:hover figcaption::before {
+    filter: blur(28px) saturate(1.15) brightness(0.82);
+  }
+  .card.photo:hover .day-mods i {
+    border-color: rgba(251, 250, 248, 0.42);
+    background-color: rgba(251, 250, 248, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 0 14px rgba(251, 250, 248, 0.16);
+  }
+  .card.photo:hover .day-mods i:nth-of-type(2) {
+    transition-delay: 0.07s;
+  }
+  .card.photo:hover .day-mods i:nth-of-type(3) {
+    transition-delay: 0.14s;
+  }
+  .card.photo:hover .day-mods i:nth-of-type(4) {
+    transition-delay: 0.21s;
+  }
+  /* the band follows once the card has answered */
+  .card.photo:hover .day-band {
+    transition-delay: 0.18s;
+  }
+  /* "Start with this" waits too: unseen (its place kept, still reachable by Tab) until the card is pointed
+     at or the button is focused, then it rises in with the band. Touch screens keep it always shown. */
+  .card.photo .day-build {
+    opacity: 0;
+    translate: 0 8px;
+    transition:
+      background-color 0.2s ease-out,
+      opacity 0.3s ease-out,
+      translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .card.photo:hover .day-build,
+  .card.photo:focus-within .day-build {
+    opacity: 1;
+    translate: none;
+    transition-delay: 0s, 0.12s, 0.12s;
+  }
+  /* so no empty strip waits under the words for it: the words sit at the caption's foot, let down by the
+     button's height and spacing (--lift) into its place, and rise to make room as it comes */
+  .card.photo {
+    --lift: 60px;
+  }
+  .card.photo figcaption {
+    grid-template-rows: auto auto auto;
+    align-content: end;
+  }
+  .card.photo .t-card,
+  .card.photo .chips {
+    translate: 0 var(--lift);
+    transition: translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .card.photo:hover .t-card,
+  .card.photo:hover .chips,
+  .card.photo:focus-within .t-card,
+  .card.photo:focus-within .chips {
+    translate: none;
+  }
+  /* the blurred backdrop comes down with the words, and goes back up with them; the photo runs on under the
+     caption's top by as much, so what shows above the backdrop is still the photo */
+  .card.photo > img:not(.day-band) {
+    margin-bottom: calc(-1 * var(--lift));
+  }
+  .card.photo figcaption::before {
+    top: calc(-90px + var(--lift));
+    transition:
+      filter 0.5s ease-out,
+      top 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .card.photo:hover figcaption::before,
+  .card.photo:focus-within figcaption::before {
+    top: -90px;
+  }
+}
+.card.photo > img:not(.day-band) {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.card.photo figcaption::before {
+  clip-path: inset(0 40px 40px 40px round 0 0 var(--radius) var(--radius));
+}
+/* the band is placed in the caption (so the button can sit over it), sized and set off by the card's width */
+.card.photo figcaption {
+  container-type: inline-size;
+}
+.card.photo .day-band {
+  position: absolute;
+  right: -6cqw;
+  bottom: -17cqw;
+  width: 64cqw;
+  aspect-ratio: 1.052;
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-22%, -26%) scale(0.55) rotate(-8deg);
+  filter: blur(6px) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+  transition:
+    transform 0.8s cubic-bezier(0.2, 1.25, 0.4, 1),
+    filter 0.6s ease-out,
+    opacity 0.3s ease-out;
+}
+.card.photo:hover .day-band,
+.card.photo:focus-within .day-band {
+  opacity: 1;
+  transform: none;
+  filter: blur(0) drop-shadow(0 34px 34px rgba(0, 0, 0, 0.3)) drop-shadow(0 10px 12px rgba(0, 0, 0, 0.18));
+}
+@media (hover: none) {
+  .card.photo.in .day-band {
+    opacity: 1;
+    transform: none;
+    filter: blur(0) drop-shadow(0 26px 26px rgba(0, 0, 0, 0.3)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.18));
+    transition-delay: 0.5s;
+  }
+}
+/* Phones: the cards sit in a sideways scroller, which clips; it gets room under the cards for the band to come
+   out into (taken back with a negative margin), and the band stays clear of the next card. */
+@media (max-width: 960px), (max-aspect-ratio: 5/4) {
+  #days .split-visual.scroller {
+    padding-bottom: 64px;
+    margin-bottom: -64px;
+  }
+  .card.photo .day-band {
+    right: -3cqw;
+    bottom: -15cqw;
+    width: 60cqw;
+  }
+}
+/* the button stays on top of the band */
+.card.photo .day-build {
+  position: relative;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.photo .day-band {
+    transform: none;
+    transition: opacity 0.3s ease-out;
+  }
 }
 /* Narrow screens: the three photo cards scroll sideways, edge to edge. */
 @media (max-width: 960px), (max-aspect-ratio: 5/4) {
@@ -2984,11 +3196,69 @@ details p {
   transform-origin: left;
   transform: scaleX(0);
 }
-.hl.run .hl-tabs button.on i {
+/* the bar shows while the steps advance on their own, and holds where it is while they pause (a mouse resting
+   on the picture, or the section out of view) */
+.hl.auto .hl-tabs button.on i {
   opacity: 1;
 }
-.hl.run .hl-tabs button.on i::after {
+.hl.auto .hl-tabs button.on i::after {
   animation: hl-count 7s linear forwards;
+  animation-play-state: paused;
+}
+.hl.run .hl-tabs button.on i::after {
+  animation-play-state: running;
+}
+/* Along the picture's foot, inside it, the same count again: three segments, one per step, the ones gone by
+   full, the current one filling (and holding) with the tab's bar. Light on the photo and on the dark stage
+   alike. Once a tab is picked, the current one simply shows full. */
+.hl-prog {
+  position: absolute;
+  left: clamp(20px, calc(2.2vw / var(--fv, 1)), 32px);
+  right: clamp(20px, calc(2.2vw / var(--fv, 1)), 32px);
+  bottom: clamp(20px, calc(2.2vw / var(--fv, 1)), 32px);
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+  /* a soft shadow keeps it legible where the photo is light */
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+}
+.hl-prog i {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  border-radius: 1px;
+  overflow: hidden;
+  background: rgba(251, 250, 248, 0.26);
+}
+.hl-prog i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fbfaf8;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.hl-prog i.done::after,
+.hl:not(.auto) .hl-prog i.on::after {
+  transform: none;
+}
+.hl.auto .hl-prog i.on::after {
+  animation: hl-count 7s linear forwards;
+  animation-play-state: paused;
+}
+.hl.run .hl-prog i.on::after {
+  animation-play-state: running;
+}
+.sec.dark .hl-prog i {
+  background: rgba(245, 242, 236, 0.16);
+}
+/* stacked (narrow screens), the tabs sit right under the picture with their own bar, so this one isn't needed
+   (and the readings fill the picture's foot) */
+@media (max-width: 960px), (max-aspect-ratio: 5/4) {
+  .hl-prog {
+    display: none;
+  }
 }
 @keyframes hl-count {
   to {
@@ -3600,7 +3870,7 @@ details p {
   }
   /* the parts that stretch keep a size that still reads, so on a short phone a section runs a little past the
      screen instead of cutting its content */
-  #days .card.photo img {
+  #days .card.photo img:not(.day-band) {
     flex: 1 1 0;
     min-height: 150px;
     height: auto;
@@ -3612,6 +3882,10 @@ details p {
   }
   #days .day-build {
     margin-top: 2px;
+  }
+  /* the button's height and spacing here: 40 + 2 + a 10px gap */
+  #days .card.photo {
+    --lift: 52px;
   }
   /* Health: the stage takes what the words and the tabs leave */
   #health {
@@ -4730,6 +5004,133 @@ body:has(.st-dark) {
 }
 .st-dark .cf-tile:disabled span {
   text-decoration-color: rgba(255, 255, 255, 0.2);
+}
+/* Extras: a "+" in a ring at each tile's right end (the main page's "Start with this" mark), filled light with
+   a tick once the extra is on. The first time the step opens, the rings breathe twice, a soft light swelling
+   out of them, to say the tiles can be tapped. The one-of choices (Health, Battery) carry the same ring, empty,
+   on the tiles not chosen; the chosen one has none, its light frame says it. */
+.st-opts.two {
+  max-width: 620px;
+}
+.st-opts.two .cf-tile > span {
+  flex: 1;
+}
+.st-add {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(242, 239, 233, 0.32);
+  color: var(--ink);
+  transition:
+    background-color 0.2s ease-out,
+    box-shadow 0.2s ease-out,
+    color 0.2s ease-out;
+}
+.st-add svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.st-opts .cf-tile:hover .st-add {
+  box-shadow: inset 0 0 0 1px rgba(242, 239, 233, 0.6);
+  background: rgba(255, 255, 255, 0.06);
+}
+.st-extras .cf-tile[aria-pressed="true"] .st-add {
+  background: var(--ink);
+  box-shadow: none;
+  color: #121110;
+}
+/* the one just picked: its ring fills light with a tick, holds a beat, then fades away (the chosen tile keeps
+   no ring; its frame says it) */
+.st-opts .cf-tile .st-add.st-ticked,
+.st-opts .cf-tile:hover .st-add.st-ticked {
+  background: var(--ink);
+  box-shadow: none;
+  color: #121110;
+  pointer-events: none;
+  animation: st-ticked 1.1s ease-out forwards;
+}
+@keyframes st-ticked {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  28%,
+  65% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+/* four across (Battery): the ring sits small in the tile's top right corner */
+.st-opts.four .st-add {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+}
+/* phones: the tiles are narrow, so the ring sits small in the tile's top right corner, off the words */
+@media (max-width: 700px) {
+  .st-opts .st-add {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 20px;
+    height: 20px;
+  }
+  .st-add svg {
+    width: 9px;
+    height: 9px;
+  }
+  .st-opts.two .cf-tile > span {
+    padding-right: 12px;
+  }
+  /* the four battery tiles are too narrow for one beside the batteries drawn on them */
+  .st-opts.four .st-add {
+    display: none;
+  }
+}
+.st-extras.hint .st-add {
+  animation: st-add-breathe 1.3s ease-in-out 0.5s 2;
+}
+.st-extras.hint .cf-tile + .cf-tile .st-add {
+  animation-delay: 0.65s;
+}
+@keyframes st-add-breathe {
+  0%,
+  100% {
+    transform: none;
+    box-shadow:
+      inset 0 0 0 1px rgba(242, 239, 233, 0.32),
+      0 0 0 0 rgba(242, 239, 233, 0);
+  }
+  45% {
+    transform: scale(1.12);
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow:
+      inset 0 0 0 1px rgba(242, 239, 233, 0.8),
+      0 0 0 7px rgba(242, 239, 233, 0.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-extras.hint .st-add {
+    animation: none;
+  }
 }
 .st-dark .cf-act {
   color: #121110;

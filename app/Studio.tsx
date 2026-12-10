@@ -394,6 +394,18 @@ export default function Studio() {
   // the end of the steps: the build put together, to send on (and a word to hear more, not yet open)
   const [done, setDone] = useState(false);
   const [sub, setSub] = useState(false);
+  // the Extras' "+" marks breathe twice the first time that step opens, then never again
+  const [hinted, setHinted] = useState(false);
+  // the one-of choice just picked (Health, Battery): its ring fills with a tick, then fades away
+  const [just, setJust] = useState<string | null>(null);
+  const ring = (key: string, chosen: boolean) =>
+    !chosen ? (
+      <i className="st-add st-pick" aria-hidden="true" />
+    ) : just === key ? (
+      <i className="st-add st-pick st-ticked" aria-hidden="true">
+        <svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.4 2.4 4.6-5" /></svg>
+      </i>
+    ) : null;
   const [native, setNative] = useState(false);
   const endRef = useRef<HTMLDialogElement>(null);
   const [menu, setMenu] = useState(false);
@@ -851,12 +863,14 @@ export default function Studio() {
                 const next = fitBat({ ...cfg, pro });
                 return (
                   <button key={String(pro)} type="button" role="radio" className="cf-tile" aria-checked={cfg.pro === pro} aria-pressed={cfg.pro === pro}
-                    {...lookAt(next)} onClick={() => choose(next)}>
+                    {...lookAt(next)} onClick={() => { setJust("hp" + pro); choose(next); }}>
                     <Icon id={pro ? "hpro" : "health"} />
                     <span>
                       {pro ? "Health Pro" : "Health"}
                       <small>{pro ? t("2 places · adds ECG and stress", "占 2 格 · 增加心电和压力") : t("1 place · sleep, heart rate, SpO₂", "占 1 格 · 睡眠、心率、血氧")}</small>
                     </span>
+                    {/* an empty ring on the one not chosen says it can be picked */}
+                    {ring("hp" + pro, cfg.pro === pro)}
                   </button>
                 );
               })}
@@ -868,16 +882,21 @@ export default function Studio() {
           </div>
           {/* 2 · Extras: none, one or both, a place each */}
           <div className="st-panel" inert={tab !== "add"}>
-            <div className="st-opts two" role="group" aria-label={t("Extras", "附加功能")}>
+            {/* each extra is added or taken off: a "+" at its right end says so, turning to a tick once it's on */}
+            <div className={"st-opts two st-extras" + (tab === "add" && !hinted ? " hint" : "")} role="group" aria-label={t("Extras", "附加功能")}
+              onAnimationEnd={(e) => e.animationName === "st-add-breathe" && !(e.target as Element).closest(".cf-tile")?.nextElementSibling && setHinted(true)}>
               {(["rec", "out"] as const).map((id) => {
                 const next = fitBat({ ...cfg, [id]: !cfg[id] });
                 return (
-                  <button key={id} type="button" className="cf-tile" aria-pressed={cfg[id]} {...lookAt(next)} onClick={() => choose(next)}>
+                  <button key={id} type="button" className="cf-tile" aria-pressed={cfg[id]} {...lookAt(next)} onClick={() => { setHinted(true); choose(next); }}>
                     <Icon id={id} />
                     <span>
                       {pick(NAME[id])}
                       <small>{id === "rec" ? t("1 place · two mics", "占 1 格 · 两颗麦克风") : t("1 place · GPS, altitude, compass", "占 1 格 · 定位、海拔、指南针")}</small>
                     </span>
+                    <i className="st-add" aria-hidden="true">
+                      <svg viewBox="0 0 12 12">{cfg[id] ? <path d="M2.5 6.2l2.4 2.4 4.6-5" /> : <path d="M6 1.5v9M1.5 6h9" />}</svg>
+                    </i>
                   </button>
                 );
               })}
@@ -887,7 +906,7 @@ export default function Studio() {
             <p className="st-note" aria-live="polite">
               {prev?.trimmed
                 ? t("Adding it takes a battery off, to make room.", "加上它会拿掉一块电池，腾出位置。")
-                : t("Optional. Each takes one place.", "可选，每个占 1 格。")}
+                : t("Tap to add. Optional, one place each.", "点一下加上。可选，每个占 1 格。")}
             </p>
             </div>
           </div>
@@ -901,7 +920,7 @@ export default function Studio() {
                 const why = ok ? {} : { onMouseEnter: () => setNope(bat), onMouseLeave: () => setNope(null), onFocus: () => setNope(bat), onBlur: () => setNope(null) };
                 return (
                   <button key={bat} type="button" role="radio" className={"cf-tile" + (ok ? "" : " off")} aria-checked={cfg.bat === bat} aria-pressed={cfg.bat === bat} aria-disabled={!ok}
-                    {...(ok ? lookAt(next) : why)} onClick={() => (ok ? choose(next) : setNope(bat))}>
+                    {...(ok ? lookAt(next) : why)} onClick={() => (ok ? (setJust("bat" + bat), choose(next)) : setNope(bat))}>
                     {/* one full battery for each module: how many, not how charged */}
                     <span className="st-packs" aria-hidden="true">
                       {Array.from({ length: bat }, (_, i) => (
@@ -912,6 +931,7 @@ export default function Studio() {
                       {t(`${bat} ${bat > 1 ? "batteries" : "battery"}`, `${bat} 块电池`)}
                       <small>{ok ? t(`about ${days(next)} days`, `约 ${days(next)} 天`) : t("no room", "放不下")}</small>
                     </span>
+                    {ok && ring("bat" + bat, cfg.bat === bat)}
                   </button>
                 );
               })}

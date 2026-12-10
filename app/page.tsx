@@ -243,10 +243,11 @@ const MOD = {
 } as const;
 type Mod = keyof typeof MOD;
 // Three people, three days, three builds (photos from public/images/ring).
-const DAYS: { img: string; line: [string, string]; mods: Mod[] }[] = [
-  { img: "ring/desk-notes", line: ["Back-to-back meetings.", "会议一个接一个。"], mods: ["core", "health", "rec", "bat"] },
-  { img: "ring/meadow-hike", line: ["Weekends on the trail.", "周末总在山里。"], mods: ["core", "health", "out", "bat"] },
-  { img: "ring/morning-sleep", line: ["Nights that tell you more.", "想看懂自己的每一晚。"], mods: ["core", "hpro", "bat"] },
+// `band`: that build rendered from the 3D model (sand NATO, aluminium), which rises in at the card's corner.
+const DAYS: { img: string; band: string; line: [string, string]; mods: Mod[] }[] = [
+  { img: "ring/desk-notes", band: "ring/band-h1r", line: ["Back-to-back meetings.", "会议一个接一个。"], mods: ["core", "health", "rec", "bat"] },
+  { img: "ring/meadow-hike", band: "ring/band-h1o", line: ["Weekends on the trail.", "周末总在山里。"], mods: ["core", "health", "out", "bat"] },
+  { img: "ring/morning-sleep", band: "ring/band-p1", line: ["Nights that tell you more.", "想看懂自己的每一晚。"], mods: ["core", "hpro", "bat"] },
 ];
 // Sensing: the same band seen from outside and from the skin side. Each module whose sensors show from that side
 // is pointed out as in the configurator: a leader from x, y (% of the picture, projected from the 3D model the
@@ -472,22 +473,25 @@ export default function Home() {
               {t("in a new form.", "有了新的形态。")}
             </h1>
             <p className="lede"><Phrases text={t("A wearable you build from modules, around your own day.", "由模块拼成的穿戴设备，按你的生活来搭配。")} /></p>
+            {/* Build yours leads (filled); Learn more stays a full button beside it, on a soft tint */}
             <div className="btns hero-btns-wide">
-              <a className="btn solid" href="#days">
-                {t("Learn more", "了解更多")}
-              </a>
-              <a className="more" href={studioHref()}>
+              <a className="btn solid" href={studioHref()}>
                 {t("Build yours", "开始选配")}
+                <Arrow />
+              </a>
+              <a className="btn soft" href="#days">
+                {t("Learn more", "了解更多")}
               </a>
             </div>
           </div>
           {/* the same buttons under the picture, for the stacked (phone) layout; only one pair shows */}
           <div className="btns hero-btns-stack" data-reveal>
-            <a className="btn solid" href="#days">
-              {t("Learn more", "了解更多")}
-            </a>
-            <a className="more" href={studioHref()}>
+            <a className="btn solid" href={studioHref()}>
               {t("Build yours", "开始选配")}
+              <Arrow />
+            </a>
+            <a className="btn soft" href="#days">
+              {t("Learn more", "了解更多")}
             </a>
           </div>
           <span className="hero-note">{t("A concept in progress · Concept visualization", "概念研发中 · 图片为概念效果")}</span>
@@ -517,13 +521,18 @@ export default function Home() {
               >
                 <img src={asset(d.img)} loading="lazy" alt="" />
                 <figcaption>
+                  {/* the build itself, out of sight until the card is pointed at (on touch screens, once it is in
+                      view); inside the caption so the button stays on top of it */}
+                  <img className="day-band" src={asset(d.band)} loading="lazy" alt="" aria-hidden="true" />
                   {/* the day, then in grey the name its build has in the configurator */}
                   <span className="t-card">
                     {d.line[zh ? 1 : 0]}
                     {zh ? "" : " "}
                     <span className="day-name">{nameOf(cfgOf(d.mods))[zh ? 1 : 0]}</span>
                   </span>
-                  <span className="chips">
+                  {/* the modules this build is made of: said so, and drawn as small tiles like the modules */}
+                  <span className="chips day-mods">
+                    <b>{t(`Built from ${d.mods.length} modules`, `由 ${d.mods.length} 个模块组成`)}</b>
                     {d.mods.map((k) => (
                       <i key={k}>{m(k)}</i>
                     ))}

@@ -36,12 +36,36 @@ export default function Agent({ zh, children }: { zh: boolean; children?: React.
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  // Pausing keeps the time already run: the next step comes after what is left, and the bar under the tab holds
+  // where it is. Each new step starts a full count (the reset runs between the old count's cleanup and the new one).
   const run = auto && seen && !hover && !still;
+  const left = useRef(DUR);
+  useEffect(() => {
+    left.current = DUR;
+  }, [i]);
   useEffect(() => {
     if (!run) return;
-    const id = setTimeout(() => setI((k) => (k + 1) % 3), DUR);
-    return () => clearTimeout(id);
+    const t0 = performance.now();
+    const id = setTimeout(() => setI((k) => (k + 1) % 3), left.current);
+    return () => {
+      clearTimeout(id);
+      left.current = Math.max(0, left.current - (performance.now() - t0));
+    };
   }, [run, i]);
+  // Only a mouse resting on the picture pauses it, and only after a moment, so passing over it doesn't count.
+  const rest = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const onStage = {
+    onPointerEnter: (e: React.PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(rest.current);
+      rest.current = setTimeout(() => setHover(true), 600);
+    },
+    onPointerLeave: () => {
+      clearTimeout(rest.current);
+      setHover(false);
+    },
+  };
+  useEffect(() => () => clearTimeout(rest.current), []);
 
   // The band from wrist to hand: Core (two places, its two lights), then one module per sense, then power.
   // Names only: what each one senses is the section above (Sensing).
@@ -73,12 +97,10 @@ export default function Agent({ zh, children }: { zh: boolean; children?: React.
   return (
     <div
       ref={box}
-      className={"hl ag" + (live ? " live" : "") + (run ? " run" : "")}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
+      className={"hl ag" + (live ? " live" : "") + (run ? " run" : "") + (auto && !still ? " auto" : "")}
     >
       {children}
-      <div className="hl-stage ag-stage" data-step={steps[i].id} data-reveal>
+      <div {...onStage} className="hl-stage ag-stage" data-step={steps[i].id} data-reveal>
         <div className="ag-in">
           <div className="ag-band" aria-hidden="true">
             {mods.map((m, k) => (
@@ -137,6 +159,12 @@ export default function Agent({ zh, children }: { zh: boolean; children?: React.
             <p className="hl-ill">{t("Illustrative", "示意")}</p>
           </div>
         </div>
+        {/* along the picture's foot, the same count as the tab's bar: one segment per step, the ones gone by full */}
+        <div className="hl-prog" aria-hidden="true">
+          {[0, 1, 2].map((k) => (
+            <i key={k === i ? `on-${i}` : k} className={k < i ? "done" : k === i ? "on" : undefined} />
+          ))}
+        </div>
       </div>
 
       <div className="hl-foot" data-reveal>
@@ -163,7 +191,7 @@ export default function Agent({ zh, children }: { zh: boolean; children?: React.
             >
               <span className="ag-n">{k + 1}</span>
               {s.tab}
-              <i key={`${i}-${run}`} />
+              <i key={i} />
             </button>
           ))}
         </div>
