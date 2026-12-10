@@ -311,6 +311,39 @@ const cfgOf = (mods: readonly Mod[]): Cfg => ({
   out: mods.includes("out"),
   bat: mods.filter((k) => k === "bat").length,
 });
+// Materials: the twenty bands (renders from the 3D model, one camera) on three tilted belts that run on and on,
+// each the other way from the one above. Each belt holds its bands three times over and moves by one set, so it
+// loops without a seam. It runs only while on screen, and stands still for reduced motion.
+const BELT = ["latrbqj", "kcihfns", "egmpod"];
+function Belt({ label }: { label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [run, setRun] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setRun(e.isIntersecting), { rootMargin: "120px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={"fin-art fin-belt" + (run ? " run" : "")} role="img" aria-label={label}>
+      <div className="belt-tilt">
+        {BELT.map((row, r) => (
+          <div key={r} className={"belt-row" + (r % 2 ? " rev" : "")} style={{ "--n": row.length } as React.CSSProperties}>
+            <div className="belt-track">
+              {[0, 1, 2].map((c) =>
+                row.split("").map((k) => (
+                  <img key={`${c}${k}`} src={asset(`finish/belt/s-${k}`)} alt="" loading="lazy" decoding="async" />
+                )),
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const [zh, setZh] = useState(false),
     [menu, setMenu] = useState(false),
@@ -732,8 +765,8 @@ export default function Home() {
           </Agent>
         </section>
 
-        {/* 8 · It looks like yours: twenty bands in different strap colours and finishes, all from one camera, laid as an
-            even tilted pattern (renders from the 3D model). On a light paper ground. On wide screens the words sit in its empty corner. */}
+        {/* 8 · It looks like yours: twenty bands in different strap colours and finishes, all from one camera, drifting
+            past on three tilted belts (renders from the 3D model). On a light paper ground. On wide screens the words sit in its empty corner. */}
         <section className="sec fin" id="materials" aria-labelledby="materials-title">
           <div className="fin-copy" data-reveal>
             <h2 className="t-xl" id="materials-title">
@@ -745,15 +778,12 @@ export default function Home() {
               {t("Try them on your build", "在你的 ORBIT 上试试")}
             </a>
           </div>
-          <picture className="fin-art">
-            <img
-              src={asset("finish/collage-wide")}
-              alt={t(
-                "ORBIT bands laid out in rows, each in a different strap colour: silicone, woven, magnetic, ribbed and metal mesh straps with aluminium, titanium and ceramic modules.",
-                "一排排 ORBIT 平铺开来，表带颜色各异：硅胶、编织、磁吸、波纹和金属网表带，配铝、钛和陶瓷模块。",
-              )}
-            />
-          </picture>
+          <Belt
+            label={t(
+              "ORBIT bands drifting past in rows, each in a different strap colour: silicone, woven, magnetic, ribbed and metal mesh straps with aluminium, titanium and ceramic modules.",
+              "一排排 ORBIT 缓缓流过，表带颜色各异：硅胶、编织、磁吸、波纹和金属网表带，配铝、钛和陶瓷模块。",
+            )}
+          />
         </section>
 
         {/* 9 · Questions and contact */}

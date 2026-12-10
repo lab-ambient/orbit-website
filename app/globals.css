@@ -1662,7 +1662,7 @@ html[lang="zh-CN"] .card.photo .t-card {
   position: absolute;
   inset: 0;
 }
-.fin-art img {
+.fin-art > img {
   display: block;
   width: 100%;
   height: 100%;
@@ -1702,7 +1702,7 @@ html[lang="zh-CN"] .card.photo .t-card {
   .fin-art {
     position: static;
   }
-  .fin-art img {
+  .fin-art > img {
     height: auto;
     aspect-ratio: 2400 / 1720;
   }
@@ -1717,9 +1717,94 @@ html[lang="zh-CN"] .card.photo .t-card {
 /* narrower and upright screens: the same picture, cut to an upright frame from its right-hand part (where the
    bands are). Only its sides are ever cut, where they fade; its top and foot, whole bands on open paper, stay */
 @media (max-width: 960px), (max-aspect-ratio: 5/4) {
-  .fin-art img {
+  .fin-art > img {
     aspect-ratio: 4 / 5;
     object-position: 80% 50%;
+  }
+}
+
+/* The belts: three rows of bands, tilted as a whole, each row moving the other way from the one above, so slowly
+   it reads as drift. A row holds its set of bands three times over and moves by one set, then starts again: no
+   seam. --bw is a band's width; the first row fades out where the words sit (wide screens only). Paused off
+   screen (.run comes from the page) and still for reduced motion. */
+.fin-belt {
+  --bw: clamp(170px, calc(14.5vw / var(--fv, 1)), 290px);
+  --step: calc(var(--bw) * 1.3);
+  overflow: hidden;
+  pointer-events: none;
+}
+.belt-tilt {
+  position: absolute;
+  left: 54%;
+  top: 56%;
+  width: 190%;
+  translate: -50% -50%;
+  rotate: -14deg;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--bw) * -0.06);
+}
+.belt-row:nth-child(2) {
+  margin-left: calc(var(--step) * -0.5);
+}
+.belt-row:nth-child(1) {
+  -webkit-mask-image: linear-gradient(to right, transparent 40%, #000 48%);
+  mask-image: linear-gradient(to right, transparent 40%, #000 48%);
+}
+.belt-track {
+  display: flex;
+  width: max-content;
+  animation: belt calc(var(--n) * 7s) linear infinite;
+  animation-play-state: paused;
+}
+.belt-row.rev .belt-track {
+  animation-direction: reverse;
+}
+.fin-belt.run .belt-track {
+  animation-play-state: running;
+}
+.belt-track img {
+  display: block;
+  flex: none;
+  width: var(--bw);
+  height: auto;
+  aspect-ratio: 440 / 428;
+  margin-right: calc(var(--step) - var(--bw));
+}
+@keyframes belt {
+  to {
+    transform: translateX(calc(-100% / 3));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .belt-track {
+    animation: none;
+  }
+}
+@media (max-width: 1199px), (max-aspect-ratio: 5/4) {
+  .fin-belt {
+    position: relative;
+    aspect-ratio: 4 / 3;
+  }
+  .belt-tilt {
+    left: 50%;
+    top: 50%;
+  }
+  .belt-row:nth-child(1) {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+@media (max-width: 960px), (max-aspect-ratio: 5/4) {
+  .fin-belt {
+    --bw: clamp(150px, 26vw, 230px);
+    aspect-ratio: 1 / 1;
+  }
+}
+@media (max-width: 700px) {
+  .fin-belt {
+    --bw: clamp(140px, 38vw, 200px);
+    aspect-ratio: 4 / 5;
   }
 }
 
@@ -4012,7 +4097,7 @@ details p {
     flex: 1 1 0;
     min-height: 420px;
   }
-  #materials .fin-art img {
+  #materials .fin-art > img {
     height: 100%;
     aspect-ratio: auto;
     object-fit: cover;
