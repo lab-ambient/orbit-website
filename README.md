@@ -15,7 +15,7 @@ npm run dev
 npm run build
 ```
 
-Deploy the generated `out/` directory on any static host. For a GitHub Pages project path, build with `NEXT_PUBLIC_BASE_PATH=/website npm run build`. Use an empty base path for a custom domain or root deployment. Publishing the repository does not itself activate hosting.
+Deploy the generated `out/` directory on any static host. For a GitHub Pages project path, build with `NEXT_PUBLIC_BASE_PATH=/orbit-website npm run build`. Use an empty base path for a custom domain or root deployment. Publishing the repository does not itself activate hosting.
 
 ## Verification
 
