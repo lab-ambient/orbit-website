@@ -111,11 +111,6 @@ const litSrc = (c: Cfg, f: Fin, k: Kind) => `${BASE}/images/studio/l/${keyOf(c)}
 // Each module's outline in the pictures' frame (1000 × 690), by build and strap family, then by its place on the band.
 // Traced from the 3D model with the Studio's camera (a flat colour per module).
 const OUT = OUTLINES as Record<string, Record<string, string>>;
-// A preview in Modules: the module a choice adds, drops or swaps is cut out of the module layer and drawn dashed.
-const ghostPaths = (c: Cfg, k: Kind, g: Parameters<typeof ghostAt>[1]) =>
-  ghostAt(keyOf(c), g).map((mm) => OUT[`${keyOf(c)}-${k === "nato" ? "n" : "t"}`]?.[mm]).filter(Boolean) as string[];
-// the shadows of a build with the previewed modules taken off (they are dashed, so they throw none)
-const ghostShadowSrc = (c: Cfg, k: Kind, g: string) => `${BASE}/images/studio/s/${keyOf(c)}-${g}-${k === "nato" ? "n" : "t"}.webp`;
 // a label's width in its own type (13px, the page's face), measured once per text
 const widths = new Map<string, number>();
 let pen: CanvasRenderingContext2D | null = null;
@@ -129,11 +124,15 @@ const textW = (s: string, weight: number) => {
   }
   return widths.get(k)!;
 };
-// the module layer with those modules cut out of it: the band shows through where they were
-const cutMask = (paths: string[]) =>
-  `url("data:image/svg+xml,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 690' preserveAspectRatio='none'><path fill-rule='evenodd' d='M0 0H1000V690H0Z${paths.join("")}'/></svg>`,
-  )}")`;
+// Each module's own pixels in the module layer, by build, strap family and place (studio/k): cut from the layer
+// itself, neighbours split on the seam between them. Several, laid as one mask, leave just those modules of the layer.
+const maskSrc = (c: Cfg, k: Kind, mm: string) => `${BASE}/images/studio/k/${keyOf(c)}-${k === "nato" ? "n" : "t"}-${mm}.webp`;
+const keepMask = (c: Cfg, k: Kind, mms: string[]) => {
+  const m = mms.map((mm) => `url("${maskSrc(c, k, mm)}")`).join(", ");
+  return { WebkitMaskImage: m, maskImage: m };
+};
+// the modules each module step is about
+const FOCUS: Partial<Record<Tab, string[]>> = { hp: ["health", "hpro"], add: ["rec", "out"], bat: ["bat"] };
 
 // an outline's points, and the one furthest along a direction (top: [0, -1]; outer edge: [±1, 0])
 const ptsOf = (d: string) => {
@@ -161,6 +160,9 @@ const TAB_NAME: Record<Tab, T2> = {
   the extras, the batteries, then what is free. A module the hovered choice would add is drawn dashed; the
   places the open step is about are lit, the rest stay quiet.
 */
+// How full the band is: a thin bar of its seven places under the choices, read only. Each module is one
+// segment as wide as the places it takes; the ones the open step is about are brighter, and one the hovered
+// choice would add is striped.
 function Slots({ cfg, shown, tab, zh }: { cfg: Cfg; shown: Cfg; tab: Tab; zh: boolean }) {
   const pick = (p: T2) => (zh ? p[1] : p[0]);
   const list = (c: Cfg) => [
@@ -181,26 +183,42 @@ function Slots({ cfg, shown, tab, zh }: { cfg: Cfg; shown: Cfg; tab: Tab; zh: bo
   const free = ROOM - used(shown);
   const about = (type: string) =>
     (tab === "hp" && (type === "health" || type === "hpro")) || (tab === "add" && (type === "rec" || type === "out")) || (tab === "bat" && type === "bat");
-  const short: Record<string, T2> = { ...NAME, hpro: ["Health Pro", "Health Pro"] };
+  const n = used(shown);
   return (
     <div className="st-slots" aria-hidden="true">
       <div className="st-slot-row">
         {blocks.map((b, i) => (
-          <span key={i} className={`st-slot ${b.type}${about(b.type) ? " on" : ""}${b.fresh ? " fresh" : ""}`} style={{ gridColumn: `span ${b.w}` }}>
-            {b.type === "bat" ? <Cells n={1} /> : <Icon id={b.type} />}
-            <em>{pick(short[b.type])}</em>
-          </span>
+          <span key={i} className={`st-slot ${b.type}${about(b.type) ? " on" : ""}${b.fresh ? " fresh" : ""}`} style={{ gridColumn: `span ${b.w}` }} />
         ))}
         {Array.from({ length: free }, (_, i) => (
           <span key={`f${i}`} className="st-slot free" />
         ))}
       </div>
+      <span className="st-slot-count">{zh ? `已用 ${n} / ${ROOM} 格` : `${n} of ${ROOM} places used`}</span>
     </div>
   );
 }
 // the main navigation, as on the main page; Build is this page
 const NAV = siteNav(`${BASE}/build/`, `${BASE}/`);
-const DEF = { cfg: { pro: false, bat: 2, rec: true, out: false } as Cfg, fin: "alu" as Fin, kind: "sil" as Kind, col: "sage" };
+// Why a battery count doesn't fit, and what would make room for it (an extra off, or Health for Health Pro)
+const roomFor = (c: Cfg, bat: number, zh: boolean) => {
+  const short = used({ ...c, bat }) - ROOM;
+  const off = [...(c.rec ? [NAME.rec] : []), ...(c.out ? [NAME.out] : [])].map((n) => n[zh ? 1 : 0]);
+  const fix = off.length
+    ? zh
+      ? `去掉 ${off.join(" 或 ")} 可以腾出位置。`
+      : `Take off ${off.join(" or ")} to make room.`
+    : c.pro
+      ? zh
+        ? "换成 Health 可以腾出 1 格。"
+        : "Health instead of Health Pro frees one."
+      : "";
+  return zh
+    ? `放不下 ${bat} 块电池：还差 ${short} 格。${fix}`
+    : `No room for ${bat} batteries: ${short} place${short > 1 ? "s" : ""} short. ${fix}`;
+};
+// the build a plain /build/ link opens on: the same one studioHref() gives (Health, one battery, aluminium, sand woven band)
+const DEF = { cfg: { pro: false, bat: 1, rec: false, out: false } as Cfg, fin: "alu" as Fin, kind: "nato" as Kind, col: "sand" };
 
 // A row of pictures that scrolls sideways and snaps; the one that settles in the middle is chosen. Fixed
 // pictures (the part that stays) sit over or under it. The shadows the modules throw on the band sit between
@@ -373,12 +391,20 @@ export default function Studio() {
   const [col, setCol] = useState(DEF.col);
   const [tab, setTab] = useState<Tab>("hp");
   const [copied, setCopied] = useState(false);
+  // the end of the steps: the build put together, to send on (and a word to hear more, not yet open)
+  const [done, setDone] = useState(false);
+  const [sub, setSub] = useState(false);
+  const [native, setNative] = useState(false);
+  const endRef = useRef<HTMLDialogElement>(null);
   const [menu, setMenu] = useState(false);
   const [ready, setReady] = useState(false);
   // the choice under the pointer (or focus) in Modules: the build it would make is previewed
   const [look, setLook] = useState<Cfg | null>(null);
   // the label (or leader) under the pointer in Modules: its module's line shows under it
   const [tip, setTip] = useState<string | null>(null);
+  // a battery count that doesn't fit, pointed at or tapped: the note under the choices says why and what makes room
+  const [nope, setNope] = useState<number | null>(null);
+  useEffect(() => setNope(null), [cfg, tab]);
 
   // language as on the main page; the build from the link, if it carries one
   useEffect(() => {
@@ -426,7 +452,20 @@ export default function Studio() {
   const isMod = MOD_TABS.includes(tab);
   const prev = isMod && look ? previewOf(cfg, look) : null;
   const shown = prev?.cfg ?? cfg;
-  const ghosts = prev?.ghost ? ghostPaths(shown, kind, prev.ghost) : [];
+  // the module a hovered choice adds, drops or swaps, picked out with a soft light round it
+  const ghosts = prev?.ghost ? ghostAt(keyOf(shown), prev.ghost).map(String) : [];
+  // In a module step the modules it is about stay bright and everything else in the picture dims, labels too, so
+  // it is plain which part is being set, hovered or not. A previewed module is one of them, whole and bright,
+  // with a soft light round it; its label says whether it comes (+) or goes (−).
+  const focusTypes = FOCUS[tab] ?? [];
+  const focus = (() => {
+    if (!isMod) return [];
+    return Object.entries(typesOf(keyOf(shown)))
+      .filter(([mm, type]) => focusTypes.includes(type) || ghosts.includes(mm))
+      .map(([mm]) => mm);
+  })();
+  // (with nothing of the step on the band yet, say no extras, all of it dims: nothing there is being set)
+  const tone = (type: string, ghost: boolean) => (!isMod ? "" : ghost || focusTypes.includes(type) ? " on" : " dim");
   const seen = (isMod && look) || cfg;
   const copy = COPY[`${seen.pro ? "p" : "h"}${seen.rec ? "r" : ""}${seen.out ? "o" : ""}`];
   const finName = pick(FINS.find((x) => x.id === fin)!.name);
@@ -463,6 +502,16 @@ export default function Studio() {
       setTimeout(() => setCopied(false), 1800);
     } catch {}
   }, []);
+  // the device's own way of sending (messages, mail, AirDrop), where it has one
+  useEffect(() => setNative(typeof navigator.share === "function"), []);
+  const send = () => navigator.share?.({ title: "ORBIT", text: pick(copy.head), url: location.href }).catch(() => {});
+  useEffect(() => {
+    const d = endRef.current;
+    if (!d) return;
+    if (done && !d.open) d.showModal();
+    else if (!done && d.open) d.close();
+    if (!done) setSub(false);
+  }, [done]);
 
   const hours = [
     ...(seen.rec ? [t(`${recHours(seen)} h recording`, `录音约 ${recHours(seen)} 小时`)] : []),
@@ -530,7 +579,7 @@ export default function Studio() {
       if (type === "bat") {
         const n = prev.mode === "add" ? days(prev.cfg) - days(cfg) : days(cfg) - days({ ...cfg, bat: cfg.bat - gs.size });
         desc.push(prev.mode === "add" ? t(`About ${n} more days.`, `续航多约 ${n} 天。`) : t(`About ${n} fewer days.`, `续航少约 ${n} 天。`));
-      } else if (prev.mode !== "remove" && DESC[type]) desc.push(pick(DESC[type]));
+      } else if (DESC[type]) desc.push(pick(DESC[type]));
       if (prev.trimmed) desc.push(t("One battery fewer, to make room.", "需要腾出位置，会少一块电池。"));
     }
     const placed = Object.values(groups).map((g) => {
@@ -604,7 +653,11 @@ export default function Studio() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const base = useMemo(() => lay(null), [geo, isMod, shown, kind, prev?.ghost, prev?.mode, cfg, zh]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const labels = useMemo(() => (tip && !prev ? lay(tip) : base), [base, tip]);
+  // a choice hovered that is already the build's (Health as it is, the batteries as they are) previews nothing, but
+  // its module's line still shows beside its label, as when the label itself is hovered
+  const lookType = isMod && look && !prev ? (tab === "hp" ? (cfg.pro ? "hpro" : "health") : tab === "bat" ? "bat" : null) : null;
+  const tipKey = tip ?? (lookType ? (base.find((l) => l.type === lookType)?.key ?? null) : null);
+  const labels = useMemo(() => (tipKey && !prev ? lay(tipKey) : base), [base, tipKey]);
 
   // warm the pictures every choice in Modules can preview or lead to
   useEffect(() => {
@@ -614,7 +667,8 @@ export default function Studio() {
     for (const n of all) {
       const p = previewOf(cfg, n);
       for (const u of [bandSrc(n, kind, col), modSrc(n, fin, kind), litSrc(n, fin, kind), shadowSrc(n, kind)]) new Image().src = u;
-      if (p?.ghost) for (const u of [bandSrc(p.cfg, kind, col), modSrc(p.cfg, fin, kind), ghostShadowSrc(p.cfg, kind, p.ghost)]) new Image().src = u;
+      for (const mm of Object.keys(typesOf(keyOf(n)))) new Image().src = maskSrc(n, kind, mm);
+      if (p?.ghost) for (const u of [bandSrc(p.cfg, kind, col), modSrc(p.cfg, fin, kind), shadowSrc(p.cfg, kind)]) new Image().src = u;
     }
   }, [isMod, cfg, fin, kind, col]);
 
@@ -649,19 +703,25 @@ export default function Studio() {
           ) : tab === "fin" ? (
             <Carousel key="fin" items={finItems} sel={fin} onSel={(f) => setFin(f as Fin)} fixed={[band]} fixedOver={false} shade={shadow} label={t("Module material", "模块材质")} />
           ) : (
-            <div className="st-still">
-              {/* a preview swaps the pictures in place (no fade), shadows included: those of the previewed module are left out,
-                  as it is only dashed, and come with it once it is chosen */}
+            <div className={"st-still" + (isMod ? " st-focus" : "")}>
+              {/* a preview swaps the pictures in place (no fade), shadows included */}
               <img src={bandSrc(shown, kind, col)} alt="" />
-              <img className="st-shade" src={prev?.ghost ? ghostShadowSrc(shown, kind, prev.ghost) : shadowSrc(shown, kind)} alt="" />
-              <img src={modSrc(shown, fin, kind)} alt="" style={ghosts.length ? { WebkitMaskImage: cutMask(ghosts), maskImage: cutMask(ghosts) } : undefined} />
-              <img className="st-lit" src={litSrc(shown, fin, kind)} alt="" style={ghosts.length ? { WebkitMaskImage: cutMask(ghosts), maskImage: cutMask(ghosts) } : undefined} />
+              <img className="st-shade" src={shadowSrc(shown, kind)} alt="" />
+              <img src={modSrc(shown, fin, kind)} alt="" />
+              <img className="st-lit" src={litSrc(shown, fin, kind)} alt="" />
+              {focus.length > 0 && <img className="st-on" src={modSrc(shown, fin, kind)} alt="" style={keepMask(shown, kind, focus)} />}
+              {/* the previewed module once more, with a soft light breathing round it: the one the hovered choice brings or takes */}
+              {ghosts.length > 0 && (
+                <div className="st-glow" key={`${keyOf(shown)}-${prev?.ghost}`} aria-hidden="true">
+                  <img className="st-on" src={modSrc(shown, fin, kind)} alt="" style={keepMask(shown, kind, ghosts)} />
+                </div>
+              )}
               <div className="st-pics" ref={pics}>
                 {labels.length > 0 && (
                   <div className="cf-labels" aria-hidden="true">
                     <svg>
                       {labels.map((l) => (
-                        <path key={l.key} className={l.ghost ? "ghost" : ""} d={l.d} />
+                        <path key={l.key} className={(l.ghost ? "ghost" : "") + tone(l.type, l.ghost)} d={l.d} />
                       ))}
                       {/* each leader where it stands, a wider unseen stroke to hover it by */}
                       {base.map((l) =>
@@ -671,7 +731,7 @@ export default function Studio() {
                       )}
                     </svg>
                     {labels.map((l) => (
-                      <span key={l.key} className={`cf-label st-label${l.right ? " right" : ""}${l.ghost ? " ghost" : ""}`}
+                      <span key={l.key} className={`cf-label st-label${l.right ? " right" : ""}${l.ghost ? " ghost" : ""}${tone(l.type, l.ghost)}`}
                         style={l.right ? { left: l.col + 8, top: l.ty } : { right: `calc(100% - ${l.col - 8}px)`, top: l.ty }}>
                         {/* what the previewed module brings, on the same line: there is room beside, not above */}
                         {l.right ? (
@@ -700,13 +760,6 @@ export default function Studio() {
                   </div>
                 )}
               </div>
-              {ghosts.length > 0 && (
-                <svg className="st-ghost" key={`${keyOf(shown)}-${prev?.ghost}`} viewBox="0 0 1000 690" preserveAspectRatio="none" aria-hidden="true">
-                  {ghosts.map((d) => (
-                    <path key={d} d={d} />
-                  ))}
-                </svg>
-              )}
             </div>
           )}
         </div>
@@ -752,9 +805,10 @@ export default function Studio() {
               </button>
             ))}
           </nav>
-          <button type="button" className="st-step" disabled={TABS.indexOf(tab) === TABS.length - 1}
-            aria-label={TABS.indexOf(tab) < TABS.length - 1 ? t(`Next: ${TAB_NAME[TABS[TABS.indexOf(tab) + 1]][0]}`, `下一步：${TAB_NAME[TABS[TABS.indexOf(tab) + 1]][1]}`) : undefined}
-            onClick={() => TABS.indexOf(tab) < TABS.length - 1 && setTab(TABS[TABS.indexOf(tab) + 1])}>
+          {/* past the last step, the end: the build put together */}
+          <button type="button" className="st-step"
+            aria-label={TABS.indexOf(tab) < TABS.length - 1 ? t(`Next: ${TAB_NAME[TABS[TABS.indexOf(tab) + 1]][0]}`, `下一步：${TAB_NAME[TABS[TABS.indexOf(tab) + 1]][1]}`) : t("Done", "完成")}
+            onClick={() => (TABS.indexOf(tab) < TABS.length - 1 ? setTab(TABS[TABS.indexOf(tab) + 1]) : setDone(true))}>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
           </button>
         </div>
@@ -777,6 +831,9 @@ export default function Studio() {
                 ))}
               </div>
               <p className="st-note">{pick(K.line)}</p>
+              <button type="button" className="st-done" onClick={() => setDone(true)}>
+                {t("Done", "完成")}
+              </button>
           </div>
           <div className="st-panel" inert={tab !== "fin"}>
               <div className="st-swatches big" role="radiogroup" aria-label={t("Module material", "模块材质")}>
@@ -789,7 +846,6 @@ export default function Studio() {
           </div>
           {/* 1 · Health: Core is always on; every build has one health module */}
           <div className="st-panel" inert={tab !== "hp"}>
-            <Slots cfg={cfg} shown={shown} tab={tab} zh={zh} />
             <div className="st-opts two" role="radiogroup" aria-label={t("Health module", "健康模块")}>
               {[false, true].map((pro) => {
                 const next = fitBat({ ...cfg, pro });
@@ -805,11 +861,13 @@ export default function Studio() {
                 );
               })}
             </div>
-            <p className="st-note">{t("The band has seven places. Core is always on and takes two.", "表带一共 7 格。Core 固定在上面，占 2 格。")}</p>
+            <div className="st-foot">
+              <Slots cfg={cfg} shown={shown} tab={tab} zh={zh} />
+              <p className="st-note">{t("The band has seven places. Core is always on and takes two.", "表带一共 7 格。Core 固定在上面，占 2 格。")}</p>
+            </div>
           </div>
           {/* 2 · Extras: none, one or both, a place each */}
           <div className="st-panel" inert={tab !== "add"}>
-            <Slots cfg={cfg} shown={shown} tab={tab} zh={zh} />
             <div className="st-opts two" role="group" aria-label={t("Extras", "附加功能")}>
               {(["rec", "out"] as const).map((id) => {
                 const next = fitBat({ ...cfg, [id]: !cfg[id] });
@@ -824,23 +882,32 @@ export default function Studio() {
                 );
               })}
             </div>
+            <div className="st-foot">
+            <Slots cfg={cfg} shown={shown} tab={tab} zh={zh} />
             <p className="st-note" aria-live="polite">
               {prev?.trimmed
                 ? t("Adding it takes a battery off, to make room.", "加上它会拿掉一块电池，腾出位置。")
                 : t("Optional. Each takes one place.", "可选，每个占 1 格。")}
             </p>
+            </div>
           </div>
           {/* 3 · Battery: the places left, filled with batteries */}
           <div className="st-panel" inert={tab !== "bat"}>
-            <Slots cfg={cfg} shown={shown} tab={tab} zh={zh} />
             <div className="st-opts four" role="radiogroup" aria-label={t("Batteries", "电池")}>
               {Array.from({ length: MAX_BAT }, (_, i) => i + 1).map((bat) => {
                 const next = { ...cfg, bat };
                 const ok = fits(next);
+                // one that doesn't fit stays pointable (not disabled), so it can say why
+                const why = ok ? {} : { onMouseEnter: () => setNope(bat), onMouseLeave: () => setNope(null), onFocus: () => setNope(bat), onBlur: () => setNope(null) };
                 return (
-                  <button key={bat} type="button" role="radio" className="cf-tile" aria-checked={cfg.bat === bat} aria-pressed={cfg.bat === bat} disabled={!ok}
-                    {...(ok ? lookAt(next) : {})} onClick={() => ok && choose(next)}>
-                    <Cells n={bat} />
+                  <button key={bat} type="button" role="radio" className={"cf-tile" + (ok ? "" : " off")} aria-checked={cfg.bat === bat} aria-pressed={cfg.bat === bat} aria-disabled={!ok}
+                    {...(ok ? lookAt(next) : why)} onClick={() => (ok ? choose(next) : setNope(bat))}>
+                    {/* one full battery for each module: how many, not how charged */}
+                    <span className="st-packs" aria-hidden="true">
+                      {Array.from({ length: bat }, (_, i) => (
+                        <Cells key={i} solid />
+                      ))}
+                    </span>
                     <span>
                       {t(`${bat} ${bat > 1 ? "batteries" : "battery"}`, `${bat} 块电池`)}
                       <small>{ok ? t(`about ${days(next)} days`, `约 ${days(next)} 天`) : t("no room", "放不下")}</small>
@@ -849,15 +916,67 @@ export default function Studio() {
                 );
               })}
             </div>
+            <div className="st-foot">
+            <Slots cfg={cfg} shown={shown} tab={tab} zh={zh} />
             <p className="st-note" aria-live="polite">
-              {ROOM - used(cfg) > 0
-                ? t(`Batteries fill the places left: ${ROOM - used(cfg)} still free.`, `电池装在剩下的格子里，还空 ${ROOM - used(cfg)} 格。`)
-                : t("The band is full.", "表带已经装满了。")}
+              {nope !== null
+                ? roomFor(cfg, nope, zh)
+                : ROOM - used(cfg) > 0
+                  ? t(`Batteries fill the places left: ${ROOM - used(cfg)} still free.`, `电池装在剩下的格子里，还空 ${ROOM - used(cfg)} 格。`)
+                  : t("The band is full.", "表带已经装满了。")}
             </p>
+            </div>
           </div>
         </div>
 
       </main>
+
+      {/* The end: this build, whole, with its name, and ways to send it on. Below, a word to hear more, laid out as
+          on the main page and, as there, not open yet: it says nothing was sent. A tap outside or Esc closes it. */}
+      <dialog ref={endRef} className="st-end" aria-labelledby="st-end-title" onClose={() => setDone(false)}
+        onClick={(e) => e.target === e.currentTarget && setDone(false)}>
+        <div className="st-end-in">
+          <button type="button" className="st-end-x" aria-label={t("Close", "关闭")} onClick={() => setDone(false)}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+          </button>
+          <div className="st-end-pic" aria-hidden="true">
+            <img src={band} alt="" />
+            <img className="st-shade" src={shadow} alt="" />
+            <img src={mods} alt="" />
+          </div>
+          <p className="st-eyebrow">{t("Your ORBIT", "你的 ORBIT")}</p>
+          <h2 id="st-end-title">{pick(copy.head)}</h2>
+          <p className="st-end-spec">
+            {modList.join(" · ")}
+            <br />
+            {zh ? `${finName}模块，${bandName}` : `${finName} modules, ${bandName}`}
+          </p>
+          <div className="st-end-acts">
+            {native && (
+              <button type="button" className="main" onClick={send}>
+                {t("Share", "分享")}
+              </button>
+            )}
+            <button type="button" className={native ? undefined : "main"} onClick={share}>
+              {copied ? t("Link copied", "已复制链接") : t("Copy link", "复制链接")}
+            </button>
+          </div>
+          <div className="st-end-sub">
+            <p>{t("Hear when ORBIT moves forward.", "ORBIT 有新进展时，第一时间告诉你。")}</p>
+            <form className="subscribe" onSubmit={(e) => { e.preventDefault(); setSub(true); }}>
+              <label className="visually-hidden" htmlFor="st-end-email">
+                {t("Email address", "邮箱地址")}
+              </label>
+              <input id="st-end-email" type="email" required autoComplete="email" placeholder={t("Email address", "邮箱地址")}
+                onChange={() => setSub(false)} />
+              <button type="submit">{t("Subscribe", "订阅")}</button>
+            </form>
+            <p className="subscribe-note" aria-live="polite">
+              {sub && t("Not open yet, so nothing was sent.", "订阅还未开放，这次没有提交任何信息。")}
+            </p>
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }

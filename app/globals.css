@@ -3889,8 +3889,8 @@ details p {
 .st-car.over .st-fixed {
   z-index: 2;
 }
-/* Modules: a hovered choice previewed on the band. The module it adds, drops or swaps is cut out of the module
-   layer and drawn dashed, as on the main page; the shadows are the build's without that module's. */
+/* Modules: a hovered choice previewed on the band. The module it adds, drops or swaps is drawn whole, outlined
+   dashed; the rest dims, as when nothing is hovered. */
 /* Studio labels: smaller than the main page's, one line each (a preview's note sits beside its name) */
 .st-label {
   font-size: 13px;
@@ -3915,22 +3915,35 @@ details p {
   aspect-ratio: var(--ar);
   pointer-events: none;
 }
-.st-ghost {
+/* the previewed module, drawn again over the rest with a soft light breathing round it */
+.st-glow {
   position: relative;
   grid-area: 1 / 1;
   width: var(--w);
   aspect-ratio: var(--ar);
-  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px rgba(255, 246, 232, 0.35));
   animation: st-in 0.2s ease-out;
 }
-.st-ghost path {
-  /* as the main page's dashed modules look on screen: a hairline, short dashes, mostly paper inside */
-  fill: rgba(245, 243, 238, 0.72);
-  stroke: #8d887e;
-  stroke-width: 1px;
-  stroke-dasharray: 4 3;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+.st-glow img {
+  display: block;
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st-glow {
+    animation:
+      st-in 0.2s ease-out,
+      st-glow 1.8s ease-in-out 0.2s infinite;
+  }
+}
+@keyframes st-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgba(255, 246, 232, 0.18));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(255, 246, 232, 0.5));
+  }
 }
 .st-boot .st-main {
   visibility: hidden;
@@ -4484,69 +4497,46 @@ img.st-shade {
   box-shadow: none;
   background: color-mix(in srgb, currentColor 22%, transparent);
 }
-/* The band's seven places: Core, health, extras, batteries, then the free ones (dashed). The places the open
-   step is about are lit; one the hovered choice would add is drawn dashed in ink. */
-.st-slots {
+/* Under a step's choices: how full the band is, as a thin bar of its seven places and a count, with the step's
+   note under it. Read only, so it is drawn small and flat, nothing like the choices above it. Each module is one
+   segment; the ones the open step is about are in ink, one the hovered choice would add is striped. */
+.st-foot {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
   width: 100%;
-  max-width: 560px;
+  margin-top: 4px;
+}
+.st-slots {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .st-slot-row {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(7, 22px);
+  gap: 3px;
 }
 .st-slot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 0;
-  height: 38px;
-  padding: 0 4px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-  transition:
-    background-color 0.2s ease-out,
-    color 0.2s ease-out,
-    border-color 0.2s ease-out;
-}
-.st-slot em {
-  overflow: hidden;
-  font-style: normal;
-  text-overflow: ellipsis;
-}
-/* every place by its mark; where the open step is, its name instead (a battery always by its mark) */
-.st-slot:not(.on) em,
-.st-slot.bat em,
-.st-slot.on:not(.bat) .cf-ico {
-  display: none;
-}
-.st-slot .cf-ico {
-  width: 14px;
-  height: 14px;
-}
-.st-slot .cf-cells {
-  flex: none;
-  width: 20px;
-  height: 11px;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  transition: background-color 0.2s ease-out;
 }
 .st-slot.on {
-  background: color-mix(in srgb, var(--ink) 20%, transparent);
-  color: var(--ink);
+  background: var(--ink);
 }
 .st-slot.free {
-  background: none;
-  border: 1px dashed color-mix(in srgb, var(--ink) 24%, transparent);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 .st-slot.fresh {
-  background: none;
-  border: 1px dashed var(--ink);
-  color: var(--ink);
+  background: repeating-linear-gradient(135deg, var(--ink) 0 2px, color-mix(in srgb, var(--ink) 25%, transparent) 2px 4px);
+}
+.st-slot-count {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 /* a step's choices: a name and, under it, what it takes and what it does */
 .st-opts {
@@ -4587,21 +4577,27 @@ img.st-shade {
   letter-spacing: 0;
   color: var(--muted);
 }
+/* the batteries a choice puts on the band, each drawn full, side by side */
+.st-opts .cf-tile > .st-packs {
+  display: flex;
+  gap: 4px;
+}
+.st-opts .st-packs .cf-cells {
+  width: 23px;
+  height: 12px;
+  margin: 4px 0;
+}
 .st-opts .cf-tile:disabled span {
   text-decoration: none;
 }
+/* a choice that doesn't fit: dimmed, but it can still be pointed at or tapped, and the note says why */
+.st-dark .st-opts .cf-tile.off,
+.st-dark .st-opts .cf-tile.off:hover {
+  background: rgba(255, 255, 255, 0.025);
+  color: #57534d;
+  cursor: help;
+}
 @media (max-width: 700px) {
-  .st-slot {
-    height: 32px;
-    padding: 0 2px;
-  }
-  /* on a phone every place by its mark */
-  .st-slot em {
-    display: none;
-  }
-  .st-slot.on:not(.bat) .cf-ico {
-    display: block;
-  }
   .st-opts .cf-tile {
     gap: 10px;
     padding: 8px 12px;
@@ -4609,6 +4605,13 @@ img.st-shade {
   }
   .st-opts.four {
     gap: 6px;
+  }
+  .st-opts .cf-tile > .st-packs {
+    gap: 2px;
+  }
+  .st-opts .st-packs .cf-cells {
+    width: 15px;
+    height: 8px;
   }
   .st-opts.four .cf-tile {
     align-items: center;
@@ -4652,7 +4655,8 @@ body:has(.st-dark) {
   --hdr-bg: rgba(18, 17, 16, 0.62);
   border-bottom-color: transparent;
 }
-.st-dark .st-main {
+.st-dark .st-main,
+.st-dark .st-end {
   --paper: #121110;
   --ink: #f2efe9;
   --white: #121110;
@@ -4733,10 +4737,6 @@ body:has(.st-dark) {
 .st-dark .cf-labels path.ghost {
   stroke: #6f6a62;
 }
-.st-dark .st-ghost path {
-  fill: rgba(18, 17, 16, 0.72);
-  stroke: #7a756c;
-}
 /* the renders, lit for the paper ground, glare on the dark one: every picture of the band (not its shadow)
    through one tone curve (Studio.tsx, #st-tone), so all bands, materials and colours stay in step */
 .st-tonedef {
@@ -4745,8 +4745,43 @@ body:has(.st-dark) {
 .st-dark .st-stage {
   --render: url(#st-tone);
 }
+/* a soft grey light behind the band, fading out to the page's black: dark bands (ink, graphite) keep their
+   outline against it, light ones still stand out on the dark around it */
+.st-dark .st-stage::before {
+  content: "";
+  position: absolute;
+  inset: -14% 0;
+  pointer-events: none;
+  background: radial-gradient(calc(var(--w) * 0.6) calc(var(--w) * 0.4) at 50% 50%, #3b3936 0%, #2a2826 40%, rgba(18, 17, 16, 0) 100%);
+}
 .st-dark .st-stage img:not(.st-shade) {
-  filter: var(--render);
+  filter: var(--render) brightness(1);
+  transition: filter 0.3s ease-out;
+}
+/* In a module step, the picture dims but for the modules the step is about (drawn again, bright, over the rest);
+   their labels stay in ink and the others fade */
+.st-dark .st-still.st-focus img:not(.st-shade, .st-on) {
+  filter: var(--render) brightness(0.55);
+}
+.st-still img.st-on {
+  animation: none;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.st-label.ghost.on {
+  color: var(--ink);
+}
+.st-dark .cf-labels path.ghost.on {
+  stroke: var(--ink);
+}
+.st-label.dim {
+  color: var(--muted);
+  opacity: 0.6;
+}
+.cf-labels path.dim {
+  opacity: 0.35;
 }
 /* Core's lights breathing now and then: the lit modules (Studio.tsx, litSrc) over the unlit ones, faded in and
    out twice, slowly, as ORBIT does when it waits for a yes, then a long rest. Never when motion is unwelcome. */
@@ -4831,5 +4866,195 @@ img.st-lit {
     height: 36px;
     padding: 0 18px;
     font-size: 15px;
+  }
+}
+
+/* ---------- Build page: the end (Studio.tsx, .st-end) ----------
+   Past the last step, a button to finish; it opens the build whole, named, with ways to send it on, and below a
+   word to hear more (the main page's form, here on the dark). */
+/* drawn a little into the gap above it, so this step stays no taller than the others and the picture keeps its size */
+.st-dark .st-main .st-done {
+  height: 40px;
+  margin-top: -6px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #121110;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.2s ease-out;
+}
+.st-dark .st-main .st-done:hover {
+  background: #fff;
+}
+.st-end {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.st-end[open] {
+  display: grid;
+  place-items: center;
+}
+.st-end::backdrop {
+  background: rgba(8, 8, 7, 0.7);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.st-end-in {
+  position: relative;
+  width: min(100%, 460px);
+  max-height: 100%;
+  overflow: auto;
+  padding: 20px 28px 24px;
+  border-radius: 22px;
+  background: #1b1a18;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 30px 80px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st-end[open] .st-end-in {
+    animation: st-end-in 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+}
+@keyframes st-end-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+.st-end-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ink);
+}
+.st-end-x:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+.st-end-x svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+/* the build, on the same soft grey light as on the page */
+.st-end-pic {
+  display: grid;
+  margin: 0 -12px 4px;
+  background: radial-gradient(60% 46% at 50% 50%, #3b3936 0%, #2a2826 42%, rgba(27, 26, 24, 0) 100%);
+}
+.st-end-pic img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+}
+.st-end-pic img:not(.st-shade) {
+  filter: url(#st-tone);
+}
+/* (the page hides its own on a narrow screen; here it stays) */
+.st-end .st-eyebrow {
+  display: block;
+}
+.st-end h2 {
+  margin: 6px 0 8px;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.st-end-spec {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.st-end-acts {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.st-end-acts button {
+  height: 44px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.2s ease-out;
+}
+.st-end-acts button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.st-end-acts button.main {
+  background: var(--ink);
+  color: #121110;
+}
+.st-end-acts button.main:hover {
+  background: #fff;
+}
+.st-end-sub {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.st-end-sub > p:first-child {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.st-end .subscribe {
+  margin: 0 auto;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+.st-end .subscribe:focus-within {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.st-end .subscribe input::placeholder {
+  color: #77736b;
+}
+.st-end .subscribe button {
+  background: var(--ink);
+  color: #121110;
+}
+.st-end .subscribe button:hover {
+  background: #fff;
+}
+.st-end .subscribe-note {
+  min-height: 1.6em;
+  margin-top: 8px;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .st-end-in {
+    padding: 16px 18px 20px;
+  }
+  .st-end h2 {
+    font-size: 24px;
   }
 }

@@ -252,14 +252,19 @@ export const Places = ({ cfg, room = true }: { cfg: Cfg; room?: boolean }) => {
   );
 };
 // A battery with one bar per Battery module, so the tiers read as battery life at a glance.
-export const Cells = ({ n = MAX_BAT }: { n?: number }) => (
+// solid: one full battery, the inside filled in one piece (no bars to count)
+export const Cells = ({ n = MAX_BAT, solid = false }: { n?: number; solid?: boolean }) => (
   <svg className="cf-cells" viewBox="0 0 23 12" aria-hidden="true">
     <rect x="0.7" y="0.7" width="19.6" height="10.6" rx="2.6" />
     <rect className="nub" x="20.9" y="4" width="1.5" height="4" rx="0.6" />
-    {Array.from({ length: MAX_BAT }, (_, i) => (
-      // Even gaps all round: 1.2 between bars and to the inside of the case.
-      <rect key={i} className={i < n ? "bar on" : "bar"} x={2.45 + i * 4.325} y="2.6" width="3.125" height="6.8" rx="0.9" />
-    ))}
+    {solid ? (
+      <rect className="bar on" x="2.45" y="2.6" width="16.1" height="6.8" rx="1.1" />
+    ) : (
+      Array.from({ length: MAX_BAT }, (_, i) => (
+        // Even gaps all round: 1.2 between bars and to the inside of the case.
+        <rect key={i} className={i < n ? "bar on" : "bar"} x={2.45 + i * 4.325} y="2.6" width="3.125" height="6.8" rx="0.9" />
+      ))
+    )}
   </svg>
 );
 
