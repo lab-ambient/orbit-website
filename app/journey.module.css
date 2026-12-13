@@ -6,7 +6,7 @@
 .page small,.page figcaption {font:500 12px/1.6 var(--sans);letter-spacing:.12em;text-transform:uppercase}
 .hero>small {position:absolute;bottom:calc(clamp(30px,4vw,68px) + 12px);right:16px;font-size:10px;color:white;text-shadow:0 1px 4px black}
 .hero h1 {font:400 clamp(58px,6.3vw,98px)/1.05 var(--serif);letter-spacing:-.05em;margin:22px 0 28px;text-wrap:balance}
-.hero h1:lang(zh){max-width:5em;line-height:1.2;font-size:clamp(48px,5vw,82px);letter-spacing:0}
+.hero h1:lang(zh){white-space:nowrap;line-height:1.2;font-size:clamp(48px,5vw,82px);letter-spacing:0}
 .hero a,.copy a {display:inline-block;border-bottom:1px solid;padding-bottom:6px;font-size:15px}
 .page nav {display:flex;justify-content:space-between;padding:28px var(--pad);border-bottom:1px solid #39363330}
 .page nav a {display:flex;align-items:center;gap:12px;color:#736f66;font-size:12px}
@@ -37,7 +37,7 @@
 @media(max-width:800px){
 .hero {display:block;padding:36px 0 24px}
 .hero img {margin-top:30px;aspect-ratio:1.45;object-position:50% 40%}
-.hero h1,.hero h1:lang(zh){font-size:clamp(42px,10vw,66px);margin:16px 0 20px}
+.hero h1,.hero h1:lang(zh){font-size:clamp(36px,12vw,66px);margin:16px 0 20px}
 .hero>small {bottom:32px;right:10px}
 .page nav {padding-block:18px}
 .page nav a {display:grid;gap:4px}

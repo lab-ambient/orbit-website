@@ -85,7 +85,7 @@ export default function Story() {
         <header className={s.hero}>
           <div>
             <small>ORBIT　/　{t("Our story","我们的故事")}</small>
-            <h1>{t("One more thing to remember.", "又多了一件要记住的事。")}</h1>
+            <h1>{zh ? <>又多了一件<br/>要记住的事。</> : "One more thing to remember."}</h1>
             <p>{t("We wanted a personal agent to take a few things off our minds. Then we set out to build a device we’d have to remember to carry.", "最早聊起个人智能体，是想让它帮我们少记几件事。可一说到做硬件，出门前又得多想一句，今天带上它了吗？")}</p>
             <a href="#chapter-0">{t("Read the story","开始阅读")}　↓</a>
           </div>
