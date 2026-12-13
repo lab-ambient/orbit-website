@@ -3,7 +3,7 @@ import Story from "../Story";
 
 export const metadata: Metadata = {
   title: "Our Story — ORBIT",
-  description: "Why a watch worth keeping changed the way we thought about personal agents.",
+  description: "What we carry. A conversation about memory, a watch worth keeping and the beginnings of ORBIT.",
 };
 
 export default function Page() {
