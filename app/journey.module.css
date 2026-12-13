@@ -1,42 +1,28 @@
 .shell {padding-top:var(--hdr);background:var(--paper);color:var(--ink)}
-.page {--space:clamp(80px,10vw,160px);--gutter:max(var(--side), (100vw / var(--fv,1) - 1240px)/2)}
+.page {--space:clamp(68px,8vw,132px);--gutter:max(var(--side), (100vw / var(--fv,1) - 1200px)/2)}
 .page img {display:block;width:100%;object-fit:cover}
-.cover {position:relative;height:clamp(510px,80svh,920px);background:#faf7f2}
-.cover img {height:100%;object-position:55% 50%}
-.cover div,.cover a {z-index:1;color:white;position:absolute;bottom:8%;left:var(--gutter)}
-.cover a {left:auto;right:var(--gutter);font:32px var(--sans);padding:8px}
-.page small {display:block;font:500 11px/1.6 var(--sans);letter-spacing:.16em;text-transform:uppercase}
-.page h1,.page h2 {font:400 clamp(38px,4vw,66px)/1.12 var(--serif);letter-spacing:-.045em;text-wrap:balance}
-.page h1 {font-size:clamp(60px,7.2vw,124px);margin-top:14px;line-height:1}
-.page h1:lang(zh) {letter-spacing:.08em;font-size:clamp(60px,7vw,114px)}
-.page h2:lang(zh) {letter-spacing:.015em;line-height:1.4}
-.page p {font:400 clamp(17px,1.35vw,20px)/1.8 var(--sans);margin-top:1.3em;color:#42413c;text-wrap:pretty}
-.page p:lang(zh){line-height:2}
-.opening,.center {width:min(690px,100% - 2 * var(--side));margin:auto;padding:var(--space) 0;scroll-margin-top:var(--hdr)}
-.spread {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:9%;margin:0 var(--gutter)}
-.spread img {aspect-ratio: .87;object-position:36% center}
-.spread div {max-width:490px;margin:auto}
-.detail {margin:0 0 var(--space);position:relative}
-.detail img {height:clamp(360px,44vw,760px)}
-.center > a {display:inline-block;margin:44px 0 60px;border-bottom:1px solid;padding-bottom:6px}
-.center small {color:#706f69;letter-spacing:.07em}
-@media(max-width:800px){
-.page {--space:68px}
-.cover {height:clamp(370px,112vw,650px)}
-.cover img {object-position:52% center}
-.cover div {bottom:6%}
-.cover a {bottom:6%;font-size:22px;padding:0}
-.page h1 {font-size:10vw;max-width:8em}
-.page h1:lang(zh){font-size:13vw}
-.page h2 {font-size:clamp(31px,7.4vw,43px)}
+.page header {padding:var(--space) var(--gutter) 5vw;display:grid;grid-template-columns:55% 38%;column-gap:7%;align-items:end}
+.page small {display:block;font:500 11px/1.6 var(--sans);letter-spacing:.14em;text-transform:uppercase}
+.page h1,.page h2 {font:400 clamp(35px,3.5vw,58px)/1.18 var(--serif);letter-spacing:-.04em;text-wrap:balance}
+.page h1 {grid-row:2/4;font-size:clamp(48px,6.1vw,102px);margin-top:24px;line-height:1.06}
+.page h1:lang(zh),.page h2:lang(zh) {letter-spacing:.01em;line-height:1.28}
+.page p {font:400 clamp(17px,1.33vw,20px)/1.8 var(--sans);margin-top:1.3em;color:#383732;text-wrap:pretty}
+.page p:lang(zh){line-height:1.95}
+.page header p {grid-row:2;margin:0}
+.page header a,.page article>a {display:inline-block;justify-self:start;grid-column:2;margin-top:24px;border-bottom:1px solid;padding-bottom:5px}
+.pen {height:clamp(300px,34vw,600px);object-position:center 63%}
+.page article {width:min(680px,100% - 2 * var(--side));margin:auto;padding:var(--space) 0;scroll-margin-top:var(--hdr)}
+.page .table {width:calc(100% - 2 * var(--gutter));margin:auto;aspect-ratio:2.1}
+.notes {display:grid;grid-template-columns:43% 49%;gap:8%;padding:var(--space) var(--gutter);background:#e9e6df;align-items:center}
+.notes img {height:100%;max-height:680px}
+.notes h2 {margin-top:24px}
+.page article small {margin-top:68px;color:#64615c}
+@media(max-width:860px){
+.page header,.notes {display:block;padding:48px var(--side)}
+.page h1 {font-size:10.5vw;margin-bottom:24px}
 .page p {font-size:16px}
-.spread {display:flex;flex-direction:column;gap:36px}
-.spread img {order:-1;aspect-ratio:1.12}
-.spread div {max-width:none}
-.detail img {height:65vw}
+.page .table {width:100%;aspect-ratio:1.16}
+.notes img {height:60vw;margin-bottom:36px}
+.pen {height:65vw}
 }
-.cover:after {content:"";position:absolute;inset:0;background:linear-gradient(transparent 34%,rgba(10,15,20,.71))}
-.night {margin-top:var(--space)}
-.night img {height:clamp(320px,48vw,820px);object-position:center 58%}
-.center small a {text-decoration:underline}
-@media(max-width:800px){.page h1:lang(zh){font-size:11vw;letter-spacing:.025em}}
+.page header a {grid-row:3}

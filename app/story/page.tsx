@@ -3,7 +3,7 @@ import Story from "../Story";
 
 export const metadata: Metadata = {
   title: "Our Story — ORBIT",
-  description: "Between conversations. How ORBIT began with a question about memory and everyday life.",
+  description: "How a conversation about personal AI took ORBIT from a question about memory to the wrist.",
 };
 
 export default function Page() {
