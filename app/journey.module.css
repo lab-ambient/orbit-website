@@ -30,3 +30,8 @@
 .days dt {font:400 24px/1.4 var(--serif)}
 .days dd {margin:0;font:400 17px/1.75 var(--sans)}
 @media(max-width:680px){.days dl div{grid-template-columns:1fr}}
+.interlude {display:grid;grid-template-columns:35% 58%;gap:7%;padding:0 var(--gutter) var(--space)}
+.interlude h2 {margin:22px 0}
+.interlude p:first-child {margin-top:0}
+.page article+article {padding-top:0}
+@media(max-width:860px){.interlude{display:block}}
