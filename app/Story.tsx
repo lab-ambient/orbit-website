@@ -23,12 +23,12 @@ export default function Story() {
     });
   const chapters = [
     {
-      label: t("Memory", "记忆"),
-      title: t("The part you have to tell twice", "那些要讲第二遍的事"),
+      label: t("The drawer", "抽屉"),
+      title: t("How things end up in a drawer", "一件东西是怎么进了抽屉的"),
       body: [
-        t("Imagine leaving a meeting with a promise to send someone a drawing. On the way out, you remember exactly which drawing, who asked for it and why. By evening, the only thing left in your notes is “send the file”.", "想象一下，散会前你答应给人发一张图。走出会议室时，你还清楚地记得是哪张图、谁要的、要拿去做什么。到了晚上，翻开笔记，只剩四个字，记得发图。"),
-        t("That little gap is what interested us about personal agents. You can ask one to draft the message in seconds. Explaining which of six nearly identical drawings belongs in it can take longer than writing the message yourself.", "最初聊起 Personal Agent 时，吸引我们的就是这段空白。请它写封邮件，几秒就好。可要把六张几乎一样的图摊开，跟它解释该发哪一张，花的时间可能都够自己写完邮件了。"),
-        t("One tempting answer was to let it remember the whole meeting. That brought everyone else at the table into the story. Who gets to decide what stays in the room?", "很容易想到一个办法，把整场会都记下来。可这样一来，坐在桌边的其他人也都被卷进了这个故事。哪些话应该留在会议室里，谁来决定？")
+        t("In our first research notes, a meeting recorder appears twice. Once as a promising way to catch the details that slip away in conversation. Then again, under things people might give up using.", "翻开早期的调研笔记，同一台会议录音设备在里面扮演了两个角色。前面写它能帮人留住谈话里容易忘掉的细节。往下翻，它又成了一件我们担心会被闲置的东西。"),
+        t("A meeting lasts an hour. The work of owning the recorder starts the night before, when you plug it in. It follows you out of the house in the morning and back to your desk afterwards, when you have to find the one sentence you needed.", "会只开一个小时。可要用上这台设备，头天晚上就得把充电线插上。第二天早上，得记得把它装进包里。开完会，回到电脑前，还得从一个小时的录音里找出那句有用的话。"),
+        t("We wrote down a question for the research. When someone goes back to using their phone, which of those little chores tipped the balance? We didn’t know. We could already see that our own idea came with much the same list.", "有人用了一阵子，又换回手机。究竟是哪一步让人嫌麻烦了？我们把它写成了一个待验证的问题。答案还没找到，倒先发现，给 ORBIT 列一张清单，列出来的事也差不多。")
       ]
     },
     {
@@ -38,9 +38,9 @@ export default function Story() {
       image: "wear-study",
       caption: t("An idea for the wrist · concept rendering", "佩戴方式探索 · 概念渲染图"),
       body: [
-        t("Our November research notes put two very different objects side by side. One was a recorder you might bring to a meeting. The other was a watch you put on without thinking.", "翻回十一月的调研笔记，有两样东西摆在了一起。一件是开会时可能会带上的录音设备，另一件是早上出门前顺手就戴上的表。"),
-        t("A recorder adds a small ritual. Charge it, remember it on the way out, then find the recording when you need it. We wrote down a suspicion. Perhaps a useful device could still end up in a drawer because of those few extra steps.", "一台录音设备，会给人添上一小串事。晚上充电，早上记得带，散会后还要知道去哪儿找那段录音。我们在笔记里记下一个猜想，一件确实有用的东西，会不会就因为多了这几步，最后还是被收进抽屉？"),
-        t("The wrist seemed like a shortcut until we read comments from people who loved their watches. That habit we hoped to borrow was already attached to something they wanted to keep. Could the watch stay?", "看起来，借用戴表的习惯就能省去几步。直到读到有人在公开讨论里说，舍不得换掉喜欢的表。我们想借用的那个习惯，恰好和一件人家想留下的东西连在一起。那就让表留下来呢？")
+        t("A watch offered a lovely loophole. Plenty of people already reach for one every morning. There was a place for electronics, right there on the wrist.", "手表看起来是条近路。很多人早上自然而然就会把它戴上。手腕上，现成就有个放电子设备的位置。"),
+        t("Except the place was taken. In public discussions about wearables, we kept coming across a perfectly good reason to pass on a new watch. People liked the one they had.", "只是那个位置已经有人坐了。翻看关于穿戴设备的公开讨论，我们读到一个很难反驳的理由。有人不想换新表，就因为喜欢手上那块。"),
+        t("That turned the drawing around. Leave the face and the hands exactly where they are. Follow the strap around the wrist. How much room is there on the other side?", "于是，试着把画面翻个面。表盘和指针都留在原处，目光顺着表带，绕到手腕另一侧。这里还剩多少地方？")
       ]
     },
     {
@@ -56,23 +56,23 @@ export default function Story() {
       ]
     },
     {
-      label: t("A day", "一天"),
+      label: t("The cut", "取舍"),
       date: "2026.12.10",
-      title: t("Putting time back into the drawings", "给静止的图纸加上一天"),
+      title: t("The easiest thing to draw is one more piece", "最容易画的，是再加一节"),
       body: [
-        t("By December we had another way to think out loud. We laid out scenes from an imagined day on the website. One card shows meetings running into each other. Look at that card for a moment and the original question about the missing drawing comes back.", "到了十二月，网站上多了一组日常场景卡片。其中一张写着，会议一个接一个。把目光停在这张卡片上，开头那张差点忘了发的图，又回来了。"),
-        t("Try moving a reminder through that day. Just before you leave the room, it might prompt you to check the file with a colleague. Ten minutes later, you’re presenting in the next meeting. The same words on your wrist are now an interruption.", "试着把同一条提醒沿着这一天挪一挪。刚要离开会议室，它或许能让你回头跟同事确认一下文件。十分钟后，下一场会已经轮到你发言了。手腕上亮起一模一样的几个字，这时候就成了打扰。"),
-        t("A scripted day lets us move that moment back and forth. In a real day we don’t get a second try. How would we know when to stay quiet?", "在模拟的一天里，我们可以把那个瞬间来回拖动。真的过这一天的人，没法把它重来一遍。我们怎么知道，哪一刻应该安静？")
+        t("There’s a rather stern line in our November notes about an earlier modular watch. We’d been looking at what happened to projects that tried to build a watch, a family of accessories and a whole software platform at once. Our advice to ourselves was to start small.", "十一月的调研笔记里，有一段写的是一款早年的模块化手表。我们在看，同时做一块表、一系列配件和一套软件系统，会把一个团队带到哪里。写给自己的那句提醒，口气很重。"),
+        t("By December, our website sketches showed just how hard that advice was to follow. A day of meetings made a case for a recorder. A weekend on the trail made a case for GPS. Put every good idea on the same wrist and we’d have built the very thing we worried about.", "到了十二月，把网站上的日常场景排在一起，就知道这句提醒有多难照做。会议排满的一天，录音有用。周末去山里，定位也有用。每个想法单独看都说得通。全戴到同一只手上，最初担心的麻烦就回来了。"),
+        t("Even a piece you leave at home needs a place to live. A little collection of clever parts could fill that drawer all over again.", "哪怕今天用不到的那一节可以拆下来，它也得有个去处。绕了一圈，那个抽屉里，可能又多了一小堆精巧的零件。")
       ]
     },
     {
       label: t("Tomorrow", "明天"),
-      title: t("The morning after", "再往后想一个早晨"),
+      title: t("Tomorrow morning, in a hurry", "明早，赶着出门的时候"),
       image: "soft-materials",
       caption: t("A study in texture · concept rendering", "触感与材质探索 · 概念渲染图"),
       body: [
-        t("There’s a scene we’d like to add to the end of that sequence. It’s the following morning. The watch is on the table, next to the things you emptied from your pockets last night. You’re late. What do you reach for?", "我们还想给这组卡片补上最后一幕。第二天早上，表放在桌上，旁边散着昨晚从口袋里掏出来的东西。出门已经有点晚了。你会顺手拿起什么？"),
-        t("The sketches can’t answer that. We still want to see what gets left behind after a week, which reminders people turn off, and whether a note on a phone would have served them just as well.", "这件事，草图给不了答案。我们想知道，过了一星期，什么会被留在桌上？哪些提醒会被关掉？当初那张图，在手机备忘录里多写几个字，会不会也一样管用？"),
+        t("Picture the following morning. The watch is on the table, next to the things you emptied from your pockets last night. You’re late. What do you reach for?", "想象一下，第二天早上，表放在桌上，旁边散着昨晚从口袋里掏出来的东西。出门已经有点晚了。你会顺手拿起什么？"),
+        t("This is the test we still owe ORBIT. After a week, which pieces would still be on your wrist? Would you take the time to swap one out? Or would you leave the whole thing behind and take your phone?", "这是 ORBIT 还欠的一次验证。过了一星期，手上还戴着哪几节？赶时间的时候，你会停下来换掉其中一节吗？还是干脆把它搁在桌上，拿起手机就走？"),
         t("If something you once carried every day is sitting in a drawer now, we’d love to hear about the last day you took it with you.", "如果你的抽屉里也躺着一件曾经天天带出门的东西，我们很想听听，最后一次带它出门的那天，发生了什么。")
       ]
     }
@@ -85,8 +85,8 @@ export default function Story() {
         <header className={s.hero}>
           <div>
             <small>ORBIT　/　{t("Our story","我们的故事")}</small>
-            <h1>{t("What stays with us?","什么会留下来？")}</h1>
-            <p>{t("ORBIT began with a conversation about personal agents. We wondered what they ought to remember. A few weeks later, we were wondering why someone keeps wearing the same watch for years.", "ORBIT 的起点，是一次关于个人智能体的闲聊。起初聊的是它该记住什么。几周后，我们琢磨的却是，为什么有人会把同一块表戴上许多年。")}</p>
+            <h1>{t("The watch stays.", "那块表，留下。")}</h1>
+            <p>{t("We started ORBIT talking about what a personal agent could remember for us. Then we ran into a small irony. We were designing one more thing we’d have to remember to take with us.", "最早聊起 ORBIT，我们想让个人智能体帮忙记住一些事。可聊到要做一件硬件，事情就有点好笑了。每天出门，我们又得多记着带一样东西。")}</p>
           </div>
           <svg viewBox="0 0 500 380" aria-hidden="true">
             {Array.from({length:28},(_,i)=><ellipse key={i} cx="250" cy="190" rx={210-i*3} ry={82+i} transform={`rotate(${i*3-34} 250 190)`} fill="none" stroke="currentColor" strokeWidth=".85"/>)}
@@ -102,11 +102,11 @@ export default function Story() {
           </div>
           {c.image && <figure><img src={BASE+"/images/"+c.image+".webp"} alt="" loading="lazy"/><figcaption>{c.caption}</figcaption></figure>}
           {i===3 && <aside>
-            <small>{t("A thought experiment · same reminder","情境设想 · 同一条提醒")}</small>
-            <h2>{t("Send the drawing","记得发图")}</h2>
-            <button aria-pressed={!later} onClick={()=>setLater(false)}>{t("At the door","走到门口")}</button>
-            <button aria-pressed={later} onClick={()=>setLater(true)}>{t("10 minutes later","十分钟后")}</button>
-            <p aria-live="polite">{later?t("You have the floor. The screen lights up mid-sentence.","轮到你发言。话说到一半，屏幕亮了。"):t("Your colleague is still here. You can check which version to send.","同事还在，正好可以确认该发哪个版本。")}</p>
+            <small>{t("From our notes · November 2026", "调研笔记摘录 · 2026 年 11 月")}</small>
+            <h2 aria-live="polite">{later?t("“Changing a part has to be quick enough that people will actually do it.”","「更换必须足够快，否则用户不会真的换。」"):t("“Keep the first release very narrow. Don’t count on partners to supply the missing pieces.”","「首代范围必须极窄，不能依赖伙伴填充模块。」")}</h2>
+            <button aria-pressed={!later} onClick={()=>setLater(false)}>01　Blocks</button>
+            <button aria-pressed={later} onClick={()=>setLater(true)}>02　LG G5</button>
+            <p>{t("Our own design notes, translated from Chinese.", "摘自我们对两款模块化设备的复盘。")}</p>
           </aside>}
         </section>)}
       </main>
