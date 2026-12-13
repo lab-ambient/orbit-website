@@ -28,41 +28,44 @@ export default function Story() {
       <main className={s.page}>
         <header>
           <small>ORBIT　 /　 {t("Our story", "我们的故事")}</small>
-          <h1>{zh ? <>从上次聊到的<br/>地方说起</> : <>Where we<br/>left off</>}</h1>
-          <p>{t("ORBIT began with a conversation about personal AI. We wanted an assistant that could pick up where we left off, even after we put our phones away.", "ORBIT 始于一次关于个人智能体的闲聊。我们想做一个能接得上话的 AI 助手。哪怕放下手机，过了好几天，也不用每次都从头讲起。")}</p>
+          <h1>{zh ? <>手腕上，<br/>还有多少位置？</> : <>How much room<br/>on a wrist?</>}</h1>
+          <p>{t("ORBIT began with a conversation about personal AI and a very physical problem. There’s only so much room on a wrist. So we began designing a band you could build from the pieces you need for the day.", "最早聊起个人智能体时，我们没想到，最后会为手腕上的几厘米费这么多心思。ORBIT 就从这里开始。我们想做一条能自己搭配的腕带，把每天值得带上的东西，留给戴它的人选。")}</p>
           <a href="#beginning">{t("Read our story","往下读")}　↓</a>
         </header>
-        <img className={s.pen} src={photo("1455390582262-044cdead277a")} fetchPriority="high" alt={t("A fountain pen touching paper","钢笔尖落在纸上")}/>
-        <article id="beginning">
-          <h2>{t("The part you remember on the way home", "回家路上，才想起来的那句话")}</h2>
-          <p>{t("Think about the last time you made a promise over dinner. You’d send a friend the name of a book. You knew the title. You could even picture the cover. Then someone else joined in and the conversation moved on.", "想想看，有没有过这样的时刻。吃饭时聊起一本书，你答应回去把书名发给朋友。那时候你连封面是什么颜色都记得。旁边的人接了句话，话题就这么岔开了。")}</p>
-          <p>{t("On the way home you remember the promise. By then you’ve forgotten the title. You open your phone, but there’s nothing to search. The conversation happened across a table.", "回家的路上，你突然想起来，还欠人家一个书名。偏偏这时想不起名字了。习惯性地打开手机，才发现无从搜起。刚才那段话，是隔着一张饭桌说的。")}</p>
-          <p>{t("That gap interested us. An assistant can find a sentence in a document in seconds. A passing remark can matter just as much, yet it may never make it into a document at all.", "这正是我们觉得有意思的地方。让 AI 在几十页文档里找一句话，几秒钟就够了。可生活里有些值得记住的话，根本不会被写进任何一份文档。")}</p>
-        </article>
-        <img className={s.table} src={photo("1517457373958-b7bdd4587205")} alt={t("People talking around tables under strings of lights","灯下围坐交谈的人们")}/>
-        <article>
-          <h2>{t("One line would have been enough", "其实，只想记下那一行")}</h2>
-          <p>{t("The obvious way to recover a sentence is to record the conversation. At a dinner table that means keeping everyone else’s stories too. A friend might have told you something in confidence five minutes earlier.", "要找回那句话，最直接的办法是把整顿饭的谈话录下来。可这样一来，同桌其他人的故事也被留下了。也许就在五分钟前，朋友才跟你说了一件只想让你知道的事。")}</p>
-          <p>{t("We kept coming back to the small gesture of writing something down. You choose the line. The rest of the conversation can stay at the table.", "于是我们又想到随手记一笔这个动作。拿起笔的时候，你已经选好了要留下的那一行。其余的话，留在饭桌上就好。")}</p>
-          <p>{t("That gave us a much harder question to work on. How could someone make that choice in the middle of a conversation without losing the thread?", "随之而来的问题难得多。正聊到兴头上，怎样才能把那一行留下，又不打断眼前的谈话？")}</p>
-        </article>
-        <section className={s.notes}>
-          <img src={photo("1450101499163-c8848c66ca85")} alt={t("A hand writing on a sheet of paper","在纸上写字的手")}/>
+        <section id="beginning" className={s.notes}>
+          <img src={photo("1450101499163-c8848c66ca85")} alt={t("Writing on paper","在纸上写字的手")}/>
           <div>
-            <small>{t("From our research notes", "翻开我们的调研笔记")}　 /　 2026.11</small>
-            <h2>{t("Why we started looking at the wrist", "后来，为什么想到了手腕")}</h2>
-            <p>{t("In November we looked at what it takes to use a separate recorder. Remember to charge it. Put it in your bag. Bring it out at the right moment. Afterwards, find the sentence you wanted in an hour of audio.", "十一月，我们梳理了一遍用独立录音设备记事的过程。前一天记得充电，出门记得装包，需要的时候拿出来。等事情忙完，再回到一小时的录音里找那一句。")}</p>
-            <p>{t("There was an irony in that list. We wanted to take something off people’s minds, and here we were giving them another thing to remember every morning.", "把这几件事写在一起，我们发现了一个矛盾。原本想让人少操一点心，结果早上出门，又多了一件不能忘的事。")}</p>
-            <p>{t("A watch seemed like a natural place to start. Then we read comments from people who had no intention of giving up a watch they loved. What if they could keep it? That question drew our attention away from the dial and towards the small stretch of space beside it.", "戴表恰好是很多人早就有的习惯。可翻看公开讨论时，我们读到，有人舍不得换掉自己喜欢的表。能不能把原来的表留下？带着这个疑问，我们的目光从表盘移到了旁边那一小段地方。")}</p>
+            <small>{t("The first question","最初的问题")}</small>
+            <h2>{t("What happens when the screen goes dark?", "放下手机以后呢？")}</h2>
+            <p>{t("We were talking about what it would take for a personal agent to get to know someone. A calendar can tell it you’re going hiking on Saturday. It can’t tell it that you barely slept on Friday, or that you turned back halfway up the trail.", "那次聊天，我们说起一个人得告诉智能体多少事，它才算了解你。日历上写着周六去爬山。可前一晚没睡好，走到半山腰就折返了，这些事，日历里没有。")}</p>
+            <p>{t("You could fill in the gaps yourself. But who wants to spend the walk home writing a report on their day? That’s how our conversation moved from software to the things people already wear.", "当然可以回家再讲给它听。可谁愿意每天专门抽出时间，向一个助手汇报自己是怎么过的？话题就这样从软件转到了每天戴在身上的东西。")}</p>
+            <p>{t("The wrist interested us because it goes along for the walk and, for some people, stays covered by the same band through the night.", "手腕有个特别的地方。白天走了多远，夜里睡了多久，借助戴在同一个地方的传感器，就有机会把这两段生活联系起来。")}</p>
           </div>
         </section>
         <article>
-          <h2>{t("The moment after you remember", "想起来之后呢？")}</h2>
-          <p>{t("In December, as we laid out scenes for the website, we put a day of back-to-back meetings next to a weekend in the hills. It was easy to write a helpful reminder for either day. Choosing the right minute to deliver it was another matter.", "十二月做网站时，我们把连续开会的工作日和走进山里的周末并排放在一起。给这两天各写一条有用的提醒很容易。要说清楚在哪一分钟把它送到人面前，却很难。")}</p>
-          <p>{t("Take the book. A reminder while your friend is still talking might pull you out of the conversation. The same line on the train home could be exactly what you need.", "还是那本书。朋友还在说话时，低头看一眼提醒，你可能刚好错过他下一句话。等坐上回家的地铁，同样一行字，来得正好。")}</p>
-          <p>{t("This is the part of ORBIT we’re still working out. How do you tell it what matters, change your mind about what it keeps, and trust it to wait? We’ll learn more from an evening at a real table than we can from another sketch.", "这是 ORBIT 还在摸索的地方。怎样让人随手决定记下什么，过后也能反悔？又怎样让助手知道，什么时候该再等一会儿？这些问题，还得带回真实的饭桌上去试。")}</p>
-          <a href={BASE+"/#contact"}>{t("What would you have wanted to remember?","你最想记住哪句话？")}　↗</a>
-          <small>{t("Illustrative photography via ","场景摄影来自 ")}<a href="https://unsplash.com/license">Unsplash</a></small>
+          <small>{t("ORBIT project notes · November 2026","ORBIT 项目笔记 · 2026 年 11 月")}</small>
+          <h2>{t("“There are more and more wearables, and only so much room to wear them.”", "「智能穿戴设备层出不穷，而人的佩戴空间有限。」")}</h2>
+          <p>{t("That line is in our early notes. A few lines above it is a list of places we thought ORBIT might go. We considered a necklace, a pin, a band worn on its own, even a way to wear it alongside a mechanical watch.", "这句话写在早期的项目笔记里。往上翻几行，还有一份现在看起来有点意外的清单。我们想过项链、胸针、单独戴的腕带，也想过让 ORBIT 和一块机械表戴在一起。")}</p>
+          <p>{t("The mechanical watch stayed with us. In public discussions, people talked about wanting to track their health and still wear a watch they loved. Put a fitness band next to it and you’ve asked them to wear two things. Replace it and you’ve taken away the one they chose.", "让我们反复想起的，是那块机械表。翻看公开讨论时，有人想了解自己的健康状况，也舍不得换下喜欢的表。在旁边加一条手环，手腕上就挤了两样东西。换掉它，又偏偏拿走了人家最想留下的那件。")}</p>
+          <p>{t("We started looking at the stretch of strap beside the dial. If we could divide that space into small, interchangeable parts, how much could we leave up to the wearer?", "目光沿着表盘往旁边移，落在了表带上。如果把这几厘米分成可以替换的小段，哪些选择就能交还给戴它的人？")}</p>
+        </article>
+        <section className={s.days}>
+          <small>{t("Three days from our design sketches · December 2026","设计里的三种日常 · 2026 年 12 月")}</small>
+          <h2>{t("Friday’s meeting ends. Saturday’s trail begins.", "周五的会开完了，周六要进山。")}</h2>
+          <p>{t("In December we laid three scenes side by side for the ORBIT website. Try reading them as three moments in one person’s week. Notice what stays and what changes.", "十二月做网站时，我们把三个场景排在了一起。把它们想成同一个人的一周，就能看出，为什么我们想把 ORBIT 做成可以换模块的腕带。")}</p>
+          <dl>
+            <div><dt>{t("Friday · At work","周五 · 开会")}</dt><dd>{t("The meetings run together. With everyone’s agreement, you want a record of the decisions. Today you make room for audio.", "几场会连在一起，散会后还得整理决定。征得大家同意，今天给录音留个位置。")}</dd></div>
+            <div><dt>{t("Saturday · Outside","周六 · 进山")}</dt><dd>{t("Leave the recorder at home. The part of the day you want to keep is the route you took through the hills.", "录音模块留在家里，换上户外模块。这一天想留下的，是沿着山脊绕回来的那条路。")}</dd></div>
+            <div><dt>{t("Sunday · Waking up","周日 · 醒来")}</dt><dd>{t("You’re curious about the night after that long walk. The route can wait. You’d like a closer look at your sleep.", "走了那么远，昨晚睡得怎么样？这回，比起路线，你更想仔细看看一夜的睡眠变化。")}</dd></div>
+          </dl>
+          <p>{t("In all three sketches, the core, basic health sensing and battery stay put. Only one part changes. That small difference is the reason ORBIT comes in pieces.", "三份草图里，核心、基础健康和电池模块都留在原位，变的只有一节。我们想把这一节留给你的生活。")}</p>
+        </section>
+        <article>
+          <h2>{t("Back to the conversation that started ORBIT", "再回到最初那次聊天")}</h2>
+          <p>{t("Imagine asking on Sunday why the usual climb felt harder. If you chose to share your sleep and route history, a future agent could look at both with you. It would still need to ask how you felt and why you turned back.", "假如周日你问，为什么这次走熟悉的山路格外吃力？如果你愿意分享睡眠和路线记录，未来的智能体或许可以陪你把两者放在一起看。至于当时的感受，为什么决定折返，仍然得听你自己讲。")}</p>
+          <p>{t("That agent is still an idea we’re exploring. A more immediate question is waiting for us on Saturday morning. Before heading out, would you actually take the time to change that one piece? That’s what we need to learn from people wearing ORBIT.", "这样的智能体还在探索中。眼前有个更具体的问题，得靠真实佩戴来回答。周六早上赶着出门，你到底愿不愿意花时间，换上那一节？")}</p>
+          <a href={BASE+"/build/"}>{t("Choose what you’d wear","看看你会怎么搭配")}　↗</a>
+          <small>{t("Illustrative photograph via ","场景摄影来自 ")}<a href="https://unsplash.com/license">Unsplash</a></small>
         </article>
       </main>
     </div>
