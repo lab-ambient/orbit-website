@@ -85,7 +85,8 @@ export default function Story() {
         <header className={s.hero}>
           <div>
             <small>ORBIT　/　{t("Our story","我们的故事")}</small>
-            <h1>{t("The watch stays.", "那块表，留下。")}</h1>
+            <h1>{t("One more thing to remember.", "又多了一件要记住的事。")}</h1>
+            <p>{t("We wanted a personal agent to take a few things off our minds. Then we set out to build a device we’d have to remember to carry.", "最早聊起个人智能体，是想让它帮我们少记几件事。可一说到做硬件，出门前又得多想一句，今天带上它了吗？")}</p>
             <a href="#chapter-0">{t("Read the story","开始阅读")}　↓</a>
           </div>
           <img src={BASE+"/images/ring/desk-notes.webp"} alt="" fetchPriority="high"/>
@@ -98,11 +99,10 @@ export default function Story() {
             <h2>{c.title}</h2>
           </div>
           <div className={s.copy}>
-            {i===0 && <p>{t("We started ORBIT talking about what a personal agent could remember for us. Then we ran into a small irony. We were designing one more thing we’d have to remember to take with us.", "最早聊起 ORBIT，我们想让个人智能体帮忙记住一些事。可聊到要做一件硬件，事情就有点好笑了。每天出门，我们又得多记着带一样东西。")}</p>}
             {c.body.map((p,j)=><p key={j}>{p}</p>)}
             {i===4 && <a href={BASE+"/#contact"}>{t("Share your story","讲讲你的故事")} ↗</a>}
           </div>
-          {c.image && <figure><img src={BASE+"/images/"+c.image+".webp"} alt="" loading="lazy"/><figcaption>{c.caption}</figcaption></figure>}
+          {c.image && <figure><img src={BASE+"/images/"+c.image+".webp"} alt="" loading="eager"/><figcaption>{c.caption}</figcaption></figure>}
           {i===3 && <aside>
             <span aria-hidden="true">“</span>
             <small>{t("From our notes · November 2026", "调研笔记摘录 · 2026 年 11 月")}</small>
