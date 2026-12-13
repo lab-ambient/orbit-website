@@ -79,31 +79,34 @@ export default function Story() {
   ];
   const [later, setLater] = useState(false);
   return (
-    <div className="story">
+    <div className={s.shell}>
       <SiteHeader zh={zh} onLang={toggleLang} nav={NAV} menu={menu} setMenu={setMenu} home={BASE + "/"} contact={BASE + "/#contact"} current={BASE + "/story/"} className="plain" />
       <main className={s.page}>
         <header className={s.hero}>
           <div>
             <small>ORBIT　/　{t("Our story","我们的故事")}</small>
             <h1>{t("The watch stays.", "那块表，留下。")}</h1>
-            <p>{t("We started ORBIT talking about what a personal agent could remember for us. Then we ran into a small irony. We were designing one more thing we’d have to remember to take with us.", "最早聊起 ORBIT，我们想让个人智能体帮忙记住一些事。可聊到要做一件硬件，事情就有点好笑了。每天出门，我们又得多记着带一样东西。")}</p>
+            <a href="#chapter-0">{t("Read the story","开始阅读")}　↓</a>
           </div>
-          <svg viewBox="0 0 500 380" aria-hidden="true">
-            {Array.from({length:28},(_,i)=><ellipse key={i} cx="250" cy="190" rx={210-i*3} ry={82+i} transform={`rotate(${i*3-34} 250 190)`} fill="none" stroke="currentColor" strokeWidth=".85"/>)}
-          </svg>
+          <img src={BASE+"/images/ring/desk-notes.webp"} alt="" fetchPriority="high"/>
+          <small>{t("Concept rendering","概念渲染图")}</small>
         </header>
         <nav aria-label={t("Chapters","章节")}>{chapters.map((c,i)=><a key={i} href={"#chapter-"+i}>0{i+1} <span>{c.label}</span></a>)}</nav>
         {chapters.map((c,i)=><section key={i} id={"chapter-"+i}>
           <div>
             <small>0{i+1}　/　{c.label}　{c.date}</small>
             <h2>{c.title}</h2>
+          </div>
+          <div className={s.copy}>
+            {i===0 && <p>{t("We started ORBIT talking about what a personal agent could remember for us. Then we ran into a small irony. We were designing one more thing we’d have to remember to take with us.", "最早聊起 ORBIT，我们想让个人智能体帮忙记住一些事。可聊到要做一件硬件，事情就有点好笑了。每天出门，我们又得多记着带一样东西。")}</p>}
             {c.body.map((p,j)=><p key={j}>{p}</p>)}
             {i===4 && <a href={BASE+"/#contact"}>{t("Share your story","讲讲你的故事")} ↗</a>}
           </div>
           {c.image && <figure><img src={BASE+"/images/"+c.image+".webp"} alt="" loading="lazy"/><figcaption>{c.caption}</figcaption></figure>}
           {i===3 && <aside>
+            <span aria-hidden="true">“</span>
             <small>{t("From our notes · November 2026", "调研笔记摘录 · 2026 年 11 月")}</small>
-            <h2 aria-live="polite">{later?t("“Changing a part has to be quick enough that people will actually do it.”","「更换必须足够快，否则用户不会真的换。」"):t("“Keep the first release very narrow. Don’t count on partners to supply the missing pieces.”","「首代范围必须极窄，不能依赖伙伴填充模块。」")}</h2>
+            <h2 aria-live="polite">{later?t("Changing a part has to be quick enough that people will actually do it.","更换必须足够快，否则用户不会真的换。"):t("Keep the first release very narrow. Don’t count on partners to supply the missing pieces.","首代范围必须极窄，不能依赖伙伴填充模块。")}</h2>
             <button aria-pressed={!later} onClick={()=>setLater(false)}>01　Blocks</button>
             <button aria-pressed={later} onClick={()=>setLater(true)}>02　LG G5</button>
             <p>{t("Our own design notes, translated from Chinese.", "摘自我们对两款模块化设备的复盘。")}</p>
