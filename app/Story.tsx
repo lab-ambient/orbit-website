@@ -21,16 +21,16 @@ export default function Story() {
       localStorage.setItem("orbit-language", v ? "en" : "zh");
       return !v;
     });
-  const src = (name: string) => BASE + "/images/" + name + ".webp";
+  const src = (name: string) => BASE + "/story/photos/" + name + ".webp";
   return (
     <div className={s.shell}>
       <SiteHeader zh={zh} onLang={toggleLang} nav={NAV} menu={menu} setMenu={setMenu} home={BASE + "/"} contact={BASE + "/#contact"} current={BASE + "/story/"} className="plain" />
       <main className={s.page}>
         <header className={s.cover}>
-          <img src={src("hero")} fetchPriority="high" alt="" />
+          <img src={src("street-1519501025264-65ba15a82390")} alt={t("Evening light between city buildings","城市楼宇间的暮色")} fetchPriority="high" />
           <div>
             <small>ORBIT　/　{t("Our story", "我们的故事")}</small>
-            <h1>{t("What we carry", "随身之物")}</h1>
+            <h1>{t("Between conversations", "两次交谈之间")}</h1>
           </div>
           <a href="#beginning" aria-label={t("Start reading","开始阅读")}>↓</a>
         </header>
@@ -43,44 +43,46 @@ export default function Story() {
         </article>
 
         <section className={s.spread}>
-          <img src={src("ring/desk-notes")} alt={t("A person writing by a window","窗边写字的人")} />
+          <img src={src("cafe-1517248135467-4c7edcad34c4")} alt={t("Window light falling across empty tables","窗光落在空桌上")} loading="lazy" />
           <div>
-            <h2>{t("Between conversations", "两次交谈之间")}</h2>
-            <p>{t("A lot can change between Friday and Tuesday. The trip gets moved. You sleep badly. A long walk clears your head. By the time you open a chat again, the question you had on Friday might feel beside the point.", "从周五到周二，能发生很多事。行程改了，夜里没睡好，出去走了一大圈，心里又轻松了些。等你再打开对话框，周五还在纠结的那个问题，可能已经没那么重要了。")}</p>
-            <p>{t("As we talked, we kept drifting away from the chat window. We started looking at the things that stay with us after we put the phone down.", "聊着聊着，话题渐渐离开了对话框。我们开始留意，放下手机以后，还有什么东西一直跟着人走。")}</p>
+            <h2>{t("The last table by the window", "靠窗的那张桌子")}</h2>
+            <p>{t("Imagine it’s Friday evening. The tables around you have emptied. A friend draws a route on the back of a receipt, circles a bend in the river and folds the paper into your book.", "不妨想象一下那个周五的傍晚。邻桌的人都走了，朋友翻过一张小票，在背面画了一条路。他在河流拐弯的地方画了个圈，把纸折起来，夹进你那本书里。")}</p>
+            <p>{t("On Tuesday, a message arrives. Did you make it to the bend? Those words carry the whole evening back to you. The pencilled line. The window seat. The little detour you were told would be worth it.", "星期二，手机上来了一条消息。走到那个拐弯的地方了吗？读到这几个字，你又想起那天的窗边，那条歪歪扭扭的线，还有他说过的，多绕这段路，很值。")}</p>
+            <p>{t("When we first talked about personal agents, the word memory seemed straightforward. An exchange like this makes it harder. You might want the directions again. You might also want the rest of the evening to belong to the two of you.", "最初我们聊个人智能体，记忆听起来像一件很简单的事。放到这样的场景里，就难了。你或许希望有人能帮忙记下那条路，可那个晚上的其他谈话，你想留给彼此。")}</p>
           </div>
         </section>
 
         <section className={s.center}>
-          <h2>{t("A watch you’d rather keep", "一块舍不得换的表")}</h2>
-          <p>{t("In November, reading through public discussions about wearables, we came across people who had little interest in a new watch. They liked the one they wore.", "十一月，翻看大家聊穿戴设备的帖子时，有个很朴素的理由让我们停了下来。有人对换一块新表兴致不高，因为手上那块就很喜欢。")}</p>
-          <p>{t("We’d been thinking of the wrist as a convenient place to put something. We’d given very little thought to what we were asking someone to take off.", "在那之前，我们总觉得手腕是个很方便的地方。想了很久能往上添点什么，却很少想过，要先请人家摘下什么。")}</p>
+          <h2>{t("What we ask people to carry", "出门时，随身带些什么")}</h2>
+          <p>{t("In November, our research took a very practical turn. We were looking at devices people use to keep a record of a meeting. We followed the work beyond the meeting room, from remembering to charge something the night before to finding a single sentence in an hour of conversation afterwards.", "到了十一月，我们的调研落在一件很具体的事情上。一个人想记住开会时说过的话，从头到尾得做些什么？顺着这件事往前找，头一天晚上就得记着充电。往后看，散会了，还要从一个小时的谈话里找出那一句。")}</p>
+          <p>{t("We wrote down a possibility we still need to test. Perhaps what sends a useful object to the back of a drawer is the small daily effort of owning it.", "笔记里留下了一个还需要验证的猜想。有些东西明明挺好用，最后却进了抽屉，会不会是因为每天照料它，也要分出一点心思？")}</p>
+          <p>{t("Then, in public discussions about wearables, we came across people who loved their old watches. A detail we had missed suddenly seemed obvious. Before we asked anyone to make room for something new, we ought to understand what they wanted to keep.", "后来翻看大家聊穿戴设备的帖子，读到有人舍不得换掉喜欢的旧表。我们才意识到，想请一个人给新东西腾点地方，得先知道他舍不得放下什么。")}</p>
         </section>
         <figure className={s.detail}>
-          <img src={src("soft-materials")} alt={t("Woven fabric meeting a curved link","织物与弧形表节相接的细节")} />
-          <figcaption>{t("ORBIT　 /　 Material study", "ORBIT　 /　 材质探索")}</figcaption>
+          <img src={src("woods-1473448912268-2022ce9509d8")} alt={t("A quiet stretch of water through the trees","林间平静的水面")} loading="lazy" />
+
         </figure>
 
         <section className={s.spread}>
           <div>
-            <h2>{t("Around the wrist", "沿着表带，绕到另一面")}</h2>
-            <p>{t("In our early drawings, the most interesting space was a few centimetres away from the dial. Follow the strap around the wrist and there’s a whole stretch of material that spends the day against your skin.", "再看早期的图纸，最让我们好奇的地方，离表盘还有几厘米。顺着表带绕到手腕内侧，有一小段材料，从早到晚都贴着皮肤。")}</p>
-            <p>{t("In the November models we could take the band apart, link by link. Seeing the gaps made us think about what happens there. A wrist bends to button a cuff. It turns to open a door. It rests against the edge of a desk for hours.", "十一月留下的三维模型里，表带可以一节节拆开。看着那些细小的空隙，很容易想起手腕平常的动作。扣袖扣时弯一下，开门时转半圈，伏案时，抵着桌沿一放就是几个钟头。")}</p>
-            <p>{t("A drawing can tell us how closely two pieces fit. We still have to learn how they feel at the end of a long day.", "两节之间能贴得多紧，图纸上量得出来。到了晚上，手腕会不会想早点卸下这点分量，还得戴过才知道。")}</p>
+            <h2>{t("The long way round", "多绕的那段路")}</h2>
+            <p>{t("By December, we were putting scenes from ordinary days side by side. In one, meetings run into each other. In another, someone is spending the weekend in the hills. We’d started out trying to understand what an agent should remember. These scenes made us think about when it should speak.", "十二月，做网站时，我们把一些日常片段并排放在一起。一边是会议紧挨着会议的工作日，另一边是走进山里的周末。起初聊的是该记住什么，看到这些画面，又开始琢磨，该在什么时候开口。")}</p>
+            <p>{t("Go back to the route on the receipt. At the fork in the path, one quiet reminder might save you a long walk in the wrong direction. Ten minutes later you’re at the water. You sit down, take out the book and leave it unopened on your knees.", "再想想小票背面那条路。走到岔路口，轻轻提醒一句，或许能让你少走半小时冤枉路。十分钟后，你到了河边，找块地方坐下来，把书拿出来，搁在膝盖上，一页也没翻。")}</p>
+            <p>{t("The directions have done their job. The next half hour is yours.", "路已经找到了。接下来的半小时，你想自己待着。")}</p>
           </div>
-          <img src={src("wear-study")} alt={t("A band resting against the wrist","腕带贴合手腕的概念图")} />
+          <img src={src("lake-1470770841072-f978cf4d019e")} alt={t("A cabin beside a mountain lake","山间湖边的小屋")} loading="lazy" />
         </section>
 
-        <div className={s.pair}>
-          <img src={src("ring/morning-sleep")} alt={t("Early sunlight on a pillow","晨光落在枕边")} />
-          <img src={src("ring/meadow-hike")} alt={t("A walker on a mountain trail","走在山间小路上的人")} />
+        <div className={s.night}>
+          <img src={src("night-1519681393784-d120267933ba")} alt={t("Stars above a mountain ridge","山脊上的星空")} loading="lazy" />
+
         </div>
         <footer className={s.center}>
-          <h2>{t("Back to Friday", "再回到那个星期五")}</h2>
-          <p>{t("In December we began sketching days as well as objects. A slow morning. A weekend in the hills. Looking at those scenes brought us back to the friend who knew about the trip.", "十二月，我们开始把一天里的片段也画下来。一个醒得很慢的早晨，一个在山里度过的周末。把这些画面放到一起，又想起了开头那个知道你要出远门的朋友。")}</p>
-          <p>{t("They might remember to ask about the book. They’d also know to let you finish the chapter. We’re still working out how much of that quiet consideration can fit around a wrist.", "他或许还记得问，那本书最后带上了吗？要是看见你正读得入神，大概也会等你读完这一章。这样的分寸，能有多少藏进一条腕带里，是我们做 ORBIT 到今天，仍在琢磨的事。")}</p>
+          <h2>{t("On Tuesday", "到了星期二")}</h2>
+          <p>{t("When your friend asks about the bend, you could send a pin on a map. Or you could tell them how still the water was, and how the book you almost left at home came all that way for nothing.", "朋友问起那个拐弯的地方，你可以发一个地图定位过去。也可以跟他说，水面特别静，那本差点没装进行李的书，跟着你白跑了一趟。")}</p>
+          <p>{t("That’s where our first conversation about ORBIT has taken us so far. We’d like a little help finding our way there. What we choose to tell a friend afterwards is ours to decide.", "最初那场关于 ORBIT 的聊天，一路聊到了这里。去的路上，有人记得在哪儿拐弯，就很好。回来以后，想把哪一段讲给朋友听，留给自己选。")}</p>
           <a href={BASE+"/#contact"}>{t("Write to us","给我们写信")}　↗</a>
-          <small>{t("Images are concept renderings.","文中图像均为概念渲染图。")}</small>
+          <small>{t("Illustrative photography from ","场景配图来自 ")}<a href="https://unsplash.com/license">Unsplash</a></small>
         </footer>
       </main>
     </div>

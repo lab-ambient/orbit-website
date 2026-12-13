@@ -3,25 +3,22 @@
 .page img {display:block;width:100%;object-fit:cover}
 .cover {position:relative;height:clamp(510px,80svh,920px);background:#faf7f2}
 .cover img {height:100%;object-position:55% 50%}
-.cover div,.cover a {position:absolute;bottom:8%;left:var(--gutter)}
+.cover div,.cover a {z-index:1;color:white;position:absolute;bottom:8%;left:var(--gutter)}
 .cover a {left:auto;right:var(--gutter);font:32px var(--sans);padding:8px}
-.page small,.detail figcaption {display:block;font:500 11px/1.6 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.page small {display:block;font:500 11px/1.6 var(--sans);letter-spacing:.16em;text-transform:uppercase}
 .page h1,.page h2 {font:400 clamp(38px,4vw,66px)/1.12 var(--serif);letter-spacing:-.045em;text-wrap:balance}
-.page h1 {font-size:clamp(60px,8.6vw,150px);margin-top:14px;line-height:1}
+.page h1 {font-size:clamp(60px,7.2vw,124px);margin-top:14px;line-height:1}
 .page h1:lang(zh) {letter-spacing:.08em;font-size:clamp(60px,7vw,114px)}
 .page h2:lang(zh) {letter-spacing:.015em;line-height:1.4}
 .page p {font:400 clamp(17px,1.35vw,20px)/1.8 var(--sans);margin-top:1.3em;color:#42413c;text-wrap:pretty}
 .page p:lang(zh){line-height:2}
 .opening,.center {width:min(690px,100% - 2 * var(--side));margin:auto;padding:var(--space) 0;scroll-margin-top:var(--hdr)}
-.spread,.pair {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:9%;margin:0 var(--gutter)}
+.spread {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:9%;margin:0 var(--gutter)}
 .spread img {aspect-ratio: .87;object-position:36% center}
 .spread div {max-width:490px;margin:auto}
 .detail {margin:0 0 var(--space);position:relative}
 .detail img {height:clamp(360px,44vw,760px)}
-.detail figcaption {position:absolute;bottom:24px;right:var(--gutter);color:white;text-shadow:0 1px 5px #231f1b}
-.pair {margin-top:var(--space);gap:12px}
-.pair img {aspect-ratio:1}
-.center a {display:inline-block;margin:44px 0 60px;border-bottom:1px solid;padding-bottom:6px}
+.center > a {display:inline-block;margin:44px 0 60px;border-bottom:1px solid;padding-bottom:6px}
 .center small {color:#706f69;letter-spacing:.07em}
 @media(max-width:800px){
 .page {--space:68px}
@@ -29,7 +26,7 @@
 .cover img {object-position:52% center}
 .cover div {bottom:6%}
 .cover a {bottom:6%;font-size:22px;padding:0}
-.page h1 {font-size:11vw}
+.page h1 {font-size:10vw;max-width:8em}
 .page h1:lang(zh){font-size:13vw}
 .page h2 {font-size:clamp(31px,7.4vw,43px)}
 .page p {font-size:16px}
@@ -37,6 +34,9 @@
 .spread img {order:-1;aspect-ratio:1.12}
 .spread div {max-width:none}
 .detail img {height:65vw}
-.pair {gap:5px;margin-inline:0}
-.pair img {aspect-ratio:.74}
 }
+.cover:after {content:"";position:absolute;inset:0;background:linear-gradient(transparent 34%,rgba(10,15,20,.71))}
+.night {margin-top:var(--space)}
+.night img {height:clamp(320px,48vw,820px);object-position:center 58%}
+.center small a {text-decoration:underline}
+@media(max-width:800px){.page h1:lang(zh){font-size:11vw;letter-spacing:.025em}}
